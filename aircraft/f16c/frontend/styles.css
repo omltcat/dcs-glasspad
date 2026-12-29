@@ -282,9 +282,11 @@ button {
 
 .icp-plate {
   position: absolute;
-  left: 3.6em;
+  /* Extend the plate out to the thumbwheel outer edges so nothing hangs off
+     the panel; the wheels themselves sit in the darker side inlays. */
+  left: 1.8em;
   top: 1.7em;
-  width: 90.7em;
+  width: 93.8em;
   height: 67.7em;
   border-radius: 2.7em;
   background: #0e0f12;
@@ -313,6 +315,38 @@ button {
   opacity: 0.17;
   mix-blend-mode: overlay;
 }
+
+/* ------------------ side inlays (thumbwheel carriers) ------------------- */
+/* Darker inlays on the enlarged plate above and below the wheels. The gap
+   between them is plain panel face, so the OFF legend prints on the face. */
+.icp-ear {
+  position: absolute;
+  background: linear-gradient(174deg, #202128 0%, #17181e 52%, #0f1014 100%);
+  border-radius: 1.3em 0 0 1.3em;
+  box-shadow: 0 0 0 0.12em rgba(0, 0, 0, 0.65),
+    inset 0 0.12em 0.2em rgba(255, 255, 255, 0.09),
+    inset 0 -0.2em 0.4em rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+.ear-sym,
+.ear-brt {
+  left: 2.0em;
+  width: 7.4em;
+  height: 23.6em;
+}
+.ear-sym { top: 10.4em; }
+.ear-brt { top: 39.6em; }
+
+.ear-retdepr,
+.ear-cont {
+  /* Keep clear of the DEPR vertical legend (ends at 88.05u). */
+  left: 88.1em;
+  width: 7.3em;
+  height: 23.6em;
+  border-radius: 0 1.3em 1.3em 0;
+}
+.ear-retdepr { top: 10.4em; }
+.ear-cont { top: 39.55em; }
 
 /* corner screws */
 .icp-screw {

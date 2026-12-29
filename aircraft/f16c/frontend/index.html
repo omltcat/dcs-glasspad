@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png?v=3" />
   <link rel="manifest" href="/static/manifest.json" />
   <link rel="stylesheet" href="/static/shared/base.css?v=1" />
-  <link rel="stylesheet" href="/aircraft/f16c/static/styles.css?v=30" />
+  <link rel="stylesheet" href="/aircraft/f16c/static/styles.css?v=32" />
 </head>
 <body>
   <div class="page">
@@ -48,11 +48,18 @@
           <!-- panel plate, black frame, inner face + weathering -->
           <div class="icp-plate" aria-hidden="true"></div>
 
+          <!-- darker side inlays the thumbwheels sit in; the OFF legends are
+               printed straight onto the panel face, with no tab underneath -->
+          <div class="icp-ear ear-sym" aria-hidden="true"></div>
+          <div class="icp-ear ear-brt" aria-hidden="true"></div>
+          <div class="icp-ear ear-retdepr" aria-hidden="true"></div>
+          <div class="icp-ear ear-cont" aria-hidden="true"></div>
+
           <!-- corner screws -->
-          <span class="icp-screw" style="--x: 6.6; --y: 6.0" aria-hidden="true"></span>
-          <span class="icp-screw" style="--x: 90.2; --y: 6.0" aria-hidden="true"></span>
-          <span class="icp-screw" style="--x: 6.6; --y: 66.0" aria-hidden="true"></span>
-          <span class="icp-screw" style="--x: 89.4; --y: 65.8" aria-hidden="true"></span>
+          <span class="icp-screw" style="--x: 4.6; --y: 6.0" aria-hidden="true"></span>
+          <span class="icp-screw" style="--x: 92.9; --y: 6.0" aria-hidden="true"></span>
+          <span class="icp-screw" style="--x: 4.6; --y: 66.0" aria-hidden="true"></span>
+          <span class="icp-screw" style="--x: 92.1; --y: 65.8" aria-hidden="true"></span>
 
           <!-- ================= knurled thumbwheels (4x) ================= -->
           <div class="knob" data-knob="SYM" style="--x: 5.65; --y: 22.3" role="slider" aria-label="HUD symbology brightness wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
@@ -72,7 +79,7 @@
           <span class="vlegend" style="--x: 11.05; --y: 22.05" aria-hidden="true">SYM</span>
           <span class="vlegend vlegend-lg" style="--x: 12.95; --y: 36.85" aria-hidden="true">ICP</span>
           <span class="vlegend" style="--x: 11.2; --y: 49.65" aria-hidden="true">BRT</span>
-          <span class="hlegend" style="--x: 7.2; --y: 35.7" aria-hidden="true">OFF</span>
+          <span class="hlegend" style="--x: 5.2; --y: 35.7" aria-hidden="true">OFF</span>
           <span class="hlegend" style="--x: 12.45; --y: 60.05" aria-hidden="true">OFF</span>
 
           <span class="vlegend" style="--x: 84.2; --y: 22.7" aria-hidden="true">RET</span>
