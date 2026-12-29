@@ -499,7 +499,7 @@ button {
   background: linear-gradient(145deg, #dde5ec 0%, #bcc7d3 36%, #8d99a7 72%, #aeb9c5 100%);
   box-shadow: 0 0 0 0.15em #0a0b0e, 0.16em 0.34em 0.5em rgba(0, 0, 0, 0.62),
     inset 0 0.1em 0.12em rgba(255, 255, 255, 0.5), inset 0 -0.16em 0.22em rgba(0, 0, 0, 0.35);
-  transition: transform 0.05s, filter 0.05s, box-shadow 0.05s;
+  transition: none; /* instant press, so fast taps register */
 }
 .rbtn::before {
   content: "";
@@ -518,8 +518,8 @@ button {
 
 .rbtn.pressed,
 .rbtn:active {
-  transform: translateY(0.1em) scale(0.966);
-  filter: brightness(0.84);
+  transform: translateY(0.14em) scale(0.95);
+  filter: brightness(0.78);
   box-shadow: 0 0 0 0.15em #0a0b0e, 0.06em 0.12em 0.22em rgba(0, 0, 0, 0.6),
     inset 0 0.14em 0.2em rgba(0, 0, 0, 0.4);
 }
@@ -582,7 +582,7 @@ button {
   background: linear-gradient(152deg, #e0e8ef 0%, #ccd6e1 26%, #b3c0ce 56%, #a3b1c2 80%, #c2cdda 100%);
   box-shadow: 0 0 0 0.14em #0a0b0e, 0.16em 0.3em 0.46em rgba(0, 0, 0, 0.6),
     inset 0 0.08em 0.1em rgba(255, 255, 255, 0.55), inset 0 -0.14em 0.18em rgba(0, 0, 0, 0.24);
-  transition: transform 0.05s, filter 0.05s, box-shadow 0.05s;
+  transition: none; /* instant press, so fast taps register */
 }
 .key::before {
   content: "";
@@ -601,8 +601,8 @@ button {
 
 .key.pressed,
 .key:active {
-  transform: translateY(0.1em) scale(0.975);
-  filter: brightness(0.86);
+  transform: translateY(0.14em) scale(0.96);
+  filter: brightness(0.8);
   box-shadow: 0 0 0 0.14em #0a0b0e, 0.05em 0.1em 0.18em rgba(0, 0, 0, 0.62),
     inset 0 0.12em 0.2em rgba(0, 0, 0, 0.3);
 }
@@ -699,7 +699,7 @@ button {
   pointer-events: none;
   z-index: 1;
   opacity: 0;
-  transition: opacity 0.07s;
+  transition: none;
   background: linear-gradient(180deg, rgba(4, 6, 8, 0.62) 0%, rgba(4, 6, 8, 0.2) 38%,
     rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.2) 78%, rgba(255, 255, 255, 0.4) 100%);
   box-shadow: inset 0 0.26em 0.34em rgba(0, 0, 0, 0.5);

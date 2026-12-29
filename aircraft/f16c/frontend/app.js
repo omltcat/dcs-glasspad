@@ -259,23 +259,48 @@
   /* ------------------------------------------------------------------ */
   /* Push buttons + momentary switches                                   */
   /* ------------------------------------------------------------------ */
+  /* A quick tap can be shorter than one animation frame. Keep the pressed
+     look visible long enough to register, but never delay the release command
+     to DCS. */
+  const MIN_PRESS_MS = 75;
+
   function bindMomentary(selector, messageType, keyAttr) {
     for (const btn of document.querySelectorAll(selector)) {
       const key = btn.dataset[keyAttr];
       let activePointer = null;
+      let pressedAt = 0;
+      let releaseTimer = null;
+
+      const clearPressed = () => {
+        if (releaseTimer) {
+          clearTimeout(releaseTimer);
+          releaseTimer = null;
+        }
+        btn.classList.remove("pressed");
+      };
+      const releaseVisual = () => {
+        const remaining = MIN_PRESS_MS - (performance.now() - pressedAt);
+        if (remaining <= 0) clearPressed();
+        else releaseTimer = setTimeout(clearPressed, remaining);
+      };
 
       const release = (ev) => {
         if (activePointer === null) return;
         if (ev && ev.pointerId !== undefined && ev.pointerId !== activePointer) return;
         activePointer = null;
-        btn.classList.remove("pressed");
+        releaseVisual();
         sendMsg({ type: messageType, key, action: "release" });
       };
 
       btn.addEventListener("pointerdown", (ev) => {
         ev.preventDefault();
         if (activePointer !== null) return;
+        if (releaseTimer) {
+          clearTimeout(releaseTimer);
+          releaseTimer = null;
+        }
         activePointer = ev.pointerId;
+        pressedAt = performance.now();
         btn.classList.add("pressed");
         // Dobber: pin the lever heading while it is visible so the retracting
         // lever keeps facing the pushed side instead of snapping to default.
