@@ -640,9 +640,18 @@
 
       for (const [label, zone] of labels) {
         if (!label) continue;
+        // Drive the legend highlight from Pointer Events. Chromium keeps
+        // :active pinned for ~150 ms after touchend, which reads as a stuck key.
+        label.addEventListener("pointerdown", () => label.classList.add("pressed"));
         label.addEventListener("click", (ev) => {
           ev.preventDefault();
           clickZone(zone);
+        });
+      }
+      // Clear on the document so a finger sliding off the label still releases.
+      for (const evt of ["pointerup", "pointercancel"]) {
+        document.addEventListener(evt, () => {
+          for (const [label] of labels) if (label) label.classList.remove("pressed");
         });
       }
 
