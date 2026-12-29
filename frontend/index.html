@@ -14,7 +14,7 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=4" />
   <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png?v=3" />
   <link rel="manifest" href="/static/manifest.json" />
-  <link rel="stylesheet" href="/static/styles.css?v=42" />
+  <link id="panel-styles" rel="stylesheet" href="/static/styles.css?v=42" />
 </head>
 <body>
   <div class="app-shell">
@@ -445,6 +445,20 @@
     </div>
   </div>
 
+  <script>
+    (() => {
+      const needsDvh = !CSS.supports("height: 1dvh");
+      const needsCq = !CSS.supports("(container-type: size) and (width: 1cqw) and (height: 1cqh)");
+      if (!needsDvh && !needsCq) return;
+
+      const stack = document.getElementById("cockpit-stack");
+      stack.style.visibility = "hidden";
+      import("/static/legacy-compat.js?v=1")
+        .then(({ applyLegacyLayout }) => applyLegacyLayout({ needsDvh, needsCq }))
+        .catch((error) => console.warn("Could not apply legacy panel layout", error))
+        .finally(() => stack.style.removeProperty("visibility"));
+    })();
+  </script>
   <script src="/static/ap_panel.js?v=9"></script>
   <script src="/static/app.js?v=11"></script>
 </body>
