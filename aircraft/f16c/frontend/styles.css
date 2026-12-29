@@ -991,7 +991,7 @@ button {
     inset 0.06em 0 0.1em rgba(255, 255, 255, 0.5);
 }
 
-/* Direction -> lever heading (0deg = up, 90deg = right, ...). f16c.js also
+/* Direction -> lever heading (0deg = up, 90deg = right, ...). app.js also
    pins --lever-rot inline on press so a retracting lever keeps its heading
    instead of snapping back to the default while fading out. */
 .dobber:has(.dob-up.pressed),
@@ -1205,7 +1205,7 @@ button {
    detents: +1 = up, 0 = end-on at the neutral detent (looking straight at
    the dome), -1 = flipped down. Crossing zero collapses/extends the barrel
    through the bezel like the real 3D toggle, so it never swings sideways.
-   f16c.js writes --tg-t from the switch position. */
+   app.js writes --tg-t from the switch position. */
 .tg-lever {
   position: absolute;
   left: 50%;

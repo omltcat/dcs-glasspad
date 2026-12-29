@@ -14,25 +14,66 @@ TTF (no fontTools needed) with:
 so CSS `font-size: <row pitch>` gives the exact cockpit proportions:
 glyph = 6 x 9 units -> 0.692em tall, 0.75em wide (of the 8-unit advance).
 
-Usage: python build_ded_font.py [out.ttf] [--dump]
+Usage:
+    python build_ded_font.py [out.ttf] [--atlas PATH_TO_ded_font.dds] [--dump]
+
+When --atlas is omitted the script probes common DCS World install locations
+(override with the DCS_F16C_ATLAS environment variable if yours differs).
+Requires numpy and Pillow (developer-only dependencies, not needed at runtime).
 """
 from __future__ import annotations
 
+import argparse
 import math
+import os
 import struct
-import sys
 import time
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-DCS_DED_FONT = Path(
-    r"C:\Program Files\Eagle Dynamics\DCS World\Mods\aircraft\F-16C"
-    r"\Cockpit\IndicationResources\Displays\ded_font.dds"
+DEFAULT_OUT = Path(__file__).resolve().parent.parent / "frontend" / "fonts" / "DedMatrix.ttf"
+ATLAS_RELATIVE = Path("Mods/aircraft/F-16C/Cockpit/IndicationResources/Displays/ded_font.dds")
+DEFAULT_DCS_ROOTS = (
+    Path(r"C:\Program Files\Eagle Dynamics\DCS World"),
+    Path(r"C:\Program Files (x86)\Steam\steamapps\common\DCSWorld"),
+    Path.home() / ".local/share/Steam/steamapps/common/DCSWorld",
 )
-ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
-OUT = Path(ARGS[0]) if ARGS else Path(__file__).resolve().parent.parent / "frontend" / "fonts" / "DedMatrix.ttf"
+
+
+def resolve_atlas(explicit: str | None) -> Path:
+    """Return the path to the F-16C ``ded_font.dds`` atlas.
+
+    Args:
+        explicit: ``--atlas`` value, or ``None`` to probe known locations.
+
+    Returns:
+        Existing atlas path.
+
+    Raises:
+        FileNotFoundError: If no candidate exists (lists every probed path).
+    """
+    if explicit:
+        path = Path(explicit).expanduser()
+        if not path.is_file():
+            raise FileNotFoundError(f"Atlas not found: {path}")
+        return path
+
+    env = os.environ.get("DCS_F16C_ATLAS")
+    candidates: list[Path] = []
+    if env:
+        candidates.append(Path(env).expanduser())
+    candidates.extend(root / ATLAS_RELATIVE for root in DEFAULT_DCS_ROOTS)
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+
+    probed = "\n  - ".join(str(p) for p in candidates)
+    raise FileNotFoundError(
+        "Could not locate the DCS F-16C DED atlas. Pass --atlas or set DCS_F16C_ATLAS.\n"
+        f"Probed:\n  - {probed}"
+    )
 
 CELL_W, CELL_H = 64, 52
 ATLAS_COLS = 8
@@ -61,9 +102,16 @@ CELL_CHARS += [(ord("@"),), (ord(" "),)]                               # 64..65
 assert len(CELL_CHARS) == 66
 
 
-def load_glyph_dots() -> list[list[tuple[int, int]]]:
-    """Return, per glyph, the lit dot (col, row) positions in the 6x9 grid."""
-    alpha = np.asarray(Image.open(DCS_DED_FONT))[:, :, 3].astype(np.float64)
+def load_glyph_dots(atlas_path: Path) -> list[list[tuple[int, int]]]:
+    """Return, per glyph, the lit dot (col, row) positions in the 6x9 grid.
+
+    Args:
+        atlas_path: Path to the DCS ``ded_font.dds`` texture.
+
+    Returns:
+        List of 66 glyph dot lists in atlas cell order.
+    """
+    alpha = np.asarray(Image.open(atlas_path))[:, :, 3].astype(np.float64)
     glyphs = []
     for idx in range(len(CELL_CHARS)):
         r, c = divmod(idx, ATLAS_COLS)
@@ -142,7 +190,15 @@ def pad4(b: bytes) -> bytes:
 
 
 def main() -> None:
-    dots = load_glyph_dots()
+    parser = argparse.ArgumentParser(description="Build DedMatrix.ttf from DCS's F-16C DED atlas.")
+    parser.add_argument("out", nargs="?", default=str(DEFAULT_OUT), help="Output .ttf path")
+    parser.add_argument("--atlas", default=None, help="Path to DCS's ded_font.dds")
+    parser.add_argument("--dump", action="store_true", help="Print sample dot matrices after building")
+    args = parser.parse_args()
+    out_path = Path(args.out)
+    atlas_path = resolve_atlas(args.atlas)
+
+    dots = load_glyph_dots(atlas_path)
     glyph_render = [(d, glyph_contours(d)) for d in dots]
     num_glyphs = len(dots) + 1  # glyph 0 = .notdef (empty)
 
@@ -289,11 +345,11 @@ def main() -> None:
     font = bytearray(header + directory + body)
     adj = (0xB1B0AFBA - checksum(bytes(font))) & 0xFFFFFFFF
     struct.pack_into(">I", font, head_off + 8, adj)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_bytes(bytes(font))
-    print(f"wrote {OUT} ({len(font)} bytes, {num_glyphs} glyphs, max points {max_pts}, max contours {max_contours})")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_bytes(bytes(font))
+    print(f"wrote {out_path} ({len(font)} bytes, {num_glyphs} glyphs, max points {max_pts}, max contours {max_contours})")
 
-    if "--dump" in sys.argv:
+    if args.dump:
         for idx in (0, 7, 26, 36, 48, 51):
             d = set(dots[idx])
             print(idx, CELL_CHARS[idx])

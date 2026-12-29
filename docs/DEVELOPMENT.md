@@ -49,7 +49,7 @@ Also registered: **`aircraft/f16c/`** (`F-16C Viper` ICP & DED, base export scri
 - `aircraft/f16c/module.py` — Metadata, UFC device/command tables, DED grid normalizers, `F16CBackend`, and `F16CAircraftModule`.
 - `aircraft/f16c/lua/f16c.lua` — DCS Lua export script: renders `list_indication(6)` into a 5x24 DED using the embedded DCS-BIOS layout table and reads ICP switch/knob draw arguments.
 - `aircraft/f16c/frontend/` — `index.html`, `styles.css`, `app.js`, `audio.js`, and `fonts/DedMatrix.ttf` (dot-matrix glyphs generated from DCS's `ded_font.dds`).
-- `aircraft/f16c/tools/build_ded_font.py` — Regenerates `frontend/fonts/DedMatrix.ttf` from the DCS F-16C `ded_font.dds` atlas (`--dump` prints the atlas mapping).
+- `aircraft/f16c/tools/build_ded_font.py` — Regenerates `frontend/fonts/DedMatrix.ttf` from the DCS F-16C `ded_font.dds` atlas (`--atlas PATH` overrides the auto-probed DCS location; `--dump` prints the atlas mapping). Needs `numpy` and `Pillow`.
 
 ## Adding a New Aircraft
 

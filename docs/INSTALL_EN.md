@@ -1,6 +1,6 @@
 # DCS GlassPad — Installation Guide
 
-Use DCS cockpit panels (currently **C-130J-30 CNI-MU**) on your tablet or another browser over your LAN. By default, no DCS game files are modified. *(Optional Display Export and Game Patch modes are built right into the launcher if you want exact toggle highlights.)*
+Use DCS cockpit panels (currently **C-130J-30 CNI-MU** and **F-16C Viper ICP / DED**) on your tablet or another browser over your LAN. By default, no DCS game files are modified. *(Optional Display Export and Game Patch modes are built right into the launcher if you want exact toggle highlights.)*
 
 ## What's Inside
 
@@ -27,10 +27,11 @@ dcs-glasspad/
 1. Extract this whole folder somewhere you'll keep it (for example, `C:\Games\dcs-glasspad\`).
 2. Double-click **`dcs-glasspad.exe`**. If Windows Firewall prompts, allow access on **Private networks**.
 3. Confirm your **Saved Games** and **DCS Install** folders (auto-detected on startup).
-4. Choose your **Module** (currently `C-130J-30`) and **Highlight Mode**:
+4. Choose your **Module** (`C-130J-30` or `F-16C Viper`) and **Highlight Mode**:
    - **None:** Base export script only — Integrity Check safe, leaves game files untouched.
    - **Display Export:** Integrity Check safe — adds a small C-130J-only strip to the lower-right of your main monitor while flying the C-130J (or keeps it off-screen when **Use Virtual Display** is checked).
    - **Game Patch:** Exact highlights without adding anything to your screen (strict multiplayer servers may flag Integrity Check; DCS updates reset it).
+   - **F-16C Viper** always uses **None**: the ICP switches and DED are read straight from DCS's standard export data, so Display Export and Game Patch are not needed.
 5. Click **Apply Mode**.
 6. On your tablet or another PC on the **same LAN**, open the **Web URL** shown in the launcher (for example, `http://192.168.1.42:8130`).
 

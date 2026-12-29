@@ -15,7 +15,7 @@
   const connLabel = document.getElementById("conn-label");
   const soundBtn = document.getElementById("sound-btn");
 
-  /** Synthesised control sounds (f16c_audio.js); silently absent if missing. */
+  /** Synthesised control sounds (audio.js); silently absent if missing. */
   const sfx = window.F16Audio || null;
   function playSound(name) {
     if (!sfx || typeof sfx[name] !== "function") return;
