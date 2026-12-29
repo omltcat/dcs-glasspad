@@ -1,0 +1,1382 @@
+/*
+ * DCS GlassPad — F-16C Viper ICP + DED page.
+ * The ICP uses a 96 x 72 em canvas (1em = 10 px on the 1024 px reference
+ * photo) with every control absolutely positioned at its measured location:
+ * top row COM1 / COM2 / IFF / LIST / A-A / A-G (order matches the DCS
+ * cockpit), 3x4 keypad (RCL/ENTR column
+ * shifted right, M-SEL on the regular grid), WX at the right, SYM/BRT and
+ * RET DEPR/CONT thumbwheels on the panel edges, DED rocker + Dobber + DRIFT
+ * on the bottom, FLIR rocker + GAIN switch in the right column.
+ */
+
+/* Shared UI fonts (B612 Mono / Barlow Condensed / Jost) come from
+   /static/shared/base.css. Only the aircraft-specific DED matrix font is
+   declared here. */
+/* Dot-matrix glyphs generated from the DCS F-16C DED atlas (ded_font.dds):
+   em = 13 cockpit units (one row pitch), advance = 8 units (one column
+   pitch), glyph = 6 x 9 units. */
+@font-face {
+  font-family: "DCS DED Matrix";
+  src: url("/aircraft/f16c/static/fonts/DedMatrix.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --bg-outer: #0b0d10;
+  --text: #e4e9f0;
+  --muted: #8c95a3;
+  --green: #45ff78;
+  --amber: #f5b942;
+  --red: #e05555;
+  --font-cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-geo: "Jost", "Futura", sans-serif;
+  --font-mono: "B612 Mono", "Consolas", monospace;
+  --font-ded: "DCS DED Matrix", "B612 Mono", "Consolas", monospace;
+  --u: 10px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-outer);
+  color: var(--text);
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 10px))
+    calc(18px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 10px));
+}
+
+.top-bar {
+  width: calc(var(--u) * 96);
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 2px;
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #a7b0bd;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 8px rgba(224, 85, 85, 0.55);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.status-dot.connected {
+  background: #34e058;
+  box-shadow: 0 0 9px rgba(52, 224, 88, 0.7);
+}
+
+.status-dot.warn {
+  background: var(--amber);
+  box-shadow: 0 0 9px rgba(245, 185, 66, 0.6);
+}
+
+.title-chip {
+  font-family: var(--font-cond);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  background: #12151a;
+  border: 1px solid #262c34;
+  border-radius: 5px;
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+
+.sound-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid #262c34;
+  border-radius: 5px;
+  background: #12151a;
+  color: #a7b0bd;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.sound-btn:hover {
+  color: #e4e9f0;
+  border-color: #3a434e;
+}
+.sound-btn:active {
+  background: #1a1f26;
+}
+.sound-btn:focus-visible {
+  outline: 2px solid rgba(69, 255, 120, 0.65);
+  outline-offset: 2px;
+}
+.sound-btn .sound-mute {
+  display: none;
+}
+.sound-btn.muted {
+  color: #5b636e;
+}
+.sound-btn.muted .sound-waves {
+  display: none;
+}
+.sound-btn.muted .sound-mute {
+  display: block;
+}
+
+.workspace {
+  /* Width follows --u (set by updateScale from both viewport width and
+     height) so the DED and ICP panel always share the same 96em stage and
+     stay centred when the height is the limiting dimension. */
+  width: calc(var(--u) * 96);
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(var(--u) * 1.1);
+}
+
+/* =============================== DED =============================== */
+
+/* Real DED proportions (Cockpit/Scripts/Displays/DED/indicator/
+   DED_utilities.lua): glyph 6x9, column pitch 8, row pitch 13 units ->
+   the 24x5 text matrix is 192:65.  The unit is 64em wide (narrower than the
+   96em ICP stage, like the aircraft) and 25.3125em tall:
+     content width  = 64 - 2*1.6 (bezel) - 2*0.4 (screen pad) = 60em
+     content height = 60 * 65 / 192 = 20.3125em  -> cell 2.5 x 4.0625em
+     screen height  = 20.3125 + 2*2.5 = 25.3125em */
+.ded-unit {
+  font-size: var(--u);
+  width: calc(var(--u) * 64);
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.ded-bezel {
+  position: relative;
+  padding: 1.5em 1.6em;
+  border-radius: 1.1em;
+  background: linear-gradient(170deg, #3a3f46 0%, #25282d 45%, #191b1f 100%);
+  box-shadow: 0 0.7em 1.4em rgba(0, 0, 0, 0.6), inset 0 0.14em 0.2em rgba(255, 255, 255, 0.12),
+    inset 0 -0.25em 0.5em rgba(0, 0, 0, 0.5);
+}
+
+.screw {
+  position: absolute;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #5a6068, #1c1e21 75%);
+  box-shadow: inset 0 0 0 0.1em #101214, 0 0.1em 0.2em rgba(0, 0, 0, 0.5);
+}
+.screw::before {
+  content: "";
+  position: absolute;
+  inset: 38% 12%;
+  background: #0e1012;
+  transform: rotate(35deg);
+  border-radius: 0.05em;
+}
+.screw.tl { top: 0.75em; left: 0.75em; }
+.screw.tr { top: 0.75em; right: 0.75em; }
+.screw.bl { bottom: 0.75em; left: 0.75em; }
+.screw.br { bottom: 0.75em; right: 0.75em; }
+
+.ded-screen {
+  position: relative;
+  width: 100%;
+  height: calc(var(--u) * 25.3125);
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  padding: calc(var(--u) * 2.5) calc(var(--u) * 0.4);
+  border-radius: 0.75em;
+  overflow: hidden;
+  background: radial-gradient(125% 170% at 50% 42%, #0b2813 0%, #05120b 52%, #020805 100%);
+  box-shadow: inset 0 0 1.4em rgba(0, 0, 0, 0.92), inset 0 0 0 0.2em #0a0c0e,
+    0 0 1.1em rgba(60, 255, 120, 0.08), 0 0.25em 0.5em rgba(0, 0, 0, 0.55);
+}
+
+.ded-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+  z-index: 2;
+}
+
+.ded-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  font-family: var(--font-ded);
+  font-weight: 400;
+  /* one row pitch: 60em * 13 / 192 = 4.0625em of the 96em stage */
+  font-size: calc(var(--u) * 4.0625);
+  line-height: 1;
+  color: var(--green);
+  text-shadow: 0 0 0.14em rgba(69, 255, 120, 0.55);
+  z-index: 1;
+}
+
+.ded-cell.inv {
+  background: var(--green);
+  color: #02120a;
+  text-shadow: none;
+  border-radius: 0.06em;
+}
+
+.ded-cell.big {
+  transform: scale(1.16);
+  text-shadow: 0 0 0.2em rgba(69, 255, 120, 0.7);
+}
+
+/* Up/down triangles (a), degree ring (o) and arrows (u/d) are real glyphs in
+   the DCS DED font, so no CSS shape overrides are needed any more. */
+
+.ded-screen.offline .ded-cell {
+  color: #1d5c33;
+  text-shadow: none;
+}
+.ded-screen.offline .ded-cell.inv {
+  background: #1d5c33;
+  color: #04110a;
+}
+
+/* =============================== ICP panel =============================== */
+
+.panel-wrap {
+  width: 100%;
+}
+
+.icp {
+  --txt: #e8f1f8;
+  --key-face-hi: #9aadc6;
+  --key-face-lo: #8094ae;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 96 / 72;
+  font-size: var(--u);
+}
+
+.icp button {
+  position: absolute;
+  touch-action: none;
+}
+
+/* ------------------------------ panel plate ------------------------------ */
+
+.icp-plate {
+  position: absolute;
+  left: 3.6em;
+  top: 1.7em;
+  width: 90.7em;
+  height: 67.7em;
+  border-radius: 2.7em;
+  background: #0e0f12;
+  box-shadow: 0 0.7em 1.7em rgba(0, 0, 0, 0.62), 0 0.12em 0.28em rgba(0, 0, 0, 0.7),
+    inset 0 0.12em 0.16em rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+
+.icp-plate::before {
+  content: "";
+  position: absolute;
+  inset: 1.25em;
+  border-radius: 1.75em;
+  background: radial-gradient(120% 90% at 28% 0%, rgba(255, 255, 255, 0.055), transparent 58%),
+    linear-gradient(174deg, #434550 0%, #3e4049 46%, #353741 100%);
+  box-shadow: inset 0 0.16em 0.26em rgba(255, 255, 255, 0.12), inset 0 -0.3em 0.55em rgba(0, 0, 0, 0.5),
+    inset 0 0 0.12em rgba(0, 0, 0, 0.85);
+}
+
+.icp-plate::after {
+  content: "";
+  position: absolute;
+  inset: 1.25em;
+  border-radius: 1.75em;
+  background: url("/static/textures/panel_metal_weathered.jpg") center / cover;
+  opacity: 0.17;
+  mix-blend-mode: overlay;
+}
+
+/* corner screws */
+.icp-screw {
+  position: absolute;
+  left: calc(var(--x) * 1em);
+  top: calc(var(--y) * 1em);
+  width: 5.3em;
+  height: 5.3em;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 34% 30%, #4c4e57 0%, #2b2d33 40%, #17181c 76%, #0a0b0d 100%);
+  box-shadow: 0 0 0 0.24em #0b0c0f, 0.14em 0.3em 0.45em rgba(0, 0, 0, 0.55),
+    inset 0 0.18em 0.22em rgba(255, 255, 255, 0.16), inset 0 -0.22em 0.32em rgba(0, 0, 0, 0.72);
+}
+.icp-screw::before {
+  content: "";
+  position: absolute;
+  inset: 26%;
+  border-radius: 0.32em;
+  background: linear-gradient(45deg, transparent 41%, #060709 42% 58%, transparent 59%),
+    linear-gradient(-45deg, transparent 41%, #060709 42% 58%, transparent 59%);
+  box-shadow: inset 0 0 0.24em rgba(0, 0, 0, 0.9);
+}
+
+/* ------------------------- knurled thumbwheels ------------------------- */
+
+.knob {
+  position: absolute;
+  left: calc(var(--x) * 1em - 3.3em);
+  top: calc(var(--y) * 1em - 10.6em);
+  width: 6.6em;
+  height: 21.2em;
+  touch-action: none;
+  cursor: ns-resize;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wheel {
+  position: absolute;
+  inset: 0;
+  border-radius: 3.3em;
+  overflow: hidden;
+  background: #262b31;
+  box-shadow: 0 0.45em 0.85em rgba(0, 0, 0, 0.62), 0 0 0 0.16em #0b0c0e;
+}
+
+.wheel-ribs {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    180deg,
+    #f1f6f8 0em,
+    #e0e9ed 0.34em,
+    #b4bfc7 0.68em,
+    #727d86 0.94em,
+    #4d5760 1.08em,
+    #6f7a84 1.26em,
+    #c6d0d6 1.62em,
+    #f1f6f8 2em
+  );
+  background-size: 100% 2em;
+  background-position: 0 calc(var(--val, 0) * -8em);
+  transition: background-position 0.09s linear;
+}
+
+/* Cylinder shading: dark edges, bright crown, dimmed caps. */
+.wheel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+      90deg,
+      rgba(6, 8, 11, 0.6) 0%,
+      rgba(6, 8, 11, 0.22) 8%,
+      rgba(6, 8, 11, 0.08) 24%,
+      rgba(255, 255, 255, 0.06) 55%,
+      rgba(6, 8, 11, 0.1) 74%,
+      rgba(6, 8, 11, 0.45) 84%,
+      rgba(6, 8, 11, 0.86) 94%,
+      rgba(6, 8, 11, 0.9) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(6, 8, 11, 0.42) 0%,
+      rgba(255, 255, 255, 0.14) 4%,
+      rgba(255, 255, 255, 0) 12%,
+      rgba(0, 0, 0, 0) 86%,
+      rgba(6, 8, 11, 0.26) 95%,
+      rgba(6, 8, 11, 0.6) 100%
+    );
+  box-shadow: inset 0 0 0.32em rgba(0, 0, 0, 0.42);
+}
+
+.knob.dragging .wheel {
+  box-shadow: 0 0.25em 0.5em rgba(0, 0, 0, 0.62), 0 0 0 0.16em #0b0c0e, 0 0 1.1em rgba(69, 255, 120, 0.22);
+}
+.knob.dragging .wheel-ribs {
+  transition: none;
+}
+
+/* ---------------------------- panel legends ---------------------------- */
+
+.vlegend {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  transform: translate(-50%, -50%);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-cond);
+  font-size: 3.3em;
+  font-weight: 600;
+  letter-spacing: -0.085em;
+  line-height: 1;
+  color: var(--txt);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.vlegend-lg {
+  font-size: 4.25em;
+  letter-spacing: -0.03em;
+}
+.vlegend-tight {
+  letter-spacing: -0.13em;
+}
+
+.hlegend {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  transform: translate(-50%, -50%);
+  font-family: var(--font-cond);
+  font-size: 2.35em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  color: var(--txt);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* white rule + FLIR legend column */
+.rule {
+  position: absolute;
+  left: 72.45em;
+  width: 0.5em;
+  background: var(--txt);
+  border-radius: 0.25em;
+  pointer-events: none;
+}
+.rule-top {
+  top: 17.7em;
+  height: 13.7em;
+}
+.rule-bot {
+  top: 45.9em;
+  height: 17.1em;
+}
+.flir-vlabel {
+  --x: 72.7;
+  --y: 38.7;
+  letter-spacing: 0.005em;
+}
+
+/* ------------------------- top round push buttons ------------------------- */
+
+.rbtn {
+  left: calc(var(--x) * 1em - 4.35em);
+  top: calc(var(--y) * 1em - 4.35em);
+  width: 8.7em;
+  height: 8.7em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42em;
+  color: var(--txt);
+  line-height: 1;
+  background: linear-gradient(145deg, #dde5ec 0%, #bcc7d3 36%, #8d99a7 72%, #aeb9c5 100%);
+  box-shadow: 0 0 0 0.15em #0a0b0e, 0.16em 0.34em 0.5em rgba(0, 0, 0, 0.62),
+    inset 0 0.1em 0.12em rgba(255, 255, 255, 0.5), inset 0 -0.16em 0.22em rgba(0, 0, 0, 0.35);
+  transition: transform 0.05s, filter 0.05s, box-shadow 0.05s;
+}
+.rbtn::before {
+  content: "";
+  position: absolute;
+  inset: 0.42em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 27%, #535d70 0%, #424a5d 42%, #323847 78%, #292e3c 100%);
+  box-shadow: inset 0 0.4em 0.62em rgba(0, 0, 0, 0.55), inset 0 -0.2em 0.34em rgba(255, 255, 255, 0.1),
+    0 0.06em 0.08em rgba(0, 0, 0, 0.5);
+}
+.rbtn > span {
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+
+.rbtn.pressed,
+.rbtn:active {
+  transform: translateY(0.1em) scale(0.966);
+  filter: brightness(0.84);
+  box-shadow: 0 0 0 0.15em #0a0b0e, 0.06em 0.12em 0.22em rgba(0, 0, 0, 0.6),
+    inset 0 0.14em 0.2em rgba(0, 0, 0, 0.4);
+}
+
+.rb-top {
+  font-family: var(--font-cond);
+  font-size: 2.85em;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+}
+.rb-sub {
+  font-family: var(--font-geo);
+  font-size: 3.1em;
+  font-weight: 500;
+  margin-top: -0.14em;
+}
+.rb-word {
+  font-family: var(--font-cond);
+  font-size: 2.85em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+/* WX: flat moulded round key, no bright bevel ring */
+.rbtn-wx {
+  left: calc(var(--x) * 1em - 3.15em);
+  top: calc(var(--y) * 1em - 3.15em);
+  width: 6.3em;
+  height: 6.3em;
+  background: linear-gradient(155deg, #98adc8 0%, #8ba1bc 55%, #7f95b1 100%);
+  box-shadow: 0 0 0 0.15em #0a0b0e, 0.16em 0.3em 0.46em rgba(0, 0, 0, 0.6),
+    inset 0 0.14em 0.18em rgba(255, 255, 255, 0.42), inset 0 -0.2em 0.3em rgba(0, 0, 0, 0.22),
+    inset 0.14em 0 0.24em rgba(255, 255, 255, 0.22);
+}
+.rbtn-wx::before {
+  content: none;
+}
+.rbtn-wx .rb-word {
+  font-size: 2.85em;
+  letter-spacing: 0.05em;
+}
+
+/* ------------------------------ keypad keys ------------------------------ */
+
+.key {
+  left: calc(var(--x) * 1em - 4.25em);
+  top: calc(var(--y) * 1em - 4.2em);
+  width: 8.5em;
+  height: 8.4em;
+  padding: 0.82em 0.25em 0.12em;
+  border: 0;
+  border-radius: 0.98em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--txt);
+  line-height: 1;
+  font-family: var(--font-cond);
+  background: linear-gradient(152deg, #e0e8ef 0%, #ccd6e1 26%, #b3c0ce 56%, #a3b1c2 80%, #c2cdda 100%);
+  box-shadow: 0 0 0 0.14em #0a0b0e, 0.16em 0.3em 0.46em rgba(0, 0, 0, 0.6),
+    inset 0 0.08em 0.1em rgba(255, 255, 255, 0.55), inset 0 -0.14em 0.18em rgba(0, 0, 0, 0.24);
+  transition: transform 0.05s, filter 0.05s, box-shadow 0.05s;
+}
+.key::before {
+  content: "";
+  position: absolute;
+  inset: 0.5em;
+  border-radius: 0.6em;
+  background: linear-gradient(155deg, #9aadc6 0%, #8c9fb9 46%, var(--key-face-lo) 100%);
+  box-shadow: inset 0 0.1em 0.16em rgba(255, 255, 255, 0.32), inset 0 -0.16em 0.26em rgba(20, 36, 62, 0.34),
+    0 0.05em 0.08em rgba(255, 255, 255, 0.28);
+}
+.key > span {
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+
+.key.pressed,
+.key:active {
+  transform: translateY(0.1em) scale(0.975);
+  filter: brightness(0.86);
+  box-shadow: 0 0 0 0.14em #0a0b0e, 0.05em 0.1em 0.18em rgba(0, 0, 0, 0.62),
+    inset 0 0.12em 0.2em rgba(0, 0, 0, 0.3);
+}
+
+.k-top {
+  font-size: 2.85em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.k-main {
+  display: flex;
+  align-items: baseline;
+  font-family: var(--font-geo);
+  font-size: 4em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.k-sub {
+  font-family: var(--font-geo);
+  font-size: 0.52em;
+  font-weight: 500;
+  margin-left: 0.16em;
+  letter-spacing: 0.02em;
+}
+
+/* Key 3 has no secondary legend: same digit size, sitting on the same digit
+   baseline row as the other keys. */
+.key-solo {
+  justify-content: flex-end;
+}
+
+.key-word {
+  justify-content: center;
+}
+.k-word {
+  font-family: var(--font-cond);
+  font-size: 2.9em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+/* RCL / ENTR: flat moulded blue keys (no bright bevel rim) */
+.key-flat {
+  padding: 0;
+  justify-content: center;
+  background: linear-gradient(158deg, #97acc7 0%, #8ba1bc 55%, #7f95b2 100%);
+  box-shadow: 0 0 0 0.14em #0a0b0e, 0.16em 0.3em 0.46em rgba(0, 0, 0, 0.6),
+    inset 0 0.14em 0.18em rgba(255, 255, 255, 0.4), inset 0 -0.2em 0.3em rgba(0, 0, 0, 0.2);
+}
+.key-flat::before {
+  content: none;
+}
+.key-flat .k-word {
+  position: relative;
+  z-index: 1;
+}
+
+/* --------------------- DED + FLIR rocker switches --------------------- */
+
+.rocker {
+  position: absolute;
+  left: calc(var(--x) * 1em - 3.5em);
+  top: calc(var(--y) * 1em - 6.5em);
+  width: 7em;
+  height: 13em;
+  border-radius: 1.1em;
+  background: #131518;
+  box-shadow: 0 0 0 0.14em #090a0c, 0.14em 0.3em 0.48em rgba(0, 0, 0, 0.55),
+    inset 0 0.2em 0.32em rgba(0, 0, 0, 0.85), inset 0 -0.12em 0.2em rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+
+.rocker::before {
+  content: "";
+  position: absolute;
+  inset: 0.34em;
+  border-radius: 0.8em;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(180deg, #9cb0c9 0%, #90a4be 42%, #869ab5 76%, #7d91ac 100%);
+  box-shadow: inset 0 0.12em 0.16em rgba(255, 255, 255, 0.42), inset 0 -0.18em 0.26em rgba(8, 20, 42, 0.32),
+    0 0.06em 0.12em rgba(0, 0, 0, 0.4);
+}
+
+/* Tilt shading: pressed half dims and sinks, opposite half pops out bright. */
+.rocker::after {
+  content: "";
+  position: absolute;
+  inset: 0.34em;
+  border-radius: 0.8em;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.07s;
+  background: linear-gradient(180deg, rgba(4, 6, 8, 0.62) 0%, rgba(4, 6, 8, 0.2) 38%,
+    rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.2) 78%, rgba(255, 255, 255, 0.4) 100%);
+  box-shadow: inset 0 0.26em 0.34em rgba(0, 0, 0, 0.5);
+}
+.rocker:has(.rk-up.pressed)::after,
+.rocker:has(.rk-up:active)::after {
+  opacity: 1;
+}
+.rocker:has(.rk-down.pressed)::after,
+.rocker:has(.rk-down:active)::after {
+  opacity: 1;
+  transform: scaleY(-1);
+}
+
+.rk {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  transition: filter 0.05s;
+}
+.rk-up {
+  top: 0;
+  padding-top: 2.5em;
+}
+.rk-down {
+  bottom: 0;
+  padding-bottom: 1.9em;
+}
+.rk.pressed,
+.rk:active {
+  filter: brightness(0.84);
+}
+
+.flir-rocker .rk-up {
+  padding-top: 1.9em;
+}
+.flir-rocker .rk-down {
+  padding-bottom: 1.8em;
+}
+
+/* Arrows: stemmed arrow glyphs drawn with clip-path (one shape for every
+   rocker / Dobber arrow). */
+.arrow {
+  display: block;
+  background: #eef4f9;
+  filter: drop-shadow(0 0.06em 0.06em rgba(0, 0, 0, 0.4));
+  transition: filter 0.05s;
+}
+.arrow.up {
+  width: 1.5em;
+  height: 2.85em;
+  clip-path: polygon(50% 0, 100% 44%, 67% 44%, 67% 100%, 33% 100%, 33% 44%, 0 44%);
+}
+.arrow.down {
+  width: 1.5em;
+  height: 2.85em;
+  clip-path: polygon(50% 100%, 100% 56%, 67% 56%, 67% 0, 33% 0, 33% 56%, 0 56%);
+}
+.flir-rocker .arrow.up,
+.flir-rocker .arrow.down {
+  width: 1.42em;
+  height: 4em;
+}
+.rk.pressed .arrow,
+.dob.pressed .arrow {
+  background: #ffffff;
+  filter: drop-shadow(0 0 0.22em rgba(69, 255, 120, 0.6));
+}
+
+.rk:focus-visible,
+.rbtn:focus-visible,
+.key:focus-visible,
+.dob:focus-visible {
+  outline: 2px solid rgba(69, 255, 120, 0.65);
+  outline-offset: 2px;
+}
+
+/* ------------------- Data control switch (Dobber) ------------------- */
+
+.dobber {
+  position: absolute;
+  left: calc(var(--x) * 1em);
+  top: calc(var(--y) * 1em);
+  width: 0;
+  height: 0;
+  touch-action: none;
+}
+
+.dobber .arrow.up,
+.dobber .arrow.down {
+  width: 1.45em;
+  height: 3.1em;
+}
+
+.dob-ring {
+  position: absolute;
+  left: -4.3em;
+  top: -4.3em;
+  width: 8.6em;
+  height: 8.6em;
+  border-radius: 50%;
+  cursor: grab;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.07) 0 0.045em, rgba(0, 0, 0, 0.08) 0.045em 0.09em),
+    linear-gradient(140deg, #dde3e8 0%, #b3bbc4 26%, #858e98 50%, #bcc4cd 68%, #6b737d 86%, #3f464d 100%);
+  box-shadow: inset 0 0.09em 0.12em rgba(255, 255, 255, 0.7), inset 0 -0.12em 0.18em rgba(0, 0, 0, 0.55),
+    0 0.16em 0.3em rgba(0, 0, 0, 0.65), 0 0 0 0.09em rgba(0, 0, 0, 0.6);
+}
+.dobber.swiping .dob-ring {
+  cursor: grabbing;
+}
+
+.dob-well {
+  position: absolute;
+  inset: 1.4em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 44%, #5f6a78 0 46%, #3c4450 72%, #1a1e24 100%);
+  box-shadow: inset 0 0.26em 0.4em rgba(0, 0, 0, 0.88), 0 0 0 0.05em rgba(255, 255, 255, 0.16),
+    0.04em 0.08em 0.1em rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.dob-arm {
+  position: absolute;
+  filter: drop-shadow(0 0.06em 0.08em rgba(0, 0, 0, 0.55));
+  transition: filter 0.04s;
+}
+.dob-arm.up {
+  left: 50%;
+  top: 0.02em;
+  width: 2.9em;
+  height: 2.45em;
+  margin-left: -1.45em;
+  background: linear-gradient(180deg, #f1ead9 0%, #d8d1bf 58%, #a29b89 100%);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.dob-arm.dn {
+  left: 50%;
+  bottom: 0.02em;
+  width: 2.9em;
+  height: 2.45em;
+  margin-left: -1.45em;
+  background: linear-gradient(0deg, #e8e1d0 0%, #cfc8b6 58%, #9c9584 100%);
+  clip-path: polygon(50% 100%, 100% 0, 0 0);
+}
+.dob-arm.left {
+  left: 0.02em;
+  top: 50%;
+  width: 2.45em;
+  height: 2.9em;
+  margin-top: -1.45em;
+  background: linear-gradient(270deg, #e8e1d0 0%, #cfc8b6 58%, #9c9584 100%);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+.dob-arm.right {
+  right: 0.02em;
+  top: 50%;
+  width: 2.45em;
+  height: 2.9em;
+  margin-top: -1.45em;
+  background: linear-gradient(90deg, #e8e1d0 0%, #cfc8b6 58%, #9c9584 100%);
+  clip-path: polygon(100% 50%, 0 0, 0 100%);
+}
+
+/* Square-section post at rest: seen straight on, the shaft points at the
+   viewer so only the square end face shows, centred in the bezel. */
+.dob-post {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3.1em;
+  height: 3.12em;
+  margin: -1.56em 0 0 -1.55em;
+  border-radius: 0.3em;
+  background: linear-gradient(158deg, #fdfdfb 0%, #f1f2ef 36%, #dcddd9 70%, #bcbdb9 100%);
+  box-shadow:
+    inset 0 0.11em 0.1em rgba(255, 255, 255, 0.95),
+    inset 0.09em 0 0.1em rgba(255, 255, 255, 0.6),
+    inset 0 -0.14em 0.16em rgba(0, 0, 0, 0.32),
+    inset -0.11em 0 0.14em rgba(0, 0, 0, 0.2),
+    0 0 0 0.06em rgba(12, 14, 17, 0.85),
+    0.14em 0.26em 0.28em rgba(0, 0, 0, 0.62);
+  transition: transform 0.09s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.05s linear 0.02s;
+  pointer-events: none;
+}
+
+/* Pressed lever (matches the DCS cockpit motion): a full-length square
+   lever swings out of the bezel in the pushed direction with its bright
+   end cap leading; the compact neutral post fades in/out underneath.
+   The lever starts at scaleY .42 and grows to 1 -> the bright cap travels
+   ~7.5em from the bezel centre, well past the ring, like in DCS. */
+.dob-lever-dir {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  transform: rotate(var(--lever-rot, 180deg));
+  pointer-events: none;
+}
+.dob-lever {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  scale: 1 var(--lever-len, 0.42);
+  opacity: var(--lever-op, 0);
+  filter: drop-shadow(0.14em 0.26em 0.26em rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+  transition: scale 0.09s cubic-bezier(0.3, 1.25, 0.5, 1), opacity 0.04s linear 0.05s;
+}
+/* Lever local space: pivot at (0,0); lever extends toward -Y (up). */
+.dob-shaft {
+  position: absolute;
+  left: -1.45em;
+  bottom: 0.05em;
+  width: 2.9em;
+  height: 4.9em;
+  border-radius: 0.28em 0.28em 0.15em 0.15em;
+  background: linear-gradient(180deg, #b9b4a9 0%, #9d988f 18%, #858078 45%, #69655f 74%, #4d4944 100%);
+  box-shadow: inset 0.16em 0 0.22em rgba(255, 255, 255, 0.18), inset -0.2em 0 0.26em rgba(0, 0, 0, 0.42),
+    inset 0 -0.1em 0.2em rgba(0, 0, 0, 0.4);
+}
+.dob-shaft::before {
+  content: "";
+  position: absolute;
+  left: 0.04em;
+  right: 0.04em;
+  bottom: 0.05em;
+  height: 2.05em;
+  border-radius: 0.22em;
+  background: linear-gradient(180deg, #0e0c0b 0%, #221e1c 45%, #3a3531 100%);
+  box-shadow: inset 0 0.08em 0.12em rgba(255, 255, 255, 0.12);
+}
+.dob-face {
+  position: absolute;
+  left: -1.55em;
+  top: -7.55em;
+  width: 3.1em;
+  height: 3.15em;
+  border-radius: 0.3em;
+  background: linear-gradient(165deg, #fdfdfb 0%, #eceeea 42%, #cfd1cd 80%, #aeb0ac 100%);
+  box-shadow: inset 0 0.08em 0.08em rgba(255, 255, 255, 0.9), inset 0 -0.12em 0.16em rgba(0, 0, 0, 0.28),
+    inset 0.06em 0 0.1em rgba(255, 255, 255, 0.5);
+}
+
+/* Direction -> lever heading (0deg = up, 90deg = right, ...). f16c.js also
+   pins --lever-rot inline on press so a retracting lever keeps its heading
+   instead of snapping back to the default while fading out. */
+.dobber:has(.dob-up.pressed),
+.dobber:has(.dob-up:active) {
+  --lever-rot: 0deg;
+}
+.dobber:has(.dob-right.pressed),
+.dobber:has(.dob-right:active) {
+  --lever-rot: 90deg;
+}
+.dobber:has(.dob-dn.pressed),
+.dobber:has(.dob-dn:active) {
+  --lever-rot: 180deg;
+}
+.dobber:has(.dob-left.pressed),
+.dobber:has(.dob-left:active) {
+  --lever-rot: 270deg;
+}
+
+.dobber:has(.dob-up.pressed),
+.dobber:has(.dob-up:active),
+.dobber:has(.dob-right.pressed),
+.dobber:has(.dob-right:active),
+.dobber:has(.dob-dn.pressed),
+.dobber:has(.dob-dn:active),
+.dobber:has(.dob-left.pressed),
+.dobber:has(.dob-left:active) {
+  --lever-len: 1;
+  --lever-op: 1;
+}
+
+.dobber:has(.dob-up.pressed) .dob-post,
+.dobber:has(.dob-up:active) .dob-post {
+  transform: translateY(-0.34em) scale(0.9);
+  opacity: 0;
+  transition: transform 0.06s ease-out, opacity 0.03s linear;
+}
+.dobber:has(.dob-dn.pressed) .dob-post,
+.dobber:has(.dob-dn:active) .dob-post {
+  transform: translateY(0.34em) scale(0.9);
+  opacity: 0;
+  transition: transform 0.06s ease-out, opacity 0.03s linear;
+}
+.dobber:has(.dob-left.pressed) .dob-post,
+.dobber:has(.dob-left:active) .dob-post {
+  transform: translateX(-0.34em) scale(0.9);
+  opacity: 0;
+  transition: transform 0.06s ease-out, opacity 0.03s linear;
+}
+.dobber:has(.dob-right.pressed) .dob-post,
+.dobber:has(.dob-right:active) .dob-post {
+  transform: translateX(0.34em) scale(0.9);
+  opacity: 0;
+  transition: transform 0.06s ease-out, opacity 0.03s linear;
+}
+.dobber:has(.dob-up.pressed) .dob-lever,
+.dobber:has(.dob-up:active) .dob-lever,
+.dobber:has(.dob-right.pressed) .dob-lever,
+.dobber:has(.dob-right:active) .dob-lever,
+.dobber:has(.dob-dn.pressed) .dob-lever,
+.dobber:has(.dob-dn:active) .dob-lever,
+.dobber:has(.dob-left.pressed) .dob-lever,
+.dobber:has(.dob-left:active) .dob-lever {
+  transition: scale 0.07s cubic-bezier(0.2, 1.08, 0.36, 1), opacity 0.03s linear;
+}
+.dobber:has(.dob-up.pressed) .dob-arm.up,
+.dobber:has(.dob-up:active) .dob-arm.up,
+.dobber:has(.dob-dn.pressed) .dob-arm.dn,
+.dobber:has(.dob-dn:active) .dob-arm.dn,
+.dobber:has(.dob-left.pressed) .dob-arm.left,
+.dobber:has(.dob-left:active) .dob-arm.left,
+.dobber:has(.dob-right.pressed) .dob-arm.right,
+.dobber:has(.dob-right:active) .dob-arm.right {
+  filter: drop-shadow(0 0.06em 0.08em rgba(0, 0, 0, 0.55)) brightness(1.18);
+}
+
+.dob {
+  position: absolute;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.6em;
+  transition: filter 0.05s;
+}
+/* Touch targets for the four position legends reach outward only, so they
+   never cover the centre of the switch ring (the swipe area). */
+.dob::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.dob-up::before {
+  inset: -0.9em 0 0 0;
+}
+.dob-dn::before {
+  inset: 0 0 -0.9em 0;
+}
+.dob-left::before {
+  inset: 0 0 0 -0.9em;
+}
+.dob-right::before {
+  inset: 0 -0.9em 0 0;
+}
+.dob.pressed,
+.dob:active {
+  filter: brightness(1.12);
+}
+
+.dob-up {
+  left: -2.2em;
+  top: -7.2em;
+  width: 4.4em;
+  height: 3.4em;
+}
+.dob-dn {
+  left: -2.2em;
+  top: 4.3em;
+  width: 4.4em;
+  height: 3.4em;
+}
+.dob-left {
+  left: -10.2em;
+  top: -1.45em;
+  width: 5.4em;
+  height: 3.2em;
+}
+.dob-right {
+  left: 4.9em;
+  top: -1.45em;
+  width: 5.4em;
+  height: 3.2em;
+}
+
+.dob-txt {
+  font-family: var(--font-cond);
+  font-size: 2.75em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--txt);
+  line-height: 1;
+}
+
+/* ------------------- three-position toggle switches ------------------- */
+
+.switch3 {
+  position: absolute;
+  left: calc(var(--x) * 1em);
+  top: calc(var(--y) * 1em);
+  width: 0;
+  height: 0;
+  --d: 8.8em;
+}
+.switch3.gain {
+  --d: 8.5em;
+}
+
+.t3-track {
+  position: absolute;
+  left: calc(var(--d) * -0.5);
+  top: calc(var(--d) * -0.5);
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* Toggle switch (per real ICP photos): a wide flat chrome bezel ring set
+   nearly flush into the panel, a copper-brown seal cup recessed inside it,
+   and a one-piece fat chrome bat lever with a hemispherical dome end. */
+.tg-well {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: transparent;
+  filter: drop-shadow(0 0.2em 0.32em rgba(0, 0, 0, 0.55));
+}
+
+.tg-collar {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.08) 26%,
+      rgba(0, 0, 0, 0.14) 56%, rgba(0, 0, 0, 0.46) 100%),
+    radial-gradient(circle at 50% 50%, #6f767d 0 58%, #23282d 60%, #eef2f6 63%,
+      #d3dae1 69%, #f8fafb 74%, #c1c9d1 80%, #97a1ab 86%, #d0d7de 92%, #5d666f 97%, #1a1e22 100%);
+  box-shadow: inset 0 0.08em 0.1em rgba(255, 255, 255, 0.8), inset 0 -0.12em 0.2em rgba(0, 0, 0, 0.6),
+    0 0 0 0.08em rgba(0, 0, 0, 0.7);
+}
+
+/* Copper-brown seal cup recessed inside the bezel */
+.tg-collar::before {
+  content: "";
+  position: absolute;
+  inset: 1.35em;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 68% 74%, rgba(255, 204, 168, 0.36) 0 15%, rgba(255, 204, 168, 0) 46%),
+    radial-gradient(circle at 43% 40%, #24100b 0 20%, #4e2519 42%, #814636 62%,
+      #ab6a55 78%, #c89383 90%, #7c4a3a 97%, #33160f 100%);
+  box-shadow: inset 0.34em 0.4em 0.6em rgba(0, 0, 0, 0.88), inset -0.14em -0.14em 0.26em rgba(255, 190, 140, 0.16),
+    0 0 0 0.08em rgba(0, 0, 0, 0.8), 0 0 0.16em 0.05em rgba(0, 0, 0, 0.5);
+}
+
+/* Pivot at the bezel centre. The bat lever is drawn pointing UP from the
+   pivot (shaft + domed end); foreshortening with scaleY() gives the three
+   detents: +1 = up, 0 = end-on at the neutral detent (looking straight at
+   the dome), -1 = flipped down. Crossing zero collapses/extends the barrel
+   through the bezel like the real 3D toggle, so it never swings sideways.
+   f16c.js writes --tg-t from the switch position. */
+.tg-lever {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  scale: 1 var(--tg-t, 1);
+  transition: scale 0.12s cubic-bezier(0.22, 1.15, 0.36, 1);
+  pointer-events: none;
+}
+/* Spring-loaded return to the neutral detent (e.g. WARN RESET release):
+   slightly slower and with a little overshoot so the bat snaps back. */
+.switch3[data-pos="1"] .tg-lever {
+  transition: scale 0.17s cubic-bezier(0.34, 1.5, 0.5, 1);
+}
+
+/* One-piece bat lever: constant 3.4em diameter chrome barrel with a rounded
+   hemispherical dome end. Everything lives on .tg-shaft so there is no seam
+   between "rod" and "ball"; .tg-ball only adds the dome's specular overlay. */
+.tg-shaft {
+  position: absolute;
+  left: -1.7em;
+  bottom: -0.22em;
+  width: 3.4em;
+  height: 4.85em;
+  border-radius: 1.7em 1.7em 1.15em 1.15em / 1.7em 1.7em 1.15em 1.15em;
+  background:
+    radial-gradient(circle at 40% 21%, rgba(255, 255, 255, 0.82) 0 6%, rgba(255, 255, 255, 0.4) 13%,
+      rgba(255, 255, 255, 0.1) 26%, rgba(255, 255, 255, 0) 40%),
+    radial-gradient(circle at 68% 30%, rgba(110, 150, 200, 0.38) 0 8%, rgba(110, 150, 200, 0) 26%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 22%,
+      rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, 0.26) 84%, rgba(0, 0, 0, 0.62) 100%),
+    linear-gradient(90deg, #181c20 0%, #31383f 7%, #58626c 16%, #8d98a3 27%, #c5ced7 37%,
+      #edf1f5 46%, #b6c0ca 55%, #87929d 67%, #525c66 80%, #292f35 92%, #121518 100%);
+  box-shadow: 0.14em 0.28em 0.36em rgba(0, 0, 0, 0.5);
+}
+
+/* Dome specular overlay — fades out at the rim, so it never shows a seam */
+.tg-ball {
+  position: absolute;
+  left: -1.7em;
+  bottom: 1.45em;
+  width: 3.4em;
+  height: 3.2em;
+  border-radius: 50% 50% 47% 47% / 55% 55% 45% 45%;
+  background:
+    radial-gradient(circle at 35% 29%, rgba(255, 255, 255, 0.85) 0 7%, rgba(255, 255, 255, 0.42) 16%,
+      rgba(255, 255, 255, 0.1) 32%, rgba(255, 255, 255, 0) 54%),
+    radial-gradient(circle at 66% 72%, rgba(110, 150, 200, 0.34) 0 12%, rgba(110, 150, 200, 0) 36%);
+}
+
+/* Neutral detent (NORM / LVL): the domed end faces the viewer. It lives
+   outside .tg-lever so it is not squashed by the lever's scaleY, and
+   cross-fades with the barrel as the lever tips through the bezel. */
+.tg-cap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -1.62em 0 0 -1.62em;
+  width: 3.24em;
+  height: 3.24em;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 30%, #f6f9fb 0 6%, #e4e9ee 14%, #bfc8d1 29%, #8e99a4 47%,
+      #5d6772 66%, #343b42 84%, #191d21 100%);
+  box-shadow: inset -0.42em -0.42em 0.58em rgba(0, 0, 0, 0.5), inset 0.26em 0.26em 0.4em rgba(255, 255, 255, 0.45),
+    0.16em 0.34em 0.42em rgba(0, 0, 0, 0.62);
+  opacity: 0;
+  transform: scale(0.72);
+  pointer-events: none;
+  transition: opacity 0.06s linear, transform 0.12s cubic-bezier(0.22, 1.15, 0.36, 1);
+}
+.switch3[data-pos="1"] .tg-cap {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.05s linear 0.045s, transform 0.17s cubic-bezier(0.34, 1.5, 0.5, 1);
+}
+
+.t3-label {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: var(--font-cond);
+  font-size: 2.85em;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  line-height: 1;
+  color: var(--txt);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 0.05s;
+}
+/* Each detent legend is a button; its hit area extends away from the switch
+   bezel so tapping a label never steals a swipe/tap from the toggle body. */
+.t3-label::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.t3-top::before {
+  inset: calc(var(--u) * -1) 0 0 0;
+}
+.t3-bot::before {
+  inset: 0 0 calc(var(--u) * -1) 0;
+}
+.t3-mid::before {
+  inset: calc(var(--u) * -0.85) calc(var(--u) * -1.2) calc(var(--u) * -0.85) 0;
+}
+.t3-label:active {
+  filter: brightness(1.22);
+}
+.t3-label:focus-visible {
+  outline: 2px solid rgba(69, 255, 120, 0.65);
+  outline-offset: 2px;
+}
+
+/* Offsets are expressed in design em via --u because .t3-label carries its
+   own font-size (1em inside this rule is 2.85 design em, not the canvas em). */
+.t3-top {
+  left: calc(var(--u) * -6);
+  top: calc(var(--u) * -7.35);
+  width: calc(var(--u) * 12);
+  text-align: center;
+}
+.t3-bot {
+  left: calc(var(--u) * -6);
+  top: calc(var(--u) * 4.5);
+  width: calc(var(--u) * 12);
+  text-align: center;
+}
+.t3-mid {
+  left: calc(var(--u) * 5.45);
+  top: calc(var(--u) * -1.47);
+  text-align: left;
+}
+
+.switch3.gain .t3-top {
+  top: calc(var(--u) * -7.15);
+}
+.switch3.gain .t3-bot {
+  top: calc(var(--u) * 4.72);
+}
+.switch3.gain .t3-mid {
+  top: calc(var(--u) * -1.27);
+  left: calc(var(--u) * 5.5);
+}
+
+/* --------------------------- compact screens --------------------------- */
+/* Viewport fitting is handled by updateScale() (width AND height aware);
+   the page keeps its proportions on short landscape screens instead of
+   pinning a separate max-width. */
+
+@media (prefers-reduced-motion: reduce) {
+  .key,
+  .rbtn,
+  .rk,
+  .dob,
+  .dob-arm,
+  .dob-post,
+  .dob-lever,
+  .tg-lever,
+  .tg-shaft,
+  .tg-ball,
+  .tg-cap,
+  .rocker::after,
+  .wheel-ribs {
+    transition: none;
+  }
+}

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="theme-color" content="#11141a" />
+  <meta name="apple-mobile-web-app-title" content="DCS GlassPad" />
+  <title>DCS GlassPad — F-16C ICP / DED</title>
+  <link rel="icon" type="image/svg+xml" href="/static/icons/logo.svg?v=4" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png?v=4" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png?v=3" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="stylesheet" href="/static/shared/base.css?v=1" />
+  <link rel="stylesheet" href="/aircraft/f16c/static/styles.css?v=24" />
+</head>
+<body>
+  <div class="page">
+    <header class="top-bar">
+      <div class="status-pill" id="conn-status">
+        <span class="status-dot" id="conn-dot"></span>
+        <span id="conn-label">CONNECTING</span>
+      </div>
+      <div class="title-chip">F-16C VIPER · ICP / DED</div>
+      <button class="sound-btn" id="sound-btn" type="button" aria-label="Toggle control sounds" aria-pressed="true" title="Control sounds">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" />
+          <path class="sound-waves" d="M15.2 8.6a4.8 4.8 0 0 1 0 6.8M17.9 6.1a8.4 8.4 0 0 1 0 11.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          <path class="sound-mute" d="M15.4 9.2l4.8 5.6M20.2 9.2l-4.8 5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+      </button>
+    </header>
+
+    <main class="workspace">
+      <!-- ============================ DED (5 x 24) ============================ -->
+      <section class="ded-unit" aria-label="Data Entry Display">
+        <div class="ded-bezel">
+          <span class="screw tl" aria-hidden="true"></span>
+          <span class="screw tr" aria-hidden="true"></span>
+          <span class="screw bl" aria-hidden="true"></span>
+          <span class="screw br" aria-hidden="true"></span>
+          <div class="ded-screen" id="ded-screen" role="img" aria-label="DED text"></div>
+        </div>
+      </section>
+
+      <!-- ============================ ICP panel ============================== -->
+      <!-- Coordinates are design em on a 96 x 72 canvas (1em = 10 reference px).
+           Every control is placed from measurements of a real F-16C ICP. -->
+      <section class="panel-wrap" id="panel-wrap" aria-label="Integrated Control Panel">
+        <div class="icp" id="icp-panel">
+
+          <!-- panel plate, black frame, inner face + weathering -->
+          <div class="icp-plate" aria-hidden="true"></div>
+
+          <!-- corner screws -->
+          <span class="icp-screw" style="--x: 6.6; --y: 6.0" aria-hidden="true"></span>
+          <span class="icp-screw" style="--x: 90.2; --y: 6.0" aria-hidden="true"></span>
+          <span class="icp-screw" style="--x: 6.6; --y: 66.0" aria-hidden="true"></span>
+          <span class="icp-screw" style="--x: 89.4; --y: 65.8" aria-hidden="true"></span>
+
+          <!-- ================= knurled thumbwheels (4x) ================= -->
+          <div class="knob" data-knob="SYM" style="--x: 5.65; --y: 22.3" role="slider" aria-label="HUD symbology brightness wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+            <div class="wheel" aria-hidden="true"><span class="wheel-ribs"></span></div>
+          </div>
+          <div class="knob" data-knob="BRT" style="--x: 5.7; --y: 50.9" role="slider" aria-label="HUD brightness wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+            <div class="wheel" aria-hidden="true"><span class="wheel-ribs"></span></div>
+          </div>
+          <div class="knob" data-knob="RET_DEPR" style="--x: 91.3; --y: 22.25" role="slider" aria-label="Reticle depression wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+            <div class="wheel" aria-hidden="true"><span class="wheel-ribs"></span></div>
+          </div>
+          <div class="knob" data-knob="CONT" style="--x: 91.3; --y: 50.85" role="slider" aria-label="HUD raster contrast wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+            <div class="wheel" aria-hidden="true"><span class="wheel-ribs"></span></div>
+          </div>
+
+          <!-- ====================== panel legends ====================== -->
+          <span class="vlegend" style="--x: 11.05; --y: 22.05" aria-hidden="true">SYM</span>
+          <span class="vlegend vlegend-lg" style="--x: 12.95; --y: 36.85" aria-hidden="true">ICP</span>
+          <span class="vlegend" style="--x: 11.2; --y: 49.65" aria-hidden="true">BRT</span>
+          <span class="hlegend" style="--x: 6.25; --y: 35.7" aria-hidden="true">OFF</span>
+          <span class="hlegend" style="--x: 12.45; --y: 60.05" aria-hidden="true">OFF</span>
+
+          <span class="vlegend" style="--x: 84.2; --y: 22.7" aria-hidden="true">RET</span>
+          <span class="vlegend vlegend-tight" style="--x: 86.4; --y: 21.8" aria-hidden="true">DEPR</span>
+          <span class="vlegend" style="--x: 85.4; --y: 46.05" aria-hidden="true">CONT</span>
+
+          <span class="rule rule-top" aria-hidden="true"></span>
+          <span class="rule rule-bot" aria-hidden="true"></span>
+          <span class="vlegend flir-vlabel" aria-hidden="true">FLIR</span>
+
+          <!-- ================= top row: round push buttons ================= -->
+          <!-- order matches the DCS F-16C cockpit: COM1, COM2, IFF, LIST, A-A, A-G -->
+          <button class="rbtn" data-icp-btn="COM1" style="--x: 16.05; --y: 8.8" type="button"><span class="rb-top">COM</span><span class="rb-sub">1</span></button>
+          <button class="rbtn" data-icp-btn="COM2" style="--x: 29.0; --y: 8.8" type="button"><span class="rb-top">COM</span><span class="rb-sub">2</span></button>
+          <button class="rbtn" data-icp-btn="IFF" style="--x: 41.9; --y: 8.8" type="button"><span class="rb-word">IFF</span></button>
+          <button class="rbtn" data-icp-btn="LIST" style="--x: 54.9; --y: 8.8" type="button"><span class="rb-word">LIST</span></button>
+          <button class="rbtn" data-icp-btn="AA" style="--x: 67.9; --y: 8.8" type="button"><span class="rb-word">A-A</span></button>
+          <button class="rbtn" data-icp-btn="AG" style="--x: 80.7; --y: 8.8" type="button"><span class="rb-word">A-G</span></button>
+
+          <!-- ====================== keypad 3 x 4 ====================== -->
+          <button class="key" data-icp-btn="D1" style="--x: 19.25; --y: 22.05" type="button"><span class="k-top">T-ILS</span><span class="k-main">1</span></button>
+          <button class="key" data-icp-btn="D2" style="--x: 32.0; --y: 22.05" type="button"><span class="k-top">ALOW</span><span class="k-main">2<span class="k-sub">N</span></span></button>
+          <button class="key key-solo" data-icp-btn="D3" style="--x: 44.6; --y: 22.0" type="button"><span class="k-main">3</span></button>
+          <button class="key key-flat" data-icp-btn="RCL" style="--x: 60.85; --y: 21.95" type="button"><span class="k-word">RCL</span></button>
+
+          <button class="key" data-icp-btn="D4" style="--x: 19.4; --y: 34.7" type="button"><span class="k-top">STPT</span><span class="k-main">4<span class="k-sub">W</span></span></button>
+          <button class="key" data-icp-btn="D5" style="--x: 32.05; --y: 34.65" type="button"><span class="k-top">CRUS</span><span class="k-main">5</span></button>
+          <button class="key" data-icp-btn="D6" style="--x: 44.55; --y: 34.65" type="button"><span class="k-top">TIME</span><span class="k-main">6<span class="k-sub">E</span></span></button>
+          <button class="key key-flat" data-icp-btn="ENTR" style="--x: 60.95; --y: 34.6" type="button"><span class="k-word">ENTR</span></button>
+
+          <button class="key" data-icp-btn="D7" style="--x: 19.45; --y: 47.25" type="button"><span class="k-top">MARK</span><span class="k-main">7</span></button>
+          <button class="key" data-icp-btn="D8" style="--x: 32.05; --y: 47.25" type="button"><span class="k-top">FIX</span><span class="k-main">8<span class="k-sub">S</span></span></button>
+          <button class="key" data-icp-btn="D9" style="--x: 44.7; --y: 47.25" type="button"><span class="k-top">A-CAL</span><span class="k-main">9</span></button>
+          <button class="key" data-icp-btn="D0" style="--x: 57.2; --y: 47.1" type="button"><span class="k-top">M-SEL</span><span class="k-main">0<span class="k-sub">_</span></span></button>
+
+          <!-- ============ WX button (right of the keypad, left of rule) ============ -->
+          <button class="rbtn rbtn-wx" data-icp-btn="WX" style="--x: 78.5; --y: 24.05" type="button"><span class="rb-word">WX</span></button>
+
+          <!-- ====================== DED + FLIR rockers ====================== -->
+          <div class="rocker ded-rocker" style="--x: 19.7; --y: 60.8" aria-label="DED increment / decrement rocker">
+            <button class="rk rk-up" data-mom="DED_UP" type="button" aria-label="DED increment"><span class="arrow up"></span></button>
+            <button class="rk rk-down" data-mom="DED_DN" type="button" aria-label="DED decrement"><span class="arrow down"></span></button>
+          </div>
+          <div class="rocker flir-rocker" style="--x: 78.3; --y: 38.65" aria-label="FLIR increment / decrement rocker">
+            <button class="rk rk-up" data-mom="FLIR_UP" type="button" aria-label="FLIR increment"><span class="arrow up"></span></button>
+            <button class="rk rk-down" data-mom="FLIR_DN" type="button" aria-label="FLIR decrement"><span class="arrow down"></span></button>
+          </div>
+
+          <!-- ====================== Data control switch (Dobber) ====================== -->
+          <div class="dobber" style="--x: 38.5; --y: 60.4" aria-label="Data control switch">
+            <span class="dob-ring" aria-hidden="true">
+              <span class="dob-well">
+                <span class="dob-arm up"></span>
+                <span class="dob-arm dn"></span>
+                <span class="dob-arm left"></span>
+                <span class="dob-arm right"></span>
+                <span class="dob-post"></span>
+              </span>
+              <span class="dob-lever-dir">
+                <span class="dob-lever"><span class="dob-shaft"></span><span class="dob-face"></span></span>
+              </span>
+            </span>
+            <button class="dob dob-up" data-mom="DOB_UP" type="button" aria-label="Data control up"><span class="arrow up"></span></button>
+            <button class="dob dob-left" data-mom="DOB_RTN" type="button"><span class="dob-txt">RTN</span></button>
+            <button class="dob dob-right" data-mom="DOB_SEQ" type="button"><span class="dob-txt">SEQ</span></button>
+            <button class="dob dob-dn" data-mom="DOB_DN" type="button" aria-label="Data control down"><span class="arrow down"></span></button>
+          </div>
+
+          <!-- ====================== three-position toggles ====================== -->
+          <div class="switch3 drift" data-control="DRIFT" style="--x: 57.2; --y: 60.6" aria-label="DRIFT C/O - NORM - WARN RESET switch">
+            <button class="t3-label t3-top" type="button">DRIFT C/O</button>
+            <div class="t3-track" data-zone="1" role="button" aria-label="DRIFT C/O">
+              <span class="tg-well" aria-hidden="true">
+                <span class="tg-collar"></span>
+                <span class="tg-lever"><span class="tg-shaft"></span><span class="tg-ball"></span></span>
+                <span class="tg-cap"></span>
+              </span>
+            </div>
+            <button class="t3-label t3-mid" type="button">NORM</button>
+            <button class="t3-label t3-bot" type="button">WARN RESET</button>
+          </div>
+
+          <div class="switch3 gain" data-control="FLIR_GAIN" style="--x: 77.9; --y: 55.7" aria-label="FLIR GAIN / LVL / AUTO switch">
+            <button class="t3-label t3-top" type="button">GAIN</button>
+            <div class="t3-track" data-zone="gain" role="button" aria-label="FLIR GAIN switch">
+              <span class="tg-well" aria-hidden="true">
+                <span class="tg-collar"></span>
+                <span class="tg-lever"><span class="tg-shaft"></span><span class="tg-ball"></span></span>
+                <span class="tg-cap"></span>
+              </span>
+            </div>
+            <button class="t3-label t3-mid" type="button">LVL</button>
+            <button class="t3-label t3-bot" type="button">AUTO</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/shared/client.js?v=1"></script>
+  <script src="/aircraft/f16c/static/audio.js?v=14"></script>
+  <script src="/aircraft/f16c/static/app.js?v=24"></script>
+</body>
+</html>

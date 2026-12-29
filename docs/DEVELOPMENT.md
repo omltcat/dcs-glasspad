@@ -44,6 +44,13 @@ Currently registered: **`aircraft/c130j/`** (`C-130J-30` CNI-MU & Autopilot/AFCS
 - `aircraft/c130j/lua/c130j.lua` — DCS Lua export script (copied into `Saved Games\DCS\Scripts\dcs-glasspad\modules\`).
 - `aircraft/c130j/tools/` — `build_schema.py`, `record_defaults.py`, and standalone `patch_dcs_c130j.bat`.
 
+Also registered: **`aircraft/f16c/`** (`F-16C Viper` ICP & DED, base export script only — supported mode `none`):
+- `aircraft/f16c/__init__.py` — Exposes `get_module() -> F16CAircraftModule`.
+- `aircraft/f16c/module.py` — Metadata, UFC device/command tables, DED grid normalizers, `F16CBackend`, and `F16CAircraftModule`.
+- `aircraft/f16c/lua/f16c.lua` — DCS Lua export script: renders `list_indication(6)` into a 5x24 DED using the embedded DCS-BIOS layout table and reads ICP switch/knob draw arguments.
+- `aircraft/f16c/frontend/` — `index.html`, `styles.css`, `app.js`, `audio.js`, and `fonts/DedMatrix.ttf` (dot-matrix glyphs generated from DCS's `ded_font.dds`).
+- `aircraft/f16c/tools/build_ded_font.py` — Regenerates `frontend/fonts/DedMatrix.ttf` from the DCS F-16C `ded_font.dds` atlas (`--dump` prints the atlas mapping).
+
 ## Adding a New Aircraft
 
 See the full contributor and AI-agent specification in **[docs/ADDING_AIRCRAFT.md](ADDING_AIRCRAFT.md)** and the repository-root rules in **[AGENTS.md](../AGENTS.md)**.
