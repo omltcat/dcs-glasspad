@@ -530,6 +530,9 @@ button {
   gap: 0.42em;
   color: var(--txt);
   line-height: 1;
+  /* Keep every button on its own composited layer: on phone GPUs (DPR 2-3)
+     a transform-only press is much cheaper than re-rasterising gradients. */
+  will-change: transform;
   background: linear-gradient(145deg, #dde5ec 0%, #bcc7d3 36%, #8d99a7 72%, #aeb9c5 100%);
   box-shadow: 0 0 0 0.15em #0a0b0e, 0.16em 0.34em 0.5em rgba(0, 0, 0, 0.62),
     inset 0 0.1em 0.12em rgba(255, 255, 255, 0.5), inset 0 -0.16em 0.22em rgba(0, 0, 0, 0.35);
@@ -550,12 +553,31 @@ button {
   display: block;
 }
 
+/* Press feedback is compositor-only: transform + an alpha overlay. Avoid
+   filter: brightness() and box-shadow changes, which force an offscreen
+   filter pass / full re-raster on every tap and feel laggy on phones. */
+.key::after,
+.rbtn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(6, 10, 16, 0.24);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+  will-change: opacity;
+}
+.key.pressed::after,
+.key:active::after,
+.rbtn.pressed::after,
+.rbtn:active::after {
+  opacity: 1;
+}
+
 .rbtn.pressed,
 .rbtn:active {
   transform: translateY(0.14em) scale(0.95);
-  filter: brightness(0.78);
-  box-shadow: 0 0 0 0.15em #0a0b0e, 0.06em 0.12em 0.22em rgba(0, 0, 0, 0.6),
-    inset 0 0.14em 0.2em rgba(0, 0, 0, 0.4);
 }
 
 .rb-top {
@@ -613,6 +635,7 @@ button {
   color: var(--txt);
   line-height: 1;
   font-family: var(--font-cond);
+  will-change: transform;
   background: linear-gradient(152deg, #e0e8ef 0%, #ccd6e1 26%, #b3c0ce 56%, #a3b1c2 80%, #c2cdda 100%);
   box-shadow: 0 0 0 0.14em #0a0b0e, 0.16em 0.3em 0.46em rgba(0, 0, 0, 0.6),
     inset 0 0.08em 0.1em rgba(255, 255, 255, 0.55), inset 0 -0.14em 0.18em rgba(0, 0, 0, 0.24);
@@ -636,9 +659,6 @@ button {
 .key.pressed,
 .key:active {
   transform: translateY(0.14em) scale(0.96);
-  filter: brightness(0.8);
-  box-shadow: 0 0 0 0.14em #0a0b0e, 0.05em 0.1em 0.18em rgba(0, 0, 0, 0.62),
-    inset 0 0.12em 0.2em rgba(0, 0, 0, 0.3);
 }
 
 .k-top {
@@ -772,7 +792,7 @@ button {
 }
 .rk.pressed,
 .rk:active {
-  filter: brightness(0.84);
+  opacity: 0.82; /* compositor-only dim, no filter pass */
 }
 
 .flir-rocker .rk-up {
@@ -1098,10 +1118,8 @@ button {
 .dob-right::before {
   inset: 0 -0.9em 0 0;
 }
-.dob.pressed,
-.dob:active {
-  filter: brightness(1.12);
-}
+/* The pressed arrow brightens via .dob.pressed .arrow; no per-tap filter
+   pass on the transparent button itself. */
 
 .dob-up {
   left: -2.2em;
@@ -1320,7 +1338,7 @@ button {
   inset: calc(var(--u) * -0.85) calc(var(--u) * -1.2) calc(var(--u) * -0.85) 0;
 }
 .t3-label:active {
-  filter: brightness(1.22);
+  color: #ffffff; /* cheap highlight instead of a filter pass */
 }
 .t3-label:focus-visible {
   outline: 2px solid rgba(69, 255, 120, 0.65);
