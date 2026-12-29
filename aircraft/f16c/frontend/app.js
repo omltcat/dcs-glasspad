@@ -451,7 +451,9 @@
 
       const threshold = () => {
         const fontSize = parseFloat(window.getComputedStyle(el).fontSize) || 10;
-        return fontSize * 1.15;
+        // A short throw (~0.65u, i.e. well under a finger width) is enough to
+        // commit a direction, so a quick flick feels immediate on touch.
+        return fontSize * 0.65;
       };
       const axisOf = (key) => (key === "DOB_UP" || key === "DOB_DN" ? "y" : "x");
       const directionKey = (dx, dy) => {
