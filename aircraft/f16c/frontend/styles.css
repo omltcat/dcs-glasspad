@@ -353,7 +353,8 @@ button {
 .wheel {
   position: absolute;
   inset: 0;
-  border-radius: 3.3em;
+  /* Rounded rectangle, not a full-radius capsule/slot. */
+  border-radius: 1.1em;
   overflow: hidden;
   background: #262b31;
   box-shadow: 0 0.45em 0.85em rgba(0, 0, 0, 0.62), 0 0 0 0.16em #0b0c0e;
@@ -378,7 +379,7 @@ button {
   transition: background-position 0.09s linear;
 }
 
-/* Cylinder shading: dark edges, bright crown, dimmed caps. */
+/* Surface shading: soft side falloff, gentle crown, dimmed end caps. */
 .wheel::after {
   content: "";
   position: absolute;
@@ -387,14 +388,13 @@ button {
   pointer-events: none;
   background: linear-gradient(
       90deg,
-      rgba(6, 8, 11, 0.6) 0%,
-      rgba(6, 8, 11, 0.22) 8%,
-      rgba(6, 8, 11, 0.08) 24%,
-      rgba(255, 255, 255, 0.06) 55%,
-      rgba(6, 8, 11, 0.1) 74%,
-      rgba(6, 8, 11, 0.45) 84%,
-      rgba(6, 8, 11, 0.86) 94%,
-      rgba(6, 8, 11, 0.9) 100%
+      rgba(6, 8, 11, 0.42) 0%,
+      rgba(6, 8, 11, 0.16) 7%,
+      rgba(6, 8, 11, 0.05) 22%,
+      rgba(255, 255, 255, 0.05) 55%,
+      rgba(6, 8, 11, 0.07) 76%,
+      rgba(6, 8, 11, 0.3) 90%,
+      rgba(6, 8, 11, 0.55) 100%
     ),
     linear-gradient(
       180deg,
