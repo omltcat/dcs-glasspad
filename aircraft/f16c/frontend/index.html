@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png?v=3" />
   <link rel="manifest" href="/static/manifest.json" />
   <link rel="stylesheet" href="/static/shared/base.css?v=1" />
-  <link rel="stylesheet" href="/aircraft/f16c/static/styles.css?v=35" />
+  <link rel="stylesheet" href="/aircraft/f16c/static/styles.css?v=36" />
 </head>
 <body>
   <div class="page">
@@ -56,37 +56,38 @@
           <div class="icp-ear ear-cont" aria-hidden="true"></div>
 
           <!-- corner screws -->
-          <span class="icp-screw" style="--x: 4.55; --y: 6.0" aria-hidden="true"></span>
-          <span class="icp-screw" style="--x: 91.45; --y: 6.0" aria-hidden="true"></span>
-          <span class="icp-screw" style="--x: 4.55; --y: 66.0" aria-hidden="true"></span>
-          <span class="icp-screw" style="--x: 91.45; --y: 66.0" aria-hidden="true"></span>
+          <span class="icp-screw" style="--x: 3.35; --y: 6.0" aria-hidden="true"></span>
+          <span class="icp-screw" style="--x: 92.65; --y: 6.0" aria-hidden="true"></span>
+          <span class="icp-screw" style="--x: 3.35; --y: 66.0" aria-hidden="true"></span>
+          <span class="icp-screw" style="--x: 92.65; --y: 66.0" aria-hidden="true"></span>
 
           <!-- ================= knurled thumbwheels (4x) ================= -->
           <!-- Wheel centres form a strict rectangle mirrored about the 48u
-               panel axis: left column 5.675u, right column 90.325u. -->
-          <div class="knob" data-knob="SYM" style="--x: 5.675; --y: 22.275" role="slider" aria-label="HUD symbology brightness wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+               panel axis: left column 4.475u, right column 91.525u. The
+               wider plate leaves room for a full-size LVL legend. -->
+          <div class="knob" data-knob="SYM" style="--x: 4.475; --y: 22.275" role="slider" aria-label="HUD symbology brightness wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
             <div class="wheel" aria-hidden="true"><span class="wheel-ribs"></span></div>
           </div>
-          <div class="knob" data-knob="BRT" style="--x: 5.675; --y: 50.875" role="slider" aria-label="HUD brightness wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+          <div class="knob" data-knob="BRT" style="--x: 4.475; --y: 50.875" role="slider" aria-label="HUD brightness wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
             <div class="wheel" aria-hidden="true"><span class="wheel-ribs"></span></div>
           </div>
-          <div class="knob" data-knob="RET_DEPR" style="--x: 90.325; --y: 22.275" role="slider" aria-label="Reticle depression wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+          <div class="knob" data-knob="RET_DEPR" style="--x: 91.525; --y: 22.275" role="slider" aria-label="Reticle depression wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
             <div class="wheel" aria-hidden="true"><span class="wheel-ribs"></span></div>
           </div>
-          <div class="knob" data-knob="CONT" style="--x: 90.325; --y: 50.875" role="slider" aria-label="HUD raster contrast wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+          <div class="knob" data-knob="CONT" style="--x: 91.525; --y: 50.875" role="slider" aria-label="HUD raster contrast wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
             <div class="wheel" aria-hidden="true"><span class="wheel-ribs"></span></div>
           </div>
 
           <!-- ====================== panel legends ====================== -->
-          <span class="vlegend" style="--x: 11.05; --y: 22.05" aria-hidden="true">SYM</span>
-          <span class="vlegend vlegend-lg" style="--x: 12.95; --y: 36.85" aria-hidden="true">ICP</span>
-          <span class="vlegend" style="--x: 11.2; --y: 49.65" aria-hidden="true">BRT</span>
-          <span class="hlegend" style="--x: 5.2; --y: 35.7" aria-hidden="true">OFF</span>
-          <span class="hlegend" style="--x: 12.45; --y: 60.05" aria-hidden="true">OFF</span>
+          <span class="vlegend" style="--x: 9.85; --y: 22.05" aria-hidden="true">SYM</span>
+          <span class="vlegend vlegend-lg" style="--x: 11.75; --y: 36.85" aria-hidden="true">ICP</span>
+          <span class="vlegend" style="--x: 10.0; --y: 49.65" aria-hidden="true">BRT</span>
+          <span class="hlegend" style="--x: 4.0; --y: 35.7" aria-hidden="true">OFF</span>
+          <span class="hlegend" style="--x: 11.25; --y: 60.05" aria-hidden="true">OFF</span>
 
-          <span class="vlegend" style="--x: 83.2; --y: 22.7" aria-hidden="true">RET</span>
-          <span class="vlegend vlegend-tight" style="--x: 85.4; --y: 21.8" aria-hidden="true">DEPR</span>
-          <span class="vlegend" style="--x: 84.4; --y: 46.05" aria-hidden="true">CONT</span>
+          <span class="vlegend" style="--x: 84.4; --y: 22.7" aria-hidden="true">RET</span>
+          <span class="vlegend vlegend-tight" style="--x: 86.6; --y: 21.8" aria-hidden="true">DEPR</span>
+          <span class="vlegend" style="--x: 85.6; --y: 46.05" aria-hidden="true">CONT</span>
 
           <span class="rule rule-top" aria-hidden="true"></span>
           <span class="rule rule-bot" aria-hidden="true"></span>

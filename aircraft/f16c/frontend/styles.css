@@ -284,9 +284,9 @@ button {
   position: absolute;
   /* Centred on the 48u axis, with the same clearance (0.57u) to the outer
      edge of each thumbwheel; the wheels sit in the darker side inlays. */
-  left: 1.8em;
+  left: 0.6em;
   top: 1.7em;
-  width: 92.4em;
+  width: 94.8em;
   height: 67.7em;
   border-radius: 2.7em;
   background: #0e0f12;
@@ -330,7 +330,7 @@ button {
 }
 .ear-sym,
 .ear-brt {
-  left: 2.0em;
+  left: 0.8em;
   width: 7.4em;
   height: 23.6em;
 }
@@ -339,8 +339,8 @@ button {
 
 .ear-retdepr,
 .ear-cont {
-  /* Mirror of the left inlays (2.0..9.4u) about the 48u axis. */
-  left: 86.6em;
+  /* Mirror of the left inlays (0.8..8.2u) about the 48u axis. */
+  left: 87.8em;
   width: 7.4em;
   height: 23.6em;
   border-radius: 0 1.3em 1.3em 0;
@@ -1355,11 +1355,10 @@ button {
 }
 .switch3.gain .t3-mid {
   top: calc(var(--u) * -1.27);
-  /* Real ICP: LVL sits in the narrow strip between the switch bezel and the
-     CONT wheel. Keep it centred there with clear gaps on both sides and a
-     slightly smaller face than GAIN/AUTO. */
-  left: calc(var(--u) * 4.9);
-  font-size: 2.5em;
+  /* Real ICP: LVL is printed at the same size as GAIN/AUTO in the strip
+     between the switch bezel and the CONT wheel. The widened plate leaves
+     1.25u to the bezel and 0.73u to the wheel at full size. */
+  left: calc(var(--u) * 5.5);
 }
 /* Do not let the label's enlarged hit area reach into the wheel's drag zone. */
 .switch3.gain .t3-mid::before {
