@@ -1355,7 +1355,15 @@ button {
 }
 .switch3.gain .t3-mid {
   top: calc(var(--u) * -1.27);
-  left: calc(var(--u) * 5.5);
+  /* Real ICP: LVL sits in the narrow strip between the switch bezel and the
+     CONT wheel. Keep it centred there with clear gaps on both sides and a
+     slightly smaller face than GAIN/AUTO. */
+  left: calc(var(--u) * 4.9);
+  font-size: 2.5em;
+}
+/* Do not let the label's enlarged hit area reach into the wheel's drag zone. */
+.switch3.gain .t3-mid::before {
+  right: 0;
 }
 
 /* --------------------------- compact screens --------------------------- */
