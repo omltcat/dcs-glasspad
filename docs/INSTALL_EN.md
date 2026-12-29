@@ -31,7 +31,7 @@ dcs-glasspad/
    - **None:** Base export script only — Integrity Check safe, leaves game files untouched.
    - **Display Export:** Integrity Check safe — adds a small C-130J-only strip to the lower-right of your main monitor while flying the C-130J (or keeps it off-screen when **Use Virtual Display** is checked).
    - **Game Patch:** Exact highlights without adding anything to your screen (strict multiplayer servers may flag Integrity Check; DCS updates reset it).
-   - **F-16C Viper** always uses **None**: the ICP switches and DED are read straight from DCS's standard export data, so Display Export and Game Patch are not needed.
+   - **F-16C Viper** always uses **None**: the ICP switches and DED are read straight from DCS's standard export data. Its DED dot-matrix font is generated automatically on startup from your local `ded_font.dds`, so no DCS files are redistributed. If the atlas cannot be found (e.g. no DCS Install folder selected) the page falls back to a monospace font; from a source checkout it can also be rebuilt with `python aircraft/f16c/tools/build_ded_font.py --dcs-dir "<DCS World>"` (stdlib only).
 5. Click **Apply Mode**.
 6. On your tablet or another PC on the **same LAN**, open the **Web URL** shown in the launcher (for example, `http://192.168.1.42:8130`).
 

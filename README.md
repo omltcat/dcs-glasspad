@@ -17,7 +17,7 @@ Currently supports **C-130J-30** (**CNI-MU** and **Autopilot / AFCS** panel) and
 2. Double-click **`dcs-glasspad.exe`**. If Windows Firewall asks, allow access on **Private networks**.
 3. Confirm your **Saved Games** and **DCS Install** folders (auto-detected on startup).
 4. Pick your **Module** (`C-130J-30` or `F-16C Viper`) and a **Highlight Mode** (see below), then click **Apply Mode**.
-   - F-16C Viper always uses **None (Base Export Only)**: DED text and ICP switches are read from DCS's standard export data with no display export or game patch.
+   - F-16C Viper always uses **None (Base Export Only)**: DED text and ICP switches are read from DCS's standard export data with no display export or game patch. Its DED dot-matrix font is generated automatically at startup from your own DCS install (no game assets are bundled); keep the **DCS Install** folder set in the launcher.
 5. On your tablet or another browser on the **same LAN**, open the **Web URL** shown in the launcher (for example, `http://192.168.1.42:8130`).
    - *Tip (iPad Safari):* Tap **Share → Add to Home Screen** for a full-screen panel without browser bars.
 
@@ -60,7 +60,7 @@ Licensed under the [GNU AGPL-3.0](LICENSE). The bundled Virtual Display Driver (
 2. 双击运行 **`dcs-glasspad.exe`**。如弹出 Windows 防火墙提示，勾选 **专用网络** 并点击 **允许访问**。
 3. 确认自动检测到的 **存档目录** 和 **游戏目录**。
 4. 选择 **模组**（`C-130J-30` 或 `F-16C Viper`）和 **高亮模式**（见下方说明），然后点击 **应用模式**。
-   - F-16C Viper 固定使用**无（仅基础导出脚本）**：DED 文本与 ICP 开关均直接读取 DCS 标准导出数据，不需要显示器导出或游戏补丁。
+   - F-16C Viper 固定使用**无（仅基础导出脚本）**：DED 文本与 ICP 开关均直接读取 DCS 标准导出数据，不需要显示器导出或游戏补丁。DED 点阵字体会在启动时自动从你本机的 DCS 安装目录生成（仓库不附带游戏素材），请在启动器中正确设置 **DCS 游戏目录**。
 5. 在**同一局域网**的平板或浏览器中打开启动器显示的 **网页地址**（例如 `http://192.168.1.42:8130`）。
    - *小提示（iPad Safari）：* 点击 **分享 → 添加到主屏幕**，可全屏无边框使用。
 

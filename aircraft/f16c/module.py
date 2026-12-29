@@ -9,16 +9,21 @@ standard export API, so it only ever needs the base export script (mode
 from __future__ import annotations
 
 import asyncio
+import logging
+import time
 from pathlib import Path
 from typing import Any, Callable
 
+from aircraft.f16c.dedfont import ensure_ded_font
 from backend.aircraft_base import (
     AircraftBackend,
     AircraftMetadata,
     AircraftModule,
     SendDcsCommandFn,
 )
-from backend.config import RuntimeSettings
+from backend.config import RuntimeSettings, load_ui_preferences
+
+logger = logging.getLogger(__name__)
 
 AIRCRAFT_ID = "f16c"
 _AIRCRAFT_ROOT = Path(__file__).resolve().parent
@@ -275,6 +280,35 @@ class F16CBackend(AircraftBackend):
         self._latest_state: dict[str, dict[str, Any]] = {}
         self._connected: bool = False
         self._dcs_aircraft: str = ""
+        self._font_ready: bool = False
+        self._font_retry_at: float = 0.0
+
+    def start(self) -> None:
+        """Generate the DED matrix font from the local DCS install on startup."""
+        self._ensure_font()
+
+    def _ensure_font(self) -> None:
+        """Ensure the locally generated DED font exists, retrying at most every 30s.
+
+        The font is derived from the player's own DCS files, so it is never
+        shipped in the repository. When no atlas is found the frontend falls
+        back to a monospace font and we retry on the next state request (e.g.
+        after the user picks a DCS Install folder in the launcher).
+        """
+        if self._font_ready:
+            return
+        now = time.monotonic()
+        if self._font_retry_at and now < self._font_retry_at:
+            return
+        dcs_dir = ""
+        try:
+            dcs_dir = load_ui_preferences(self._settings.config_path).dcs_install_dir
+        except Exception:
+            logger.debug("Could not read launcher preferences for the DCS path", exc_info=True)
+        if ensure_ded_font(F16C_METADATA.frontend_dir, dcs_install_dir=dcs_dir):
+            self._font_ready = True
+        else:
+            self._font_retry_at = now + 30.0
 
     def subscribe(self, callback: Callable[[str, dict[str, Any]], Any]) -> None:
         """Register a listener notified whenever the F-16C state updates."""
@@ -290,7 +324,9 @@ class F16CBackend(AircraftBackend):
         return "vanilla"
 
     def refresh_saved_games(self, saved_games_dir: Path | None) -> None:
-        """No-op: F-16C relies only on the base export script."""
+        """Retry font generation when launcher paths change; no other file state."""
+        self._font_retry_at = 0.0
+        self._ensure_font()
         return None
 
     def get_health_info(self) -> dict[str, Any]:
@@ -319,6 +355,7 @@ class F16CBackend(AircraftBackend):
         Returns:
             State snapshot for the frontend.
         """
+        self._ensure_font()
         self._connected = connected
         if dcs_aircraft:
             self._dcs_aircraft = dcs_aircraft

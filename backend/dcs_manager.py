@@ -1353,6 +1353,36 @@ def inspect_dcs_status(
     )
 
 
+def read_dcs_install_file(dcs_install_dir: Path | None, relative_path: str | Path) -> bytes:
+    """Read a file inside the DCS World installation directory, read-only.
+
+    Aircraft plugins must use this helper (or declarative metadata) instead of
+    touching files inside the DCS install themselves, so this module remains
+    the single point of access for external DCS files. Nothing is written.
+
+    Args:
+        dcs_install_dir: Root of the DCS World installation.
+        relative_path: Path relative to that root (e.g. a cockpit texture).
+
+    Returns:
+        Raw file bytes.
+
+    Raises:
+        FileNotFoundError: If the install root or target file is missing.
+        ValueError: If ``relative_path`` escapes the install root.
+        OSError: If the file cannot be read.
+    """
+    if dcs_install_dir is None or not Path(dcs_install_dir).is_dir():
+        raise FileNotFoundError(f"DCS install folder not found: {dcs_install_dir}")
+    root = Path(dcs_install_dir).resolve()
+    target = (root / Path(relative_path)).resolve()
+    if target == root or root not in target.parents:
+        raise ValueError(f"Path outside DCS install root: {relative_path}")
+    if not target.is_file():
+        raise FileNotFoundError(f"File not found in DCS install: {target}")
+    return target.read_bytes()
+
+
 def apply_export_mode(
     mode: str,
     saved_games_dir: Path,
