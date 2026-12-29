@@ -13,19 +13,6 @@
   const dedScreen = document.getElementById("ded-screen");
   const connDot = document.getElementById("conn-dot");
   const connLabel = document.getElementById("conn-label");
-  const soundBtn = document.getElementById("sound-btn");
-
-  /** Synthesised control sounds (audio.js); silently absent if missing. */
-  const sfx = window.F16Audio || null;
-  function playSound(name) {
-    if (!sfx || typeof sfx[name] !== "function") return;
-    try {
-      sfx[name]();
-    } catch (_err) {
-      /* Audio must never break control input */
-    }
-  }
-
   const DED_ROWS = 5;
   const DED_COLS = 24;
 
@@ -272,13 +259,6 @@
   /* ------------------------------------------------------------------ */
   /* Push buttons + momentary switches                                   */
   /* ------------------------------------------------------------------ */
-  function pressSoundFor(el) {
-    if (el.classList.contains("rbtn")) return "rbtn";
-    if (el.classList.contains("rk")) return "rocker";
-    if (el.classList.contains("dob")) return "dobber";
-    return "key";
-  }
-
   function bindMomentary(selector, messageType, keyAttr) {
     for (const btn of document.querySelectorAll(selector)) {
       const key = btn.dataset[keyAttr];
@@ -310,7 +290,6 @@
                 : "270deg";
           dob.style.setProperty("--lever-rot", rot);
         }
-        playSound(pressSoundFor(btn));
         if (btn.setPointerCapture) btn.setPointerCapture(ev.pointerId);
         sendMsg({ type: messageType, key, action: "press" });
       });
@@ -357,19 +336,9 @@
       let activePointer = null;
       let startY = 0;
       let startValue = 0;
-      let lastTickValue = knobValues[key];
-
       const fullRangePx = () => {
         const fontSize = parseFloat(window.getComputedStyle(panel).fontSize) || 10;
         return fontSize * 15; // full 0..1 sweep equals 150 design px
-      };
-
-      /** One detent sound per ~4.5% of travel (0.045 * 150px = 6.75px/notch). */
-      const maybeTick = (value) => {
-        if (Math.abs(value - lastTickValue) >= 0.045) {
-          lastTickValue = value;
-          playSound("tick");
-        }
       };
 
       el.addEventListener("pointerdown", (ev) => {
@@ -378,7 +347,6 @@
         activePointer = ev.pointerId;
         startY = ev.clientY;
         startValue = knobValues[key];
-        lastTickValue = startValue;
         dragKnob = key;
         el.classList.add("dragging");
         if (el.setPointerCapture) el.setPointerCapture(ev.pointerId);
@@ -388,7 +356,6 @@
         if (activePointer === null || ev.pointerId !== activePointer) return;
         const value = clamp01(startValue + (startY - ev.clientY) / fullRangePx());
         setKnobVisual(key, value);
-        maybeTick(value);
         sendKnobThrottled(key, value);
       });
 
@@ -415,8 +382,6 @@
           const step = ev.deltaY < 0 ? 0.03 : -0.03;
           const value = clamp01(knobValues[key] + step);
           setKnobVisual(key, value);
-          lastTickValue = value;
-          playSound("tick");
           sendKnobThrottled(key, value);
         },
         { passive: false }
@@ -468,7 +433,6 @@
         // keeps facing the pushed side instead of snapping to default.
         el.style.setProperty("--lever-rot", LEVER_ROT[key]);
         btn.classList.add("pressed");
-        playSound("dobber");
         sendMsg({ type: "icp_momentary", key, action: "press" });
       };
       const release = (key) => {
@@ -572,9 +536,7 @@
       const springToNorm = () => {
         warnReleaseTimer = null;
         driftWarnHeld = false;
-        const prevPos = el.dataset.pos;
         setSwitchVisual("DRIFT", 0);
-        if (el.dataset.pos !== prevPos) playSound("toggle");
       };
 
       /** Move a maintained switch to a detent (0 = top, 1 = middle, 2 = bottom). */
@@ -587,16 +549,12 @@
             sendMsg({ type: "icp_momentary", key: "WARN_RESET", action: "release" });
           }
           const value = zone === 0 ? 1 : 0;
-          const prevPos = el.dataset.pos;
           setSwitchVisual("DRIFT", value);
-          if (el.dataset.pos !== prevPos) playSound("toggle");
           sendMsg({ type: "icp_switch", control: "DRIFT", value });
           return;
         }
         const value = zone === 0 ? 1 : zone === 1 ? 0 : -1;
-        const prevPos = el.dataset.pos;
         setSwitchVisual("FLIR_GAIN", value);
-        if (el.dataset.pos !== prevPos) playSound("toggle");
         sendMsg({ type: "icp_switch", control: "FLIR_GAIN", value });
       };
 
@@ -606,9 +564,7 @@
         if (driftWarnHeld) return;
         driftWarnHeld = true;
         warnPressedAt = performance.now();
-        const prevPos = el.dataset.pos;
         setSwitchVisual("DRIFT", -1);
-        if (el.dataset.pos !== prevPos) playSound("toggle");
         sendMsg({ type: "icp_momentary", key: "WARN_RESET", action: "press" });
       };
 
@@ -680,9 +636,7 @@
           // Cancel a pending spring return from the previous gesture.
           sendMsg({ type: "icp_momentary", key: "WARN_RESET", action: "release" });
           driftWarnHeld = false;
-          const prevPos = el.dataset.pos;
           setSwitchVisual("DRIFT", 0);
-          if (el.dataset.pos !== prevPos) playSound("toggle");
         }
         startX = ev.clientX;
         startY = ev.clientY;
@@ -739,31 +693,6 @@
   /* ------------------------------------------------------------------ */
 
   /* ------------------------------------------------------------------ */
-  /* Control sounds                                                      */
-  /* ------------------------------------------------------------------ */
-  function initSound() {
-    if (!sfx) return;
-    // Browsers only allow audio after a user gesture: build/resume the audio
-    // graph on the very first pointer interaction, before any control runs.
-    window.addEventListener("pointerdown", () => sfx.ensure(), { capture: true, passive: true });
-
-    if (!soundBtn) return;
-    const sync = () => {
-      const on = sfx.isEnabled();
-      soundBtn.classList.toggle("muted", !on);
-      soundBtn.setAttribute("aria-pressed", String(on));
-    };
-    sync();
-    soundBtn.addEventListener("click", () => {
-      const next = !sfx.isEnabled();
-      if (next) sfx.ensure();
-      sfx.setEnabled(next);
-      sync();
-      if (next) playSound("toggle");
-    });
-  }
-
-  /* ------------------------------------------------------------------ */
   /* Boot                                                                */
   /* ------------------------------------------------------------------ */
   buildDedGrid();
@@ -789,7 +718,6 @@
   dedScreen.classList.add("offline");
   showDedMessage("CONNECTING TO SERVER");
   renderControls({});
-  initSound();
   bindMomentary("[data-icp-btn]", "icp_button", "icpBtn");
   bindMomentary("[data-mom]", "icp_momentary", "mom");
   bindDobberSwipe();

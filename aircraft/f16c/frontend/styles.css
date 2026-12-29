@@ -80,14 +80,17 @@ button {
 .top-bar {
   width: calc(var(--u) * 96);
   max-width: 100%;
-  display: flex;
+  display: grid;
+  /* Left status / centred title / empty third cell keeps the title centred
+     without the removed sound toggle occupying a flex item. */
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
   padding: 4px 2px;
 }
 
 .status-pill {
+  justify-self: start;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -129,43 +132,6 @@ button {
   border-radius: 5px;
   padding: 3px 9px;
   white-space: nowrap;
-}
-
-.sound-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 26px;
-  padding: 0;
-  border: 1px solid #262c34;
-  border-radius: 5px;
-  background: #12151a;
-  color: #a7b0bd;
-  transition: color 0.15s, border-color 0.15s, background 0.15s;
-}
-.sound-btn:hover {
-  color: #e4e9f0;
-  border-color: #3a434e;
-}
-.sound-btn:active {
-  background: #1a1f26;
-}
-.sound-btn:focus-visible {
-  outline: 2px solid rgba(69, 255, 120, 0.65);
-  outline-offset: 2px;
-}
-.sound-btn .sound-mute {
-  display: none;
-}
-.sound-btn.muted {
-  color: #5b636e;
-}
-.sound-btn.muted .sound-waves {
-  display: none;
-}
-.sound-btn.muted .sound-mute {
-  display: block;
 }
 
 .workspace {
