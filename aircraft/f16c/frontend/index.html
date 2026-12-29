@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png?v=3" />
   <link rel="manifest" href="/static/manifest.json" />
   <link rel="stylesheet" href="/static/shared/base.css?v=1" />
-  <link rel="stylesheet" href="/aircraft/f16c/static/styles.css?v=32" />
+  <link rel="stylesheet" href="/aircraft/f16c/static/styles.css?v=34" />
 </head>
 <body>
   <div class="page">
@@ -57,21 +57,23 @@
 
           <!-- corner screws -->
           <span class="icp-screw" style="--x: 4.55; --y: 6.0" aria-hidden="true"></span>
-          <span class="icp-screw" style="--x: 92.85; --y: 6.0" aria-hidden="true"></span>
+          <span class="icp-screw" style="--x: 91.45; --y: 6.0" aria-hidden="true"></span>
           <span class="icp-screw" style="--x: 4.55; --y: 66.0" aria-hidden="true"></span>
-          <span class="icp-screw" style="--x: 92.85; --y: 66.0" aria-hidden="true"></span>
+          <span class="icp-screw" style="--x: 91.45; --y: 66.0" aria-hidden="true"></span>
 
           <!-- ================= knurled thumbwheels (4x) ================= -->
-          <div class="knob" data-knob="SYM" style="--x: 5.65; --y: 22.3" role="slider" aria-label="HUD symbology brightness wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+          <!-- Wheel centres form a strict rectangle mirrored about the 48u
+               panel axis: left column 5.675u, right column 90.325u. -->
+          <div class="knob" data-knob="SYM" style="--x: 5.675; --y: 22.275" role="slider" aria-label="HUD symbology brightness wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
             <div class="wheel" aria-hidden="true"><span class="wheel-ribs"></span></div>
           </div>
-          <div class="knob" data-knob="BRT" style="--x: 5.7; --y: 50.9" role="slider" aria-label="HUD brightness wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+          <div class="knob" data-knob="BRT" style="--x: 5.675; --y: 50.875" role="slider" aria-label="HUD brightness wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
             <div class="wheel" aria-hidden="true"><span class="wheel-ribs"></span></div>
           </div>
-          <div class="knob" data-knob="RET_DEPR" style="--x: 91.3; --y: 22.25" role="slider" aria-label="Reticle depression wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+          <div class="knob" data-knob="RET_DEPR" style="--x: 90.325; --y: 22.275" role="slider" aria-label="Reticle depression wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
             <div class="wheel" aria-hidden="true"><span class="wheel-ribs"></span></div>
           </div>
-          <div class="knob" data-knob="CONT" style="--x: 91.3; --y: 50.85" role="slider" aria-label="HUD raster contrast wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+          <div class="knob" data-knob="CONT" style="--x: 90.325; --y: 50.875" role="slider" aria-label="HUD raster contrast wheel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
             <div class="wheel" aria-hidden="true"><span class="wheel-ribs"></span></div>
           </div>
 
@@ -82,9 +84,9 @@
           <span class="hlegend" style="--x: 5.2; --y: 35.7" aria-hidden="true">OFF</span>
           <span class="hlegend" style="--x: 12.45; --y: 60.05" aria-hidden="true">OFF</span>
 
-          <span class="vlegend" style="--x: 84.2; --y: 22.7" aria-hidden="true">RET</span>
-          <span class="vlegend vlegend-tight" style="--x: 86.4; --y: 21.8" aria-hidden="true">DEPR</span>
-          <span class="vlegend" style="--x: 85.4; --y: 46.05" aria-hidden="true">CONT</span>
+          <span class="vlegend" style="--x: 83.2; --y: 22.7" aria-hidden="true">RET</span>
+          <span class="vlegend vlegend-tight" style="--x: 85.4; --y: 21.8" aria-hidden="true">DEPR</span>
+          <span class="vlegend" style="--x: 84.4; --y: 46.05" aria-hidden="true">CONT</span>
 
           <span class="rule rule-top" aria-hidden="true"></span>
           <span class="rule rule-bot" aria-hidden="true"></span>

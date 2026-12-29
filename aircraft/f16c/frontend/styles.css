@@ -282,11 +282,11 @@ button {
 
 .icp-plate {
   position: absolute;
-  /* Extend the plate out to the thumbwheel outer edges so nothing hangs off
-     the panel; the wheels themselves sit in the darker side inlays. */
+  /* Centred on the 48u axis, with the same clearance (0.57u) to the outer
+     edge of each thumbwheel; the wheels sit in the darker side inlays. */
   left: 1.8em;
   top: 1.7em;
-  width: 93.8em;
+  width: 92.4em;
   height: 67.7em;
   border-radius: 2.7em;
   background: #0e0f12;
@@ -339,9 +339,9 @@ button {
 
 .ear-retdepr,
 .ear-cont {
-  /* Keep clear of the DEPR vertical legend (ends at 88.05u). */
-  left: 88.1em;
-  width: 7.3em;
+  /* Mirror of the left inlays (2.0..9.4u) about the 48u axis. */
+  left: 86.6em;
+  width: 7.4em;
   height: 23.6em;
   border-radius: 0 1.3em 1.3em 0;
 }
