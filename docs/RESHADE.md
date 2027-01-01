@@ -2,12 +2,12 @@
 
 Use this guide to connect an instrument that DCS already renders into a DX11 texture to a GlassPad panel. The shared service discovers the game process, requests textures and returns independent BGRA images for up to eight channels. Your aircraft module identifies each display, checks its contents and routes it to the panel.
 
-**Integration status.** The native add-on, Python service and installer are available. Existing aircraft still use their current video source. The installer cannot identify a display. There is no ReShade field in `AircraftMetadata` yet. [Stream integration](#stream-integration) describes the remaining connection to the existing viewport streamer.
+**Integration status.** The native add-on, Python service and installer are available. Existing aircraft still use their current video source. The installer cannot identify a display. Declare each direct channel in `AircraftMetadata.reshade`. [Stream integration](#stream-integration) shows how to reuse the viewport WebSocket and snapshot routes.
 
 ## How a frame reaches GlassPad
 
-1. **Discover.** ReShade loads `GlassPad.addon64` inside the DX11 host. In `native/reshade/capture.cpp`, `viewCreated` assigns each eligible render-target view a temporary ID. While a reader is active, `bound` records how often and in what order the immediate context binds each view.
-2. **Select.** The shared `capture` service in `backend/reshade.py` looks up `DCS.exe`, opens `Local\GlassPad-DX11-v4-<pid>` and polls the catalog on a single worker. Each subscription selects a view independently. Changing one selection increments only that slot's request generation.
+1. **Discover.** ReShade loads `GlassPad.addon64` inside the DX11 host. In `native/reshade/capture.cpp`, `viewCreated` assigns each eligible render-target view a temporary ID. While a reader is active, `bound` records how often and in what order immediate and deferred contexts bind each view.
+2. **Select.** The shared `capture` service in `backend/reshade.py` looks up `DCS.exe`, opens `Local\GlassPad-DX11-v5-<pid>` and polls the catalog on a single worker. Each subscription selects a view independently. Changing one selection increments only that slot's request generation.
 3. **Copy.** For a dedicated target, the producer queues a GPU copy at Present. For a pooled target, the adapter can request an earlier copy at unbind. Each slot owns three reusable staging entries. Multisampled textures are resolved before readback.
 4. **Publish.** At a later Present, `consume` takes the newest ready copy without waiting for the GPU. It removes row padding and converts supported DXGI formats to top-down BGRA8. Each slot has a separate sequence counter, generation, timestamp, status and dimensions.
 5. **Validate.** The reader rejects overlapping writes and superseded requests. The aircraft checks each new image. The latest accepted image is shared across viewers. A stale, missing or rejected instrument leaves its peers running.
@@ -27,7 +27,7 @@ python -m unittest native.reshade.test_install native.reshade.test_reader
 
 The build produces `assets/reshade/GlassPad.addon64`. For clean installations, supply the unmodified **x64 full add-on** runtime from [ReShade](https://reshade.me/) as `assets/reshade/dxgi.dll`. The bundled 6.9.1 runtime must match SHA-256 `df86e94e6ed75c8cc19866a33064ca6467e6122f8bcdb595f8d234241540852b`.
 
-For a development session, close DCS and use the GlassPad GUI's capture controls. Replace any earlier GlassPad add-on through removal and installation. The v4 reader and add-on must be upgraded together. DCS can start before GlassPad.
+For a development session, close DCS and use the GlassPad GUI's capture controls. Replace any earlier GlassPad add-on through removal and installation. The v5 reader and add-on must be upgraded together. DCS can start before GlassPad.
 
 ## Port an aircraft
 
@@ -60,8 +60,10 @@ Call `inspect_targets(pid)` with the numeric PID. The selector receives the same
 | `first_bind`, `last_bind` | One-based positions among eligible view binds in the last active frame | Compare repeated flights. Render order can vary across frames. |
 | `binds` | Bind count for this view in that frame | Repeated binds can indicate multiple rendering passes. |
 | `name` | Optional DX11 debug label | Labels can be empty or non-unique. |
+| `slice` | Absolute array layer | Each slice exposed by an RTV has its own ID. Plain textures use zero. |
+| `deferred` | Last recorded bind used a deferred context (1) or immediate context (0) | Observe across frames before selecting an occurrence. |
 
-The catalog holds up to 128 views bound in the last 180 active presents. Selected and currently bound views take priority. The native filter accepts rectangular 2D targets with each dimension from 16 to 2048 pixels, one array element, mip level zero and at most 16 samples.
+The catalog holds up to 128 rows. Selected views stay visible until destruction or reset, even if the display does not redraw. Other views age out after 180 active presents. The producer accepts 2D and 2D array render targets with dimensions from 16 to 4096 pixels, mip level zero and at most 16 samples. A large atlas is read at full size. A 4096 square image uses 64 MiB per BGRA frame, so validate bandwidth and rendering cost before enabling a large target.
 
 ### 2. Establish identity and timing
 
@@ -76,7 +78,7 @@ For local inspection, temporarily select one live ID, examine `image.png()` and 
 | `Target(row.id, bind=2)` | After the second bind of **that view**. The value is an occurrence number, independent of `first_bind` and `last_bind`. |
 | `None` | Release this slot's selection and clear its cached image. |
 
-A selected view still bound at frame end is copied at Present. A clear before any observed unbind can still destroy the desired image. Deferred-context draws, multiple swapchains and aircraft-specific reuse patterns need separate validation.
+On the immediate context a retained view is copied at Present. For deferred contexts the producer records a copy on the originating context at unbind, or at command list close for bind zero and retained views. It associates that staging copy with the finished list and only queues it for publication when the list executes. Readback runs on the immediate context at a later Present. Bind numbers describe recording order. Concurrent recorders may execute in a different order. Validate the pixels instead of relying on ordinals alone. A clear before any observed unbind can still destroy the desired image. Deferred-context draws, multiple swapchains and aircraft-specific reuse patterns need separate validation.
 
 ### 3. Implement the adapter
 
@@ -143,18 +145,31 @@ with capture.subscribe_candidates(possible_displays, left_marker) as left:
     status, image = left.latest()
 ~~~
 
-The callback supplies IDs or `Target` objects in preference order. Only one slot is used. The worker keeps the selected view across catalog reordering, drops vanished IDs and tries the next candidate on failed validation, missing, stale or unsupported data, or a readback timeout of 800 ms. After all candidates fail it releases the slot for one poll before retrying. A producer disconnect resets probe history. Other subscriptions continue independently.
+The callback supplies IDs or `Target` objects in preference order. Only one slot is used. The worker keeps the selected view across catalog reordering, drops vanished IDs and tries the next candidate on failed validation, missing, stale or unsupported data, or a waiting timeout of at least 800 ms for timed subscriptions. After all candidates fail it releases the slot for one poll before retrying. A producer disconnect resets probe history. Other subscriptions continue independently.
 
 The validator runs on every new image. A real aircraft adapter needs evidence that distinguishes its displays, even after a page swap. A common resolution or a nonempty image alone is insufficient. If the only reliable evidence is a matching high-resolution reference, compare against a fresh reference and reject ambiguous matches. Keep expensive comparisons off the polling thread. Test by reloading a mission without exiting DCS and checking both sides against the cockpit.
 
 ### Stream integration
 
-`ViewportStreamer._capture_targets_once` in `backend/viewport_stream.py` currently resolves rectangles and crops a window. To route direct images into this path, add an optional provider **before** rectangle resolution. This is the remaining integration step.
+Declare the binding in the aircraft module. For the fixture above, add the following mapping to the existing `AircraftMetadata` constructor as `reshade=direct_channels`. Include `left` in `channels` and leave any MonitorSetup channels out of the mapping.
 
-1. Expose the module's subscriptions by logical channel. Use keys declared in `AircraftMetadata.channels`. Keep the ordinary viewport provider available for aircraft without an adapter. Keep aircraft-specific rules out of the shared worker.
-2. Read `status, image = subscription.latest()` for each requested channel. The service polls at 30 Hz by default. Keep callbacks fast. Encode outside the polling thread, once per new `Image` object. Reuse the same encoded bytes for snapshots and browser clients.
-3. Route `{(aircraft_id, channel): image.png()}` through the existing binary PNG path at `/aircraft/<id>/ws/stream`. Use `GlassPad.createLiveStream` per displayed channel. A panel displaying two channels needs two subscriptions on the browser side.
-4. Invalidate cached PNGs only for the affected channel. The existing `_broadcast_status` is global. Scope loss notifications to matching subscribers before enabling mixed sources, and clear the affected canvas on loss. Never present an old frame as a current one.
+~~~python
+from backend.aircraft_base import ReShadeChannel
+
+def left_candidates(rows):
+    return [r.id for r in rows if r.name == "Left" and r.slice == 0
+            and (r.width, r.height) == (512, 512)]
+
+def red_marker(image):
+    blue, green, red = image.bgra[:3]
+    return red > 100 and red > max(blue, green)
+
+direct_channels = {"left": ReShadeChannel(left_candidates, red_marker, stale_ms=1500)}
+~~~
+
+Enable live video. Connect one `GlassPad.createLiveStream` per displayed channel at `/aircraft/<id>/ws/stream`. The streamer shares one subscription across viewers of the same channel, sends changed PNGs and scopes status notifications to that channel. Closing the last viewer releases the slot. Snapshots reuse an active subscription or briefly request one. Unmapped channels retain the existing MonitorSetup path. A failed direct binding never falls back to desktop pixels.
+
+The default `stale_ms=350` suits fast MFDs. Choose a longer positive integer for a slow instrument. For a display that only repaints on input, set `stale_ms=None` on the binding or on `subscribe` / `subscribe_candidates`. This disables time-based expiry and probe rotation. Avoid an age cutoff in the selector for these displays. A static image can remain visible until the view disappears, the producer disconnects, validation fails or the subscription closes. A wrong candidate that never draws can wait indefinitely.
 
 `Image.bgra` holds `width * height * 4` bytes. The PNG encoder ignores alpha. For a module-specific tone curve, pass these bytes to `encode_bgra_to_png` with `tone_lut`. Float intensity is clipped to the display range in C++. Raw HDR samples are unavailable.
 
@@ -165,10 +180,10 @@ The validator runs on every new image. A real aircraft adapter needs evidence th
 | `offline` | Process, Windows session, add-on load and ABI version. The worker retries attachment. |
 | `waiting` or `missing` | Check the selector against current rows. A constantly changing selection prevents readback. |
 | `unsupported` or `failed` | Check the DXGI format, MSAA resolve support and resource allocation. |
-| `stale` | No fresh pixels for over 350 ms. Check the selected bind occurrence and display power. |
+| `stale` | Frame age exceeded the channel timeout. Check the selected bind occurrence and display power. |
 | `rejected` or `error` | Compare the marker checks with actual pixels and inspect callback exceptions in the log. |
 
-The producer idles after 1.5 seconds without a reader heartbeat. It schedules up to 45 copies per second per slot. The mapping reserves eight 16 MiB address ranges plus a 16 KiB header. Pixel pages are committed on demand up to each slot's largest image size. For example, a 640 × 160 image needs 400 KiB before page rounding. GPU staging resources are additional.
+The producer idles after 1.5 seconds without a reader heartbeat. It schedules up to 45 copies per second per slot. The mapping reserves eight 64 MiB address ranges plus a 16 KiB header. Pixel pages are committed on demand up to each slot's largest image size. For example, a 640 × 160 image needs 400 KiB before page rounding. GPU staging resources are additional.
 
 ## Verification and distribution
 

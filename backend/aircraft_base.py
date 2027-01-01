@@ -9,9 +9,10 @@ directly.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from backend.config import RuntimeSettings
@@ -127,6 +128,17 @@ class GamePatchSpec:
 
 
 @dataclass(frozen=True)
+class ReShadeChannel:
+    """Bind an aircraft channel to ordered candidates and an image validator.
+
+    Set stale_ms to None for instruments that only repaint on input.
+    """
+    candidates: Callable
+    validate: Callable
+    stale_ms: int | None = 350
+
+
+@dataclass(frozen=True)
 class AircraftMetadata:
     """Static metadata describing a registered DCS GlassPad aircraft module.
 
@@ -145,9 +157,7 @@ class AircraftMetadata:
             confirming this aircraft module is installed.
         display_export: Optional MonitorSetup viewport export specification.
         game_patch: Optional reversible DCS game-file patch specification.
-        native_capture: True when the module reads cockpit textures directly
-            through the shared ReShade DX11 capture service instead of (or in
-            addition to) MonitorSetup viewports or window capture.
+        reshade: Optional channel-to-ReShadeChannel bindings for direct capture.
         mode_info: Optional per-language localized copy overriding generic GUI
             strings (e.g. ``{"en": {"info_patch": "..."}, "zh": {...}}``).
     """
@@ -164,8 +174,8 @@ class AircraftMetadata:
     dcs_install_marker: Path | None = None
     display_export: DisplayExportSpec | None = None
     game_patch: GamePatchSpec | None = None
-    native_capture: bool = False
     mode_info: dict[str, dict[str, str]] = field(default_factory=dict)
+    reshade: dict[str, ReShadeChannel] = field(default_factory=dict)
 
 
 class AircraftBackend(ABC):
@@ -302,23 +312,3 @@ class AircraftModule(ABC):
         Returns:
             Initialized ``AircraftBackend`` instance.
         """
-
-    def open_display(self, channel: str) -> Any | None:
-        """Open the native (ReShade DX11) capture source for ``channel`` if any.
-
-        Modules without native capture keep the default ``None`` and are served
-        by the viewport/window path in ``backend.viewport_stream``.  A returned
-        provider must expose ``latest() -> (status, Image | None)`` and
-        ``close()``; the viewport streamer closes it when the stream stops.
-
-        Args:
-            channel: One of the channel keys declared in ``metadata.channels``.
-
-        Returns:
-            Provider instance, or ``None`` when screen capture should be used.
-        """
-        return None
-
-    def close_display(self, channel: str) -> None:
-        """Close a provider previously returned by :meth:`open_display`."""
-        return None

@@ -35,15 +35,15 @@ view = bind(
 unmap = bind("UnmapViewOfFile", wt.BOOL, ct.c_void_p)
 close = bind("CloseHandle", wt.BOOL, wt.HANDLE)
 ticks = bind("GetTickCount", wt.DWORD)
-# ABI v4 mirrors native/reshade/capture.cpp. The catalog and each channel
+# ABI v5 mirrors native/reshade/capture.cpp. The catalog and each channel
 # have separate sequence counters. Pixel pages are committed on first use.
 BASE = 16384
-STRIDE = 2048 * 2048 * 4
+STRIDE = 4096 * 4096 * 4
 CHANNELS = 8
-MAGIC = 0x47503234
+MAGIC = 0x47503235
 HEADER = struct.Struct("<8I")
 SLOT = struct.Struct("<12I")
-ENTRY = struct.Struct("<9I64s")
+ENTRY = struct.Struct("<11I64s")
 CATALOG = HEADER.size + CHANNELS * SLOT.size
 STATUS = ("waiting", "ready", "missing", "unsupported", "failed")
 
@@ -65,6 +65,8 @@ class Candidate(NamedTuple):
     last_bind: int
     binds: int
     name: str
+    slice: int = 0
+    deferred: int = 0
 
 
 class Target(NamedTuple):
@@ -113,7 +115,7 @@ class Reader:
             OSError: The add-on is absent or inaccessible.
             Unavailable: Producer version or signature mismatch.
         """
-        key = f"Local\\GlassPad-DX11-v4-{int(pid)}"
+        key = f"Local\\GlassPad-DX11-v5-{int(pid)}"
         handle = open_map(6, False, key)
         if not handle:
             raise ct.WinError(ct.get_last_error())
@@ -147,7 +149,7 @@ class Reader:
         """Keep the producer active for another 1.5 seconds."""
         if not self.base or HEADER.unpack(ct.string_at(self.base, HEADER.size))[:2] != (
             MAGIC,
-            4,
+            5,
         ):
             raise Unavailable("Producer closed or incompatible")
         ct.c_uint32.from_address(self.base + 12).value = ticks()
@@ -167,15 +169,20 @@ class Reader:
             for i in range(count):
                 *meta, name = ENTRY.unpack_from(buf, CATALOG + i * ENTRY.size)
                 rows.append(
-                    Candidate(*meta, name.partition(b"\0")[0].decode("utf8", "replace"))
+                    Candidate(
+                        *meta[:9],
+                        name.partition(b"\0")[0].decode("utf8", "replace"),
+                        *meta[9:],
+                    )
                 )
             return sorted(rows)
         return None
 
-    def poll(self, index, target):
+    def poll(self, index, target, *, stale_ms=350):
         """Update one request and read only its matching generation.
 
         Args:
+            stale_ms: Maximum pixel age in milliseconds, or None for static displays.
             index: Zero-based slot in the shared mapping.
             target: Target, integer view ID or None to release the channel.
 
@@ -225,9 +232,9 @@ class Reader:
                 return "waiting", None
             if status != 1:
                 return STATUS[status] if status < len(STATUS) else "failed", None
-            if not (16 <= w <= 2048 and 16 <= h <= 2048):
+            if not (16 <= w <= 4096 and 16 <= h <= 4096):
                 return "failed", None
-            if (ticks() - stamp) & 0xFFFFFFFF > 350:
+            if stale_ms is not None and (ticks() - stamp) & 0xFFFFFFFF > stale_ms:
                 return "stale", None
             if self.last[index] == serial:
                 return "unchanged", None
@@ -255,36 +262,44 @@ class CaptureService:
         self.clients = {}
         self.thread = None
 
-    def subscribe_candidates(self, candidates, validate):
+    def subscribe_candidates(self, candidates, validate, *, stale_ms=350):
         """Try replacement views independently after mission or device changes.
 
         Args:
             candidates: Callable returning a finite ordered iterable of plausible
                 IDs or Targets from the current catalog for this instrument.
+            stale_ms: Maximum frame age in ms. None keeps static frames until view loss.
             validate: Aircraft-specific image check. Only accepted frames reach
                 subscribers. Reject ambiguous images, including during reloads.
 
         Returns:
             A subscription using one slot regardless of the number of candidates.
         """
-        return self.subscribe(_Candidates(candidates), validate)
+        return self.subscribe(
+            _Candidates(candidates, stale_ms), validate, stale_ms=stale_ms
+        )
 
-    def subscribe(self, select, validate):
+    def subscribe(self, select, validate, *, stale_ms=350):
         """Reserve one channel and return a context-managed subscription.
 
         Args:
             select: Callable receiving Candidate rows, returning an ID, Target
                 or None when this display cannot be identified.
+            stale_ms: Maximum frame age in ms. None keeps static frames until view loss.
             validate: Callable accepting a single Image and returning a bool.
 
         Raises:
             ValueError: All native slots are in use.
         """
+        if stale_ms is not None and (
+            type(stale_ms) is not int or not 0 < stale_ms < 2**31
+        ):
+            raise ValueError("Expected positive milliseconds or None")
         with self.lock:
             index = next((i for i in range(CHANNELS) if i not in self.clients), None)
             if index is None:
                 raise ValueError("All capture slots are in use")
-            client = Subscription(self, index, select, validate)
+            client = Subscription(self, index, select, validate, stale_ms)
             self.clients[index] = client
             if self.thread is None:
                 self.thread = threading.Thread(
@@ -343,7 +358,10 @@ class CaptureService:
 class _Candidates:
     """Keep a verified view across reordering and rotate past failed probes."""
 
-    def __init__(self, candidates):
+    def __init__(self, candidates, stale_ms=350):
+        self.timeout = (
+            max(0.8, stale_ms / 1000) if type(stale_ms) is int else float("inf")
+        )
         self.candidates = candidates
         self.current = None
         self.tried = set()
@@ -373,16 +391,16 @@ class _Candidates:
                 self.reset()
                 return None
             self.current = next(t for t in choices if t not in self.tried)
-            self.deadline = time.monotonic() + 0.8
+            self.deadline = time.monotonic() + self.timeout
         return self.current
 
     def observe(self, status):
         """Allow asynchronous GPU readback to settle without blocking peers."""
         if self.current is None:
             return
-        if status == "ready":
+        if status in ("ready", "unchanged"):
             self.tried.clear()
-            self.deadline = time.monotonic() + 0.8
+            self.deadline = time.monotonic() + self.timeout
         elif status in ("rejected", "missing", "unsupported", "failed", "stale") or (
             time.monotonic() >= self.deadline
         ):
@@ -393,9 +411,10 @@ class _Candidates:
 class Subscription:
     """A latest-frame cache shared by all browser clients of one channel."""
 
-    def __init__(self, service, index, select, validate):
+    def __init__(self, service, index, select, validate, stale_ms=350):
         """Associate aircraft callbacks with one worker-owned channel."""
         self.service, self.index = service, index
+        self.stale_ms = stale_ms
         self.closed = False
         self.select, self.validate = select, validate
         self.result = ("offline", None)
@@ -410,7 +429,7 @@ class Subscription:
         """Isolate module errors and stale selections to this instrument."""
         try:
             target = self.select(tuple(rows))
-            status, image = reader.poll(self.index, target)
+            status, image = reader.poll(self.index, target, stale_ms=self.stale_ms)
             if image and not self.validate(image):
                 status, image = "rejected", None
             if isinstance(self.select, _Candidates):
@@ -431,7 +450,11 @@ class Subscription:
         if self.closed:
             return "offline", None
         status, image = self.result
-        if image and (ticks() - image.stamp) & 0xFFFFFFFF > 350:
+        if (
+            image
+            and self.stale_ms is not None
+            and (ticks() - image.stamp) & 0xFFFFFFFF > self.stale_ms
+        ):
             return "stale", None
         return status, image
 

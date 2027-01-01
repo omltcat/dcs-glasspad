@@ -17,9 +17,10 @@ from backend.reshade import (
     MAGIC,
     SLOT,
     STRIDE,
-    Reader,
     CaptureService,
+    Reader,
     Target,
+    Unavailable,
     ticks,
 )
 
@@ -29,8 +30,8 @@ class SlotProtocol(unittest.TestCase):
 
     def setUp(self):
         self.buffer = ct.create_string_buffer(BASE + STRIDE + 128 * 32 * 4)
-        HEADER.pack_into(self.buffer, 0, MAGIC, 4, 0, 0, 1, 1, 0, 0)
-        ENTRY.pack_into(self.buffer, CATALOG, 7, 128, 32, 28, 0, 4, 2, 5, 3, b"")
+        HEADER.pack_into(self.buffer, 0, MAGIC, 5, 0, 0, 1, 1, 0, 0)
+        ENTRY.pack_into(self.buffer, CATALOG, 7, 128, 32, 28, 0, 4, 2, 5, 3, 0, 0, b"")
         self.reader = Reader.__new__(Reader)
         self.reader.base = ct.addressof(self.buffer)
         self.reader.requests = [None] * CHANNELS
@@ -55,14 +56,15 @@ class SlotProtocol(unittest.TestCase):
             0,
         )
 
-    def test_rectangle_and_order(self):
+    @patch("backend.reshade.ticks", return_value=1000)
+    def test_rectangle_and_order(self, clock):
         (row,) = self.reader.catalog()
         self.assertEqual(
             (row.width, row.height, row.first_bind, row.last_bind, row.binds),
             (128, 32, 2, 5, 3),
         )
         self.reader.poll(0, Target(7, 1))
-        self.publish(0, Target(7, 1), ticks())
+        self.publish(0, Target(7, 1), clock())
         status, image = self.reader.poll(0, Target(7, 1))
         self.assertEqual(status, "ready")
         self.assertEqual(len(image.bgra), 128 * 32 * 4)
@@ -147,3 +149,41 @@ class SlotProtocol(unittest.TestCase):
         self.assertEqual(self.reader.requests[0][1], Target(41, 1))
         display.close()
         peer.close()
+
+    def test_static_and_slow_channels(self):
+        """A static screen stays selected even after a long redraw gap."""
+        service = CaptureService()
+        with patch("threading.Thread.start"):
+            static = service.subscribe_candidates(
+                lambda rows: [7, 8], bool, stale_ms=None
+            )
+            slow = service.subscribe(lambda rows: 8, bool, stale_ms=5000)
+        with patch("backend.reshade.ticks", return_value=10000):
+            for i, client in enumerate((static, slow)):
+                client._poll(self.reader, self.reader.catalog())
+                self.publish(i, Target(7 + i), 9000)
+                client._poll(self.reader, self.reader.catalog())
+                self.assertEqual(client.latest()[0], "ready")
+        with patch("backend.reshade.ticks", return_value=30000):
+            static._poll(self.reader, self.reader.catalog())
+            self.assertEqual(static.latest()[0], "ready")
+            self.assertEqual(slow.latest()[0], "stale")
+            static._poll(self.reader, [])
+            self.assertIsNone(static.latest()[1])
+        for value in (0, -1, True, 1.2):
+            self.assertRaises(ValueError, service.subscribe, bool, bool, stale_ms=value)
+        static.close()
+        slow.close()
+
+    def test_wrong_abi(self):
+        """Do not parse v4 headers as v5 even when dimensions are plausible."""
+        HEADER.pack_into(self.buffer, 0, MAGIC, 4, 0, 0, 1, 1, 0, 0)
+        self.assertRaises(Unavailable, self.reader.catalog)
+
+    def test_slice_metadata(self):
+        """Decode the absolute slice and context from the native entry layout."""
+        ENTRY.pack_into(
+            self.buffer, CATALOG, 7, 4096, 64, 28, 0, 1, 2, 5, 3, 4, 1, b"Tile"
+        )
+        (row,) = self.reader.catalog()
+        self.assertEqual((row.name, row.slice, row.deferred), ("Tile", 4, 1))
