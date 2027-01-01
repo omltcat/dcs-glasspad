@@ -1687,4 +1687,4 @@ def find_dcs_pid() -> int | None:
             ok = kernel32.Process32NextW(snap, ctypes.byref(entry))
     finally:
         kernel32.CloseHandle(snap)
-    return False
+    return None

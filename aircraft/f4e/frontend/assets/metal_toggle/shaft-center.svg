@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -40 160 320" width="160" height="320">
+  <defs>
+    <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4"/></filter>
+
+    <linearGradient id="chrome" x2="0" y2="1">
+      <stop offset="0%" stop-color="#59514c"/>
+      <stop offset="13%" stop-color="#bcb3a9"/>
+      <stop offset="32%" stop-color="#574f49"/>
+      <stop offset="48%" stop-color="#201e1d"/>
+      <stop offset="54%" stop-color="#100f0f"/>
+      <stop offset="57%" stop-color="#918881"/>
+      <stop offset="61%" stop-color="#d8cfc5"/>
+      <stop offset="85%" stop-color="#c3bab2"/>
+      <stop offset="100%" stop-color="#776f69"/>
+    </linearGradient>
+    <radialGradient id="edge">
+      <stop offset=".69" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".94" stop-color="#fff7ef" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#312d2b" stop-opacity=".85"/>
+    </radialGradient>
+  </defs>
+  <!-- The shadow and reflections travel with this position. -->
+  <path d="M84 125 L98 134" stroke="black" stroke-width="51" stroke-linecap="round" filter="url(#soft)" opacity=".55"/>
+
+  <g transform="translate(80 120) scale(1.35)">
+    <circle r="21.5" fill="url(#chrome)"/>
+    <circle r="21.5" fill="url(#edge)"/>
+    <ellipse cx="-7" cy="-9" rx="6" ry="5" fill="white" filter="url(#soft)"/>
+    <ellipse cx="-7" cy="-9" rx="4.2" ry="3.7" fill="white"/>
+    <path fill="#fffdf6" d="M13 -11Q19 -6 18 1L14 2Q15 -4 11 -8Z"/>
+    <path fill="#fff" opacity=".55" d="M-18 -1Q-18 -8 -14 -10L-16 0Z"/>
+  </g>
+</svg>

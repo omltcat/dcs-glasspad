@@ -88,6 +88,20 @@ class Image(NamedTuple):
 
         return encode_bgra_to_png(self.width, self.height, self.bgra)
 
+    def crop(self, x: int, y: int, width: int, height: int) -> "Image":
+        """Return a tightly packed BGRA sub-rectangle, clamped to the frame."""
+        x = max(0, min(int(x), self.width - 1))
+        y = max(0, min(int(y), self.height - 1))
+        width = max(1, min(int(width), self.width - x))
+        height = max(1, min(int(height), self.height - y))
+        stride = self.width * 4
+        row_bytes = width * 4
+        rows = [
+            self.bgra[row * stride + x * 4 : row * stride + x * 4 + row_bytes]
+            for row in range(y, y + height)
+        ]
+        return Image(width, height, b"".join(rows), self.stamp)
+
 
 class Reader:
     """Single writer of capture requests for one PID. Use as a context manager."""

@@ -479,7 +479,9 @@ def load_runtime_settings(config_path: Path | None = None) -> RuntimeSettings:
 
     default_aircraft = parser.get("aircraft", "default", fallback="").strip().lower()
     use_vdd = bool(_parse_optional_bool(parser, "display_export", "use_virtual_display"))
-    live_feed = use_vdd and bool(_parse_optional_bool(parser, "display_export", "live_feed"))
+    # Native (ReShade DX11) capture and window capture both work without a
+    # virtual display, so the live feed no longer depends on ``use_vdd``.
+    live_feed = bool(_parse_optional_bool(parser, "display_export", "live_feed"))
 
     return RuntimeSettings(
         http_host=_parse_host(parser, "server", "host", DEFAULT_HTTP_HOST),

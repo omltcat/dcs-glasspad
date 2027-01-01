@@ -262,7 +262,8 @@ class GlassPadLauncherApp:
         self.server = ServerController(
             self.settings,
             active_aircraft=self._selected_aircraft_id,
-            live_feed=self.prefs.use_virtual_display and self.prefs.live_feed,
+            live_feed=self.prefs.live_feed
+            and (self._native_capture() or self.prefs.use_virtual_display),
         )
 
         self._dcs_candidates: list[Path] = []
@@ -776,24 +777,42 @@ class GlassPadLauncherApp:
         self._persist_prefs()
         self._update_vdd_widgets()
 
+    def _native_capture(self) -> bool:
+        """True when the selected aircraft reads cockpit textures via ReShade."""
+        meta = get_aircraft(self._selected_aircraft_id).metadata
+        return bool(getattr(meta, "native_capture", False))
+
     def _effective_live_feed(self) -> bool:
-        """True only when Display Export, Virtual Display, and Live Feed are all active."""
+        """True when Live Feed is requested and its capture source is usable.
+
+        Aircraft with native (ReShade DX11) capture need neither Display Export
+        nor a Virtual Display for the live feed.
+        """
+        if not bool(self.var_live_feed.get()):
+            return False
+        if self._native_capture():
+            return True
         return (
             self.var_selected_mode.get() == "display_export"
             and bool(self.var_use_vdd.get())
-            and bool(self.var_live_feed.get())
         )
 
     def _update_vdd_widgets(self) -> None:
         """Refresh Virtual Display panel visibility, status text, and toggle caption."""
         show_vdd = (
             self.var_selected_mode.get() == "display_export"
+            or self._native_capture()
             or (self._vdd_status is not None and self._vdd_status.driver_installed)
         )
         live_feed_allowed = (
-            self.var_selected_mode.get() == "display_export"
-            and bool(self.var_use_vdd.get())
-            and not self._busy
+            not self._busy
+            and (
+                self._native_capture()
+                or (
+                    self.var_selected_mode.get() == "display_export"
+                    and bool(self.var_use_vdd.get())
+                )
+            )
         )
         self.chk_live_feed.configure(state="normal" if live_feed_allowed else "disabled")
         self.server.set_live_feed(self._effective_live_feed())

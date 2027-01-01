@@ -144,6 +144,9 @@ class ViewportStreamer:
         self._clients: dict[WebSocket, tuple[str, str]] = {}
         self._last_bgra: dict[tuple[str, str], bytes] = {}
         self._last_png: dict[tuple[str, str], bytes] = {}
+        # (aircraft_id, channel) -> module-owned native (ReShade) provider
+        self._native: dict[tuple[str, str], object] = {}
+        self._last_stamp: dict[tuple[str, str], tuple[int, int, int]] = {}
         self._available: bool = False
         self._reason: str = ""
         self._status: str = "idle" if self._enabled else "disabled"
@@ -195,6 +198,7 @@ class ViewportStreamer:
             self._reason = "Live feed disabled"
             self._last_bgra.clear()
             self._last_png.clear()
+            self._close_native()
         else:
             self._status = "idle"
             self._reason = ""
@@ -208,6 +212,7 @@ class ViewportStreamer:
         self._cached_viewports.clear()
         self._last_bgra.clear()
         self._last_png.clear()
+        self._close_native()
         self._signal_wake()
 
     def start(self) -> None:
@@ -230,6 +235,7 @@ class ViewportStreamer:
             except asyncio.CancelledError:
                 pass
             self._task = None
+        self._close_native()
         self._loop = None
 
     def _normalize_channel(self, aircraft_id: str, channel: str | None) -> str | None:
@@ -326,14 +332,100 @@ class ViewportStreamer:
         self._cached_viewports[aircraft_id] = rects
         return rects
 
+    def _native_provider(self, key: tuple[str, str]) -> object | None:
+        """Return the module's native display provider for ``key``, opening it once."""
+        aircraft_id, channel = key
+        provider = self._native.get(key)
+        if provider is not None:
+            return provider
+        mod = self._modules.get(aircraft_id)
+        if mod is None or not getattr(mod.metadata, "native_capture", False):
+            return None
+        try:
+            provider = mod.open_display(channel)
+        except Exception:
+            logger.exception("Native display open failed for %s/%s", aircraft_id, channel)
+            return None
+        if provider is not None:
+            self._native[key] = provider
+        return provider
+
+    def _close_native(self) -> None:
+        """Close every open native display provider and forget cached stamps."""
+        for key, provider in list(self._native.items()):
+            mod = self._modules.get(key[0])
+            try:
+                if mod is not None and hasattr(mod, "close_display"):
+                    mod.close_display(key[1])
+                else:
+                    provider.close()
+            except Exception:
+                logger.debug("Closing native display %s failed", key, exc_info=True)
+        self._native.clear()
+        self._last_stamp.clear()
+
+    def _capture_native(
+        self,
+        provider: object,
+        key: tuple[str, str],
+        *,
+        force_encode: bool,
+        update_cache: bool,
+        wait_s: float = 0.0,
+    ) -> tuple[str, bytes | None]:
+        """Poll one ReShade subscription; encode only when a new frame arrives."""
+        deadline = time.monotonic() + wait_s if wait_s > 0 else 0.0
+        while True:
+            status, image = provider.latest()
+            if status == "ready" and image is not None:
+                break
+            if deadline <= 0 or status not in ("offline", "waiting", "missing"):
+                break
+            if time.monotonic() >= deadline:
+                break
+            time.sleep(0.02)
+        if status != "ready" or image is None:
+            return status, None
+        stamp = (image.width, image.height, image.stamp)
+        if not force_encode and key in self._last_png and self._last_stamp.get(key) == stamp:
+            return status, None
+        png = image.png()
+        if update_cache:
+            self._last_stamp[key] = stamp
+            self._last_png[key] = png
+        return status, png
+
     def _capture_targets_once(
         self,
         targets: set[tuple[str, str]],
         *,
         force_encode: bool = False,
         update_cache: bool = True,
+        wait_s: float = 0.0,
     ) -> tuple[str, str, dict[tuple[str, str], bytes | None]]:
         """Run one synchronous capture + optional PNG encode pass off the event loop."""
+        frames: dict[tuple[str, str], bytes | None] = {}
+        native_ready = 0
+        native_status = ""
+        remaining: set[tuple[str, str]] = set()
+
+        for key in sorted(targets):
+            provider = self._native_provider(key)
+            if provider is None:
+                remaining.add(key)
+                continue
+            status, png = self._capture_native(
+                provider, key, force_encode=force_encode, update_cache=update_cache, wait_s=wait_s
+            )
+            native_status = status
+            if status == "ready":
+                native_ready += 1
+                frames[key] = png
+        if not remaining:
+            if native_ready:
+                return "streaming", "", frames
+            return "unavailable", f"ReShade display {native_status or 'offline'}", {}
+
         dcs_info = self._capturer.find_dcs_client_rect()
         if dcs_info is None:
             return "unavailable", "DCS window not found or minimized", {}
@@ -342,7 +434,7 @@ class ViewportStreamer:
         clear_rects: dict[tuple[str, str], ViewportRect] = {}
         vp_cache_local: dict[str, dict[str, ViewportRect]] = {}
 
-        for aircraft_id, channel in sorted(targets):
+        for aircraft_id, channel in sorted(remaining):
             if aircraft_id not in vp_cache_local:
                 vp_cache_local[aircraft_id] = self._resolve_viewports(
                     aircraft_id, client_rect.width, client_rect.height
@@ -368,6 +460,8 @@ class ViewportStreamer:
             clear_rects[(aircraft_id, channel)] = screen_rect
 
         if not clear_rects:
+            if native_ready:
+                return "streaming", "", frames
             return "unavailable", "No visible exported viewports in MonitorSetup", {}
 
         union_x0 = min(r.x for r in clear_rects.values())
@@ -378,9 +472,11 @@ class ViewportStreamer:
 
         union_bgra = self._capturer.capture_rect_bgra(union_rect)
         if union_bgra is None:
+            if native_ready:
+                return "streaming", "", frames
             return "unavailable", "Screen capture failed", {}
 
-        frames: dict[tuple[str, str], bytes | None] = {}
+        screen_count = 0
         for key, s_rect in clear_rects.items():
             aircraft_id, _channel = key
             sub_rect = ViewportRect(
@@ -395,6 +491,7 @@ class ViewportStreamer:
 
             if not force_encode and self._last_bgra.get(key) == ch_bgra and key in self._last_png:
                 frames[key] = None
+                screen_count += 1
                 continue
 
             mod = self._modules.get(aircraft_id)
@@ -405,10 +502,15 @@ class ViewportStreamer:
                 self._last_bgra[key] = ch_bgra
                 self._last_png[key] = png
             frames[key] = png
+            screen_count += 1
 
         if not frames:
+            if native_ready:
+                return "streaming", "", {}
             return "unavailable", "Exported viewport crop was empty", {}
-        return "streaming", "", frames
+        if native_ready or screen_count:
+            return "streaming", "", frames
+        return "unavailable", "Exported viewport crop was empty", {}
 
     def capture_snapshot_png(self, aircraft_id: str, channel: str) -> bytes | None:
         """Capture and return a single fresh PNG snapshot for ``(aircraft_id, channel)``."""
@@ -419,7 +521,7 @@ class ViewportStreamer:
             return None
         key = (aircraft_id, channel)
         status, _reason, frames = self._capture_targets_once(
-            {key}, force_encode=True, update_cache=False
+            {key}, force_encode=True, update_cache=False, wait_s=1.5
         )
         if status != "streaming":
             return None
@@ -448,6 +550,8 @@ class ViewportStreamer:
         assert self._wake_event is not None
         while not self._stopped:
             if not self._enabled or not self._clients:
+                if self._native:
+                    self._close_native()
                 self._status = "idle" if self._enabled else "disabled"
                 self._wake_event.clear()
                 await self._wake_event.wait()

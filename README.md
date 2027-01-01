@@ -3,7 +3,7 @@
 [English](#dcs-glasspad) | [中文](#dcs-glasspad-中文)
 
 Use DCS World cockpit panels on your tablet, phone, or another browser over your LAN.  
-Currently supports **C-130J-30** (**CNI-MU** and **Autopilot / AFCS** panel).
+Currently supports **C-130J-30** (**CNI-MU** and **Autopilot / AFCS** panel) and **F-4E Phantom II (WSO)** (radar set control, DSCG display, WRCS, antenna hand control, navigation computer and RWR scope).
 
 - **Download (Releases):** https://github.com/omltcat/dcs-glasspad/releases
 - **Bug Reports & Feedback (Issues):** https://github.com/omltcat/dcs-glasspad/issues
@@ -50,7 +50,7 @@ While the DCS C-130J module can export the texts on the CMI-MU screen, it does n
 # DCS GlassPad 中文
 
 通过局域网在平板、手机或其他浏览器上使用 DCS World 座舱面板。  
-当前支持 **C-130J-30**（**CNI-MU** 与 **自动驾驶 / AFCS** 面板）。
+当前支持 **C-130J-30**（**CNI-MU** 与 **自动驾驶 / AFCS** 面板）与 **F-4E 鬼怪 II（WSO）**（雷达控制、DSCG 显示器、WRCS、天线手控、导航计算机与 RWR 示波器）。
 
 - **下载（Releases）：** https://github.com/omltcat/dcs-glasspad/releases
 - **问题反馈（Issues）：** https://github.com/omltcat/dcs-glasspad/issues
