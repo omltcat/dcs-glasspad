@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 96">
+  <!-- Wide brushed-silver flat-hat AFCS paddle in UP position (pivot 44,48; no baked cast shadow). -->
+  <defs>
+    <linearGradient id="neck-up" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5d6671"/>
+      <stop offset="0.35" stop-color="#edf1f5"/>
+      <stop offset="0.72" stop-color="#9aa3ae"/>
+      <stop offset="1" stop-color="#4e5660"/>
+    </linearGradient>
+    <linearGradient id="paddle-top-up" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#e6ecf2"/>
+      <stop offset="0.32" stop-color="#c7cfd8"/>
+      <stop offset="0.72" stop-color="#9fa9b4"/>
+      <stop offset="1" stop-color="#7f8994"/>
+    </linearGradient>
+    <linearGradient id="paddle-cap-up" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5f8fb"/>
+      <stop offset="0.4" stop-color="#d6dee6"/>
+      <stop offset="1" stop-color="#a4aeb9"/>
+    </linearGradient>
+    <linearGradient id="edge-sheen-up" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#dbe3ec" stop-opacity="0.5"/>
+      <stop offset="0.25" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="0.68" stop-color="#eef3f8" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#cfd8e2" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Wide metallic stem emerging from pivot (44, 48) -->
+  <path d="M37 48.5 L38 38 L50 38 L51 48.5 A7 7 0 0 1 37 48.5 Z" fill="url(#neck-up)"/>
+
+  <!-- Darker side chamfers giving the silver paddle depth and crisp contrast -->
+  <path d="M27.5 42 L19.5 15 L22 5 H66 L68.5 15 L60.5 42 Z" fill="#58626e"/>
+
+  <!-- Main brushed-silver trapezoidal paddle body (flares upward to wide flat hat) -->
+  <path d="M29 42 Q29 44 33 44 H55 Q59 44 59 42 L67 15 H21 Z" fill="url(#paddle-top-up)"/>
+
+  <!-- Bright angled upper flat-hat end cap -->
+  <path d="M21 15 L23 5 Q23.4 4 25.4 4 H62.6 Q64.6 4 65 5 L67 15 Z" fill="url(#paddle-cap-up)"/>
+
+  <!-- Crisp specular edge highlights along flat-hat ridges -->
+  <path d="M22.4 15 H65.6" stroke="url(#edge-sheen-up)" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M24.6 4.6 H63.4" stroke="#ffffff" stroke-opacity="0.88" stroke-width="1.0" stroke-linecap="round"/>
+  <path d="M21.4 15 L29.2 42" stroke="#eef3f8" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M66.6 15 L58.8 42" stroke="#4a535e" stroke-opacity="0.45" stroke-width="0.9"/>
+</svg>

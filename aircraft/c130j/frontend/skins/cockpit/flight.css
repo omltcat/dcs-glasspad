@@ -1,0 +1,417 @@
+/* The five banks share a 1000 x 635.15625 GP-unit design rectangle arranged
+   with CSS Grid and Flexbox. `--gp-unit` resolves on direct children of the
+   outermost `.c130-flight` panel (see frontend/shared/primitives/panel.css) and
+   inherits down through both row wrappers, every bank, and every control. */
+.c130-flight {
+  --paper: #e6edf6;
+  --lit-green: #34e058;
+  --gp-aspect: 1000 / 635.15625;
+  color: var(--paper);
+  font-family: var(--font-key-cond);
+  /* Use `%` here because `--gp-unit` only resolves on children of `.c130-flight`. */
+  display: grid;
+  grid-template-rows: 31.11fr 67.63fr;
+  row-gap: 1.26%;
+}
+
+/* Outer row wrappers (plain divs, NOT `.gp-panel`, so `--gp-unit` stays bound
+   to `.c130-flight`'s full width). */
+.c130-flight .flight-top {
+  display: grid;
+  grid-template-columns: 30.40fr 35.09fr 33.14fr;
+  column-gap: calc(6.9 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .flight-bottom {
+  display: grid;
+  grid-template-columns: 52.41fr 46.39fr;
+  column-gap: calc(12 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Display/Keypad swap mode: reverse columns and keep the active swap key on the inner seam. */
+.c130-flight .flight-bottom.swapped {
+  grid-template-columns: 46.39fr 52.41fr;
+}
+.c130-flight .flight-bottom.swapped .bank-keypad {
+  order: -1;
+}
+.c130-flight .flight-bottom:not(.swapped) .swap-left,
+.c130-flight .flight-bottom.swapped .swap-right {
+  display: none;
+}
+
+/* Override `:where(.gp-panel)`'s default 16/10 aspect ratio so each bank fills
+   its grid track cleanly without overflowing. */
+.c130-flight .bank {
+  --gp-panel-bg: #52647e;
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Controls use `container-type: size`, which collapses intrinsic size to 0x0.
+   Keep default sizing at low specificity so targeted rules below can override. */
+.c130-flight :where(.gp-layered, .gp-assembly) {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Bank 1: Reference settings (4 aligned columns sharing horizontal baselines). */
+.c130-flight .bank-ref {
+  display: grid;
+  grid-template-columns: 64fr 70fr 70fr 70fr;
+  grid-template-rows: 12.2fr 23.2fr 113.2fr 26.7fr;
+  padding: calc(6 * var(--gp-unit)) calc(7 * var(--gp-unit));
+  row-gap: calc(3.3 * var(--gp-unit));
+  column-gap: calc(5.5 * var(--gp-unit));
+}
+.c130-flight .ref-col {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: 1 / -1;
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .ref-select-col > .ref-guide {
+  grid-row: 1 / 4;
+}
+.c130-flight .bank-ref .alt-wheel {
+  width: 47.4%;
+  justify-self: center;
+}
+/* BARO shows 4 digits instead of 5, so narrow the window to match digit pitch. */
+.c130-flight .bank-ref .readout-baro {
+  width: 81.4%;
+  justify-self: center;
+}
+
+/* Bank 2: Autopilot modes (2x6 pushbuttons over 2x6 annunciator windows). */
+.c130-flight .bank-modes {
+  display: grid;
+  grid-template-rows: 62.1fr 29.1fr;
+  padding: calc(6 * var(--gp-unit)) calc(7 * var(--gp-unit));
+  row-gap: calc(5.1 * var(--gp-unit));
+}
+.c130-flight .mode-keys {
+  display: grid;
+  grid-template-columns: 24.64fr repeat(5, 13.32fr);
+  grid-template-rows: 1fr 1fr;
+  gap: calc(3.3 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .mode-annuns {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: 1fr 1fr;
+  gap: calc(1.75 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Bank 3: Heading, course, and AFCS (two nav channels over pitch/turn/engage). */
+.c130-flight .bank-afcs {
+  display: grid;
+  grid-template-rows: 29.3fr 61.4fr;
+  padding: calc(5.3 * var(--gp-unit)) calc(7 * var(--gp-unit));
+  row-gap: calc(7.7 * var(--gp-unit));
+}
+.c130-flight .afcs-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(20 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .nav-channel {
+  display: grid;
+  grid-template-rows: 12fr 16fr;
+  row-gap: calc(2.6 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .nav-head {
+  display: grid;
+  grid-template-columns: 16.5fr 13.6fr 13.3fr;
+  column-gap: calc(5.7 * var(--gp-unit));
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+/* Keep caption box height fixed so its `97cqh` font size matches other captions. */
+.c130-flight .nav-head .caption {
+  height: calc(12.25 * var(--gp-unit));
+}
+.c130-flight .nav-head .readout {
+  height: 87%;
+}
+.c130-flight .afcs-lower {
+  display: grid;
+  grid-template-columns: 17.8fr 44.3fr 30.1fr;
+  column-gap: calc(6 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .afcs-pitch {
+  display: grid;
+  grid-template-columns: 2fr 3.3fr 10fr;
+  column-gap: calc(3.5 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .afcs-turn {
+  display: grid;
+  grid-template-rows: 6.2fr 10.5fr 16fr 13.5fr;
+  row-gap: calc(10 * var(--gp-unit));
+  justify-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .turn-readout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4.2 * var(--gp-unit));
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .turn-readout .chevron {
+  width: calc(10.7 * var(--gp-unit));
+  height: 61%;
+  flex: 0 0 auto;
+}
+.c130-flight .turn-readout .readout {
+  width: calc(33.6 * var(--gp-unit));
+  height: 100%;
+  flex: 0 0 auto;
+}
+.c130-flight .turn-center {
+  width: 42.6%;
+}
+.c130-flight .afcs-engage {
+  display: grid;
+  grid-template-rows: 1.32fr 1fr;
+  row-gap: calc(4.5 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .engage-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: calc(12 * var(--gp-unit)) 1fr;
+  row-gap: calc(2.5 * var(--gp-unit));
+  column-gap: calc(4 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .engage-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: calc(12 * var(--gp-unit)) 1fr;
+  row-gap: calc(2.6 * var(--gp-unit));
+  column-gap: calc(4 * var(--gp-unit));
+  justify-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .engage-bottom .inhibit {
+  width: 78%;
+}
+
+/* Bank 4: CNI-MU display (side LSK columns flanking screen over 4 status lamps). */
+.c130-flight .bank-display {
+  display: grid;
+  grid-template-rows: 86.67fr 5.19fr;
+  padding: calc(11 * var(--gp-unit)) calc(12.2 * var(--gp-unit));
+  row-gap: calc(10.7 * var(--gp-unit));
+}
+.c130-flight .cdu-main {
+  display: grid;
+  grid-template-columns: 10.08fr 71.12fr 10.08fr;
+  column-gap: calc(8.3 * var(--gp-unit));
+  padding-inline: calc(2.3 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .lsk-col {
+  display: grid;
+  grid-template-rows: 1fr 8fr 5.11fr 74.83fr 11.06fr;
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .lsk-col .swap {
+  grid-row: 2;
+  width: 91.3%;
+  justify-self: center;
+}
+.c130-flight .lsk-list {
+  grid-row: 4;
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  row-gap: calc(12.8 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .cdu-status {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  column-gap: calc(5 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Bank 5: CNI-MU keypad (8 equal key rows shared via subgrid so page, numpad,
+   and alpha keys stay locked to exact horizontal baselines). */
+.c130-flight .bank-keypad {
+  display: grid;
+  grid-template-rows: repeat(8, 1fr);
+  padding: calc(8 * var(--gp-unit));
+  row-gap: calc(8.95 * var(--gp-unit));
+}
+.c130-flight .kbd-top {
+  grid-row: 1 / 3;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: 71.44fr 6.98fr 10.62fr;
+  column-gap: calc(17.4 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .kbd-fn-grid {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: repeat(5, 1fr);
+  column-gap: calc(8.95 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .kbd-exec-col {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-rows: 3.52fr 16.21fr;
+  row-gap: calc(8.4 * var(--gp-unit));
+  padding-top: calc(3 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .kbd-top > .flat-rocker {
+  grid-row: 1 / -1;
+}
+.c130-flight .kbd-bottom {
+  grid-row: 3 / 9;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: 31.1fr 62.95fr;
+  column-gap: calc(12.6 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .kbd-left {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .kbd-page-keys {
+  grid-row: 1 / 3;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: calc(8.95 * var(--gp-unit));
+  width: 88.4%;
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .kbd-numpad {
+  grid-row: 3 / 7;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: calc(6.25 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+.c130-flight .kbd-alpha {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: repeat(5, 1fr);
+  column-gap: calc(10.75 * var(--gp-unit));
+  min-width: 0;
+  min-height: 0;
+}
+
+.c130-flight .caption .gp-layer-markings {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10cqh;
+  white-space: nowrap;
+  text-align: center;
+  font: 600 97cqh/1 var(--font-key-cond);
+}
+.c130-flight .caption-icon {
+  height: 78cqh;
+  width: auto;
+  display: block;
+}
+.c130-flight .stacked .gp-layer-markings { font-size: 163cqw; line-height: 1.26; }
+.c130-flight .pitch-scale .gp-layer-markings {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  align-items: center;
+  font-size: 80cqw;
+}
+.c130-flight .pitch-arrow {
+  width: 68cqw;
+  height: 82%;
+  display: block;
+}
+.c130-flight .ref-guide .gp-strip {
+  --gp-x: -17%;
+  font: 600 20.5cqmin/1 var(--font-key-cond);
+  color: var(--paper);
+}
+.c130-flight .ref-guide .gp-layer-dynamic { width: 23%; height: 9%; }
+
+/* Self-contained thumbwheel and dial artwork (vertical and horizontal). */
+.c130-flight :is(.alt-wheel, .pitch-dial) .gp-drum-strip {
+  background-image: url("./wheel-tread-v.svg");
+}
+.c130-flight .alt-wheel[data-gp-axis="horizontal"] .gp-drum-strip {
+  background-image: url("./wheel-tread-h.svg");
+}
+.c130-flight .turn-dial {
+  --gp-drum-end: 1.5%;
+}
+
+/* Flat vertical rocker typography paired with brt-arrows.svg. */
+.c130-flight .flat-rocker {
+  --gp-cap-bg: #242d39;
+}
+.c130-flight .flat-rocker .gp-layer-markings {
+  display: grid;
+  place-items: center;
+  color: #f1eee2;
+  font: bold 24cqmin/1 var(--font-key-cond);
+  letter-spacing: 1cqmin;
+}
+
+/* Autopilot engage levers stand higher than surrounding pushbuttons. */
+.c130-flight .lever {
+  --gp-elevation: 0.9;
+  --gp-shaft-elevation: 3.2;
+  --gp-shaft-radius: 46cqh;
+}

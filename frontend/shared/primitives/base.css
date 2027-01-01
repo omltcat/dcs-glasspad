@@ -5,8 +5,8 @@
 
 /* Input surfaces own their gestures. Screens can still host interactive overlays. */
 :is([data-gp-type="button"], [data-gp-type="rocker"], [data-gp-type="switch"],
-    [data-gp-type="hat_4"], [data-gp-type="selector"],
-    [data-gp-type="scroll_wheel"], [data-gp-type="continuous_dial"]) {
+    [data-gp-type="selector"],
+    [data-gp-type="scroll_wheel"], [data-gp-type="encoder"], [data-gp-type="dial"]) {
   touch-action: none;
   /* The control supplies its own feedback. Suppress Safari's dark tap overlay. */
   -webkit-tap-highlight-color: transparent;
@@ -15,7 +15,7 @@
   user-select: none;
 }
 
-:is([data-gp-type="lamp"], [data-gp-type="fixed_display"], [data-gp-type="static_artwork"],
+:is([data-gp-type="lamp"], [data-gp-type="fixed_display"],
     [data-gp-type="gauge_radial"], [data-gp-type="gauge_linear"]) {
   pointer-events: none;
 }
@@ -32,7 +32,6 @@
   container-type: size;
   padding: 0;
   border: 0;
-  border-radius: var(--gp-radius, 0);
   background: transparent;
   overflow: visible;
   outline-offset: 2px;
@@ -41,6 +40,27 @@
 
 :where(.gp-layered:focus-visible) {
   outline: 2px solid #7dd3fc;
+}
+
+/* Optional transparent hit-area expansion so small controls can extend clicks
+   and swipes over surrounding panel markings without changing layout or visuals. */
+:where(.gp-layered:is(
+  [data-gp-type="button"],
+  [data-gp-type="rocker"],
+  [data-gp-type="switch"],
+  [data-gp-type="selector"],
+  [data-gp-type="encoder"],
+  [data-gp-type="dial"]
+))::before {
+  content: "";
+  position: absolute;
+  inset:
+    calc(-1 * var(--gp-hit-pad-top, var(--gp-hit-pad-y, var(--gp-hit-pad, 0px))))
+    calc(-1 * var(--gp-hit-pad-right, var(--gp-hit-pad-x, var(--gp-hit-pad, 0px))))
+    calc(-1 * var(--gp-hit-pad-bottom, var(--gp-hit-pad-y, var(--gp-hit-pad, 0px))))
+    calc(-1 * var(--gp-hit-pad-left, var(--gp-hit-pad-x, var(--gp-hit-pad, 0px))));
+  pointer-events: auto;
+  background: transparent;
 }
 
 :where(
@@ -83,6 +103,20 @@
   height: 100%;
   display: block;
   pointer-events: none;
+}
+
+/* Stationary artwork can cover live controls. Keep labels and nested images
+   transparent to touches even if another layer style enables hit testing. */
+[data-gp-type="static_artwork"],
+[data-gp-type="static_artwork"] * {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+:where([data-gp-type="static_artwork"] > .gp-layer-markings) {
+  position: absolute;
+  inset: 0;
 }
 
 /* Shared illumination fade driven by the root's --gp-lit (0..1) property. */

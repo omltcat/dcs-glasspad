@@ -1,0 +1,64 @@
+.c130-flight :is(.flight-key, .flat-rocker) {
+  --gp-cap-bg: #1d2127;
+  --gp-socket-bg: #07090c;
+  --gp-radius: calc(6 * var(--gp-unit));
+  --gp-bevel: 3.3;
+  color: var(--paper);
+}
+.c130-flight .flight-key .gp-layer-markings,
+.c130-flight .flight-key .gp-layer-illuminated {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  white-space: nowrap;
+  font: 600 29cqh/1.04 var(--font-key-cond);
+  letter-spacing: .03em;
+}
+.c130-flight .flight-key .gp-layer-markings {
+  text-shadow: 0 calc(0.8 * var(--gp-unit)) calc(1.6 * var(--gp-unit)) rgba(0, 0, 0, .82);
+}
+
+/* The keyboard uses ink alone. EXEC's lamp is a separate primitive. */
+.c130-flight .round { --gp-radius: 50%; }
+.c130-flight :is(.round, .alpha) .gp-layer-markings {
+  font: 600 50cqh/1 var(--font-key-geo);
+  letter-spacing: normal;
+}
+.c130-flight .edit .gp-layer-markings { font-size: 33cqh; }
+.c130-flight .exec .gp-layer-markings { font-size: 34cqw; line-height: .95; }
+.c130-flight .small .gp-layer-markings { font-size: min(48cqh, 22cqw); }
+.c130-flight .release { color: #f3a337; }
+
+/* The face SVGs supply the internal relief. Only the legends emit light. */
+.c130-flight :is(.split, .lens) {
+  --gp-cap-bg: #12161c;
+  --gp-radius: calc(3.8 * var(--gp-unit));
+  --gp-bevel: 2;
+  --gp-light-color: #28ff99;
+  --gp-light-bg: transparent;
+  --gp-text-glow: 0 0 calc(3 * var(--gp-unit)) currentColor;
+  color: #29413c;
+}
+/* Align both text layers to the windows inside the bevel and SVG rim. */
+.c130-flight .split .gp-layer-markings {
+  inset: 5% 0;
+  grid-template-rows: 1fr 1fr;
+  font-size: 30cqw;
+}
+.c130-flight .split .mode-title { color: #c5eedf; }
+.c130-flight .split .mode-light,
+.c130-flight .lens .gp-layer-markings {
+  text-shadow: none;
+}
+.c130-flight .split .gp-layer-illuminated {
+  inset: 50% 0 5%;
+  font-size: 30cqw;
+}
+.c130-flight .lens :is(.gp-layer-markings, .gp-layer-illuminated) {
+  font-size: 24cqh;
+  letter-spacing: .05em;
+  line-height: 1.08;
+}
+.c130-flight .inhibit :is(.gp-layer-markings, .gp-layer-illuminated) { font-size: 36cqh; }
+.c130-flight .warn { color: #523436; --gp-light-color: #ff5145; }
+.c130-flight .caut { color: #54452f; --gp-light-color: #ffb439; }

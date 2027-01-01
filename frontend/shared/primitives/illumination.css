@@ -1,14 +1,70 @@
-/* A passive lens and a movable cap share the same surface finish. */
-:where(:is([data-gp-type="button"], [data-gp-type="lamp"]).gp-layered > .gp-layer-face) {
+/* Single bevel width token shared by buttons, rockers, and lamps.
+   Non-inheriting so bevel depth on a wrapper never bleeds into nested controls. */
+@property --gp-bevel {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* Tactile caps get a subtle beveled edge by default; lamps stay flush (0). */
+:where(
+  [data-gp-type="button"].gp-layered,
+  [data-gp-type="rocker"].gp-layered
+) {
+  --gp-bevel: 2.5;
+}
+
+/* Resolve bevel width against GP units inside a `.gp-panel`, or `cqmin` standalone. */
+:where(
+  [data-gp-type="button"].gp-layered,
+  [data-gp-type="rocker"].gp-layered,
+  [data-gp-type="lamp"].gp-layered,
+  [data-gp-type="static_artwork"].gp-layered
+) {
+  --gp-b: max(0, var(--gp-bevel));
+  --gp-bu: 1cqmin;
+}
+
+:where(.gp-panel :is(
+  [data-gp-type="button"].gp-layered,
+  [data-gp-type="rocker"].gp-layered,
+  [data-gp-type="lamp"].gp-layered,
+  [data-gp-type="static_artwork"].gp-layered
+)) {
+  --gp-bu: var(--gp-unit);
+}
+
+/* Default dark recessed socket for non-image `.gp-layer-bg` elements on buttons
+   and rockers so empty spans work without custom skin CSS. */
+:where(:is([data-gp-type="button"], [data-gp-type="rocker"]).gp-layered > .gp-layer-bg:not(img, svg)) {
   border-radius: var(--gp-radius, 0);
-  background-color: var(--gp-cap-bg, #2a2d30);
-  background-size: var(--gp-cap-tex-size, 240px 240px);
-  background-blend-mode: var(--gp-cap-blend, multiply);
-  border-top: var(--gp-bevel-top, 0);
-  border-left: var(--gp-bevel-left, 0);
-  border-right: var(--gp-bevel-right, 0);
-  border-bottom: var(--gp-bevel-bottom, 0);
-  box-shadow: var(--gp-shadow-up, none);
+  background-color: var(--gp-socket-bg, #090b0c);
+}
+
+/* A passive lens and a movable cap share the same surface finish and auto-shaded bevel. */
+:where(:is([data-gp-type="button"], [data-gp-type="lamp"]).gp-layered > .gp-layer-face) {
+  box-sizing: border-box;
+  border-radius: var(--gp-radius, 0);
+  --gp-face-bg: var(--gp-cap-bg, #2a2d30);
+  background-color: var(--gp-face-bg);
+  border: calc(var(--gp-b) * var(--gp-bu)) solid transparent;
+  border-top-color: color-mix(in oklab, var(--gp-face-bg), white 20%);
+  border-left-color: color-mix(in oklab, var(--gp-face-bg), white 10%);
+  border-right-color: color-mix(in oklab, var(--gp-face-bg), black 16%);
+  border-bottom-color: color-mix(in oklab, var(--gp-face-bg), black 26%);
+}
+
+/* Optional auto-shaded bevel for solid static_artwork plates (defaults to 0 / transparent). */
+:where([data-gp-type="static_artwork"].gp-layered > .gp-layer-bg) {
+  box-sizing: border-box;
+  border-radius: var(--gp-radius, 0);
+  --gp-face-bg: var(--gp-cap-bg, transparent);
+  background-color: var(--gp-face-bg);
+  border: calc(var(--gp-b) * var(--gp-bu)) solid transparent;
+  border-top-color: color-mix(in oklab, var(--gp-face-bg), white 20%);
+  border-left-color: color-mix(in oklab, var(--gp-face-bg), white 10%);
+  border-right-color: color-mix(in oklab, var(--gp-face-bg), black 16%);
+  border-bottom-color: color-mix(in oklab, var(--gp-face-bg), black 26%);
 }
 
 /* The generic layer layout makes faces clickable. A lamp never owns input. */

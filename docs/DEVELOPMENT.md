@@ -1,5 +1,7 @@
 # DCS GlassPad — Developer Guide
 
+[Build your first panel](UI_GETTING_STARTED.md) · [Choose a control](UI_GETTING_STARTED.md#choose-by-what-the-pilot-does) · [Panel Studio](../panel_studio/README.md)
+
 Technical architecture, multi-aircraft plugin design, local development workflow, and release packaging notes for **DCS GlassPad**.
 
 *(For end-user setup instructions, see [INSTALL_EN.md](INSTALL_EN.md) / [INSTALL_CN.md](INSTALL_CN.md) or the main [README.md](../README.md).)*
@@ -26,32 +28,28 @@ DCS GlassPad separates **shared core infrastructure** from **self-contained airc
 - **`backend/gui.py`** & **`backend/i18n.py`** — Bilingual Tkinter desktop launcher that adapts dynamically to the selected aircraft's metadata and supported highlight modes.
 - **`backend/vdd_manager.py`** — Manages the bundled MIT-licensed Virtual Display Driver (`drivers/vdd/`).
 - **`backend/protocol.py`** — Generic DCS `list_indication()` block parser supporting optional per-aircraft metadata decoders.
-- **`frontend/shared/`** — Shared offline fonts/CSS tokens (`base.css`) and reusable browser client helpers (`client.js`: `window.GlassPad.createSocket`, `createLiveStream`, `bindMomentaryButtons`).
+- **`frontend/shared/`** — Shared offline fonts/CSS tokens (`base.css`), [panel controls and their settings](UI_PRIMITIVE_VISUALS.md#what-to-configure-in-the-shared-library), and browser helpers for sockets and live frames (`client.js`).
 - **`lua/`** — Global DCS export runner (`dcs_glasspad_export.lua`), config (`dcs_glasspad_config.lua`), and shared Lua 5.1 utilities (`lib/common.lua`).
 
 ### 2. Aircraft Modules (`aircraft/<id>/`)
-Currently registered: **`aircraft/c130j/`** (`C-130J-30` CNI-MU & Autopilot/AFCS panel):
-- `aircraft/c130j/__init__.py` — Exposes `get_module() -> C130JAircraftModule`.
-- `aircraft/c130j/module.py` — Metadata, `DisplayExportSpec`, `CNI_TONE_LUT`, `C130JBackend`, and `C130JAircraftModule`.
-- `aircraft/c130j/commands.py` — CNI-MU & AP/REF/AFCS device IDs, command tables, wheel specs, and AP state normalizer.
-- `aircraft/c130j/protocol.py` — `C130CA5E` patched GUID codec and `parse_cni_indication()`.
-- `aircraft/c130j/schema.py` — CNI-MU page schema loader and DP element aligner.
-- `aircraft/c130j/highlight_tracker.py` — Multi-tier toggle highlight resolver.
-- `aircraft/c130j/display_probe.py` — C-130J pixel analyzer and consensus `DisplayProbeManager`.
-- `aircraft/c130j/patch.py` — Declarative `GamePatchSpec` for `Mods/aircraft/C130J/Cockpit/Scripts/CNI_MU/definitions.lua`.
-- `aircraft/c130j/data/` — `cni_pages.json` and `vanilla_defaults.json`.
-- `aircraft/c130j/frontend/` — `index.html`, `styles.css`, `app.js`, and `ap_panel.js`.
-- `aircraft/c130j/lua/c130j.lua` — DCS Lua export script (copied into `Saved Games\DCS\Scripts\dcs-glasspad\modules\`).
-- `aircraft/c130j/tools/` — `build_schema.py`, `record_defaults.py`, and standalone `patch_dcs_c130j.bat`.
+Each aircraft lives in a self-contained folder under `aircraft/<id>/`:
+- `__init__.py` — Thin factory re-exporting `get_module()`.
+- `backend/` — Plugin metadata/backend (`module.py`) plus aircraft-specific command tables, protocol codecs, parsers, or optional `GamePatchSpec`.
+- `frontend/` — Single-source-of-truth `index.html` (containing `<template>`), `styles.css`, `app.js`, and `skins/` (CSS token skins and shadow-free SVGs).
+- `studio/pack.json` — Points Panel Studio directly at `/aircraft/<id>/static/index.html` so Studio and the live page share one template.
+- `lua/<id>.lua` — DCS Lua export script (installed into `Saved Games\DCS\Scripts\dcs-glasspad\modules\`).
+- `data/` & `tools/` *(optional)* — Bundled runtime data files and developer-only scripts (excluded from release builds).
+
+Currently registered reference module: **`aircraft/c130j/`** (`C-130J-30` CNI-MU & Autopilot/AFCS panel). For full package conventions and templates, see [ADDING_AIRCRAFT.md](ADDING_AIRCRAFT.md).
 
 ## Adding a New Aircraft
 
 See the full contributor and AI-agent specification in **[docs/ADDING_AIRCRAFT.md](ADDING_AIRCRAFT.md)** and the repository-root rules in **[AGENTS.md](../AGENTS.md)**.
 
 In short:
-1. Create `aircraft/<new_id>/` with `__init__.py` (exposing `get_module()`), `module.py` (implementing `AircraftModule` and `AircraftBackend`), `frontend/`, optional `data/`, and `lua/<new_id>.lua`.
+1. Create `aircraft/<new_id>/` with `__init__.py` (exposing `get_module()`), `backend/module.py` (implementing `AircraftModule` and `AircraftBackend`), `frontend/`, optional `data/`, and `lua/<new_id>.lua`.
 2. Declare MonitorSetup viewports via `DisplayExportSpec` and any optional reversible game patch via `GamePatchSpec` — **never** write directly to external DCS files (`backend/dcs_manager.py` is the single point of access).
-3. Reuse `/static/shared/base.css` and `/static/shared/client.js` in `aircraft/<new_id>/frontend/index.html`, connecting to `/aircraft/<new_id>/ws` (and `/aircraft/<new_id>/ws/stream` if using live feed).
+3. Follow the [panel starter](UI_GETTING_STARTED.md) to load shared styles and controls in `aircraft/<new_id>/frontend/index.html`, connecting to `/aircraft/<new_id>/ws` (and `/aircraft/<new_id>/ws/stream` if using live feed).
 4. Run `python run_server.py --list-aircraft` — the new aircraft is discovered automatically by the server, GUI, `dcs_manager`, and `build.py`.
 
 ## Frontend type checking

@@ -46,10 +46,15 @@ type ContactPosition = SwitchPosition | number;
 interface PrimitiveHandlers {
   onPress?: (position: ContactPosition, event: PointerEvent) => void;
   onRelease?: (position: ContactPosition, event: PointerEvent, cancelled: boolean) => void;
-  /** Switches select on mouse down or a short directional swipe. Keyboard activation supplies null. */
-  onSelect?: (position: ContactPosition | null, event: MouseEvent, swipe?: boolean) => void;
+  /** Switches select on mouse down (or quadrant click / drag on 4-way) or a short directional swipe. Keyboard activation supplies null. */
+  onSelect?: (position: ContactPosition | null, event: MouseEvent, swipe?: boolean, step?: 1 | -1) => void;
+  /** Selectors report every new detent, including spring returns. Overrides onSelect. */
+  onDetent?: (index: number, step: 1 | -1, event: MouseEvent) => void;
+  /** Use optimistic when setState({index}) receives simulator reports. */
+  selectorFeedback?: "local" | "optimistic";
   /** Fires once on lift or cancellation after a pointer selected a switch position. */
   onSwitchRelease?: (position: SwitchPosition, event: PointerEvent, cancelled: boolean) => void;
+  /** Encoders report a signed count of whole clicks. One update can cross several. */
   onDelta?: (motion: WheelMotion) => void;
   isAtSoftLimit?: (direction: number) => boolean;
   onLocalValue?: (value: number) => void;

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 96">
+  <!-- Round machined metallic collar with crimson recessed bowl (no baked cast shadow). -->
+  <defs>
+    <linearGradient id="bezel-outer" x1="0.15" y1="0.05" x2="0.85" y2="0.95">
+      <stop offset="0" stop-color="#dfe4ea"/>
+      <stop offset="0.28" stop-color="#9ca4ae"/>
+      <stop offset="0.62" stop-color="#4e5660"/>
+      <stop offset="0.88" stop-color="#2e343b"/>
+      <stop offset="1" stop-color="#767f89"/>
+    </linearGradient>
+    <linearGradient id="bezel-inner" x1="0.15" y1="0.9" x2="0.85" y2="0.1">
+      <stop offset="0" stop-color="#c3cad2"/>
+      <stop offset="0.35" stop-color="#6b737d"/>
+      <stop offset="0.72" stop-color="#23282e"/>
+      <stop offset="1" stop-color="#4d555e"/>
+    </linearGradient>
+    <radialGradient id="red-well" cx="0.5" cy="0.58" r="0.56" fx="0.5" fy="0.66">
+      <stop offset="0" stop-color="#d43214"/>
+      <stop offset="0.45" stop-color="#9c210b"/>
+      <stop offset="0.78" stop-color="#5c1106"/>
+      <stop offset="1" stop-color="#260603"/>
+    </radialGradient>
+    <linearGradient id="well-rim-shade" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#0a0201" stop-opacity="0.82"/>
+      <stop offset="0.38" stop-color="#0a0201" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#ff6a3d" stop-opacity="0.08"/>
+    </linearGradient>
+    <radialGradient id="pivot-ball" cx="0.38" cy="0.32" r="0.68">
+      <stop offset="0" stop-color="#edf1f5"/>
+      <stop offset="0.42" stop-color="#9aa3ad"/>
+      <stop offset="0.82" stop-color="#4c535b"/>
+      <stop offset="1" stop-color="#22262b"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Outer machined bezel ring -->
+  <circle cx="44" cy="48" r="24" fill="url(#bezel-outer)"/>
+  <circle cx="44" cy="48" r="23.4" fill="none" stroke="#16191e" stroke-width="0.9"/>
+  <!-- Inner chamfer lip -->
+  <circle cx="44" cy="48" r="19.8" fill="url(#bezel-inner)"/>
+  <circle cx="44" cy="48" r="17.6" fill="#180503"/>
+
+  <!-- Red circular recessed well -->
+  <circle cx="44" cy="48" r="17" fill="url(#red-well)"/>
+  <circle cx="44" cy="48" r="17" fill="url(#well-rim-shade)"/>
+
+  <!-- Subtle inner metallic wall lip reflection at the bottom -->
+  <path d="M29.4 54.8 A17 17 0 0 0 58.6 54.8" fill="none" stroke="#f05a32" stroke-opacity="0.28" stroke-width="1"/>
+
+  <!-- Central brushed-steel pivot collar -->
+  <circle cx="44" cy="48" r="7.4" fill="url(#pivot-ball)"/>
+  <circle cx="44" cy="48" r="7.4" fill="none" stroke="#1b1e23" stroke-width="0.6"/>
+</svg>

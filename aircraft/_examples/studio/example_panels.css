@@ -1,0 +1,299 @@
+/*
+ * Example panel layouts for aircraft/_examples/studio/.
+ * Demonstrates the GlassPad Layer-2 .gp-panel contract: fixed aspect ratio,
+ * container-type: size, and 100% container-relative internal sizing (cqw/cqh/%).
+ */
+
+.ex-panel {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 3cqh 3cqw;
+  gap: 2.5cqh;
+  --gp-elevation: 0.4;
+  color: #e6ebe4;
+}
+
+/* The panel sets placement and size. The plate skin owns its lettering. */
+.ex-artwork { align-items: center; justify-content: center; }
+.ex-artwork .identification { width: 54cqh; height: 18cqh; }
+
+.ex-plate-label {
+  font-family: var(--font-cond);
+  font-size: 3cqh;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #d8dfd6;
+  text-transform: uppercase;
+  text-shadow: 0 0.2cqh 0.4cqh rgba(0, 0, 0, 0.7);
+}
+
+/* ---------- Buttons Panel (16:10) ---------- */
+.ex-buttons-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 3cqh 3cqw;
+  align-items: center;
+  justify-items: center;
+}
+
+.ex-cell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqh;
+}
+
+.ex-btn-hero-sq {
+  width: 18cqw;
+  height: 18cqw;
+}
+
+.ex-btn-hero-rect {
+  width: 28cqw;
+  height: 17.5cqw;
+}
+
+.ex-subplate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2.2cqh 2.2cqw;
+  gap: 1.5cqh;
+  container-type: normal;
+  aspect-ratio: auto;
+  --gp-panel-bg: #4f504a;
+}
+
+.ex-jett-cluster {
+  display: grid;
+  grid-template-columns: repeat(2, 7.2cqw);
+  grid-template-rows: repeat(3, 7.2cqw);
+  gap: 0.6cqw;
+}
+
+.ex-jett-cluster .cluster-ctr {
+  grid-column: 1 / 3;
+  justify-self: center;
+  width: 7.2cqw;
+  height: 7.2cqw;
+}
+
+.ex-warn-compact {
+  width: 16cqw;
+  height: 10cqw;
+}
+
+/* ---------- Rockers Panel (16:10) ---------- */
+.ex-rockers-row {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2cqw;
+  align-items: center;
+  justify-items: center;
+}
+
+.ex-rocker-v {
+  width: 11cqw;
+  height: 23.9cqw;
+}
+
+.ex-rocker-flat-v {
+  width: 11cqw;
+  height: 22cqw;
+}
+
+.ex-rocker-flat-h {
+  width: 20cqw;
+  height: 10cqw;
+}
+
+.ex-rockers-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqw;
+}
+
+.ex-rocker-sm {
+  width: 6.2cqw;
+  height: 13.5cqw;
+}
+
+/* ---------- Switch Panel (16:10) ---------- */
+.ex-switch-panel {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+.ex-switch-panel .switch-demo {
+  width: 24cqw;
+  height: 48cqw;
+}
+
+/* Match the selector panel's tablet scale. */
+.ex-panel.ex-encoders {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 20cqw;
+}
+.encoder-unit {
+  display: grid;
+  justify-items: center;
+  gap: 4cqh;
+  color: #e4e2cf;
+  font: 600 3.6cqh/1 var(--font-cond);
+  letter-spacing: .05em;
+}
+.encoder-unit .heading-knob { width: 24cqh; height: 24cqh; }
+.encoder-unit .alt-wheel { width: 10cqh; height: 28cqh; }
+
+/* Keep the labels on one baseline and the controls centered below them. */
+.ex-panel.ex-dials {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-evenly;
+}
+.dial-unit {
+  display: grid;
+  grid-template-rows: auto 31cqh;
+  place-items: center;
+  gap: 4cqh;
+  color: #e4e2cf;
+  font: 600 3.6cqh/1 var(--font-cond);
+  letter-spacing: .05em;
+}
+.dial-unit :is(.intercom-dial, .trim-dial) { width: 24cqh; height: 24cqh; }
+.dial-unit :is(.brightness-dial, .pitch-dial) { width: 11cqh; height: 31cqh; }
+.dial-unit .turn-dial { width: 35cqh; height: 12cqh; }
+
+/* ---------- Selectors Panel (16:10) ---------- */
+.ex-selectors-panel {
+  padding: 2cqh 2cqw;
+}
+
+/* ---------- Lamps Panel (3:2) ---------- */
+.ex-lamps-panel {
+  align-items: center;
+  justify-content: center;
+}
+
+.ex-lamps-panel .lamp-samples {
+  width: 92%;
+  height: 92%;
+  aspect-ratio: auto;
+}
+
+/* ---------- Screen Panel (4:3) ---------- */
+.ex-screen-panel {
+  align-items: center;
+  justify-content: center;
+  padding: 3cqh 3cqw;
+}
+
+.ex-screen-panel .studio-screen {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+/* ---------- Fixed Displays Panel (16:10) ---------- */
+.ex-digits-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 2.5cqh 2.5cqw;
+  align-items: center;
+  justify-items: center;
+}
+
+.ex-digits-grid .readout-plate {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.ex-digits-wide {
+  grid-column: 1 / 3;
+  max-width: 58%;
+}
+
+/* ---------- Mixed Cockpit Demo Panel (16:10) ---------- */
+.ex-mixed-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 0.7fr 1.6fr 0.7fr;
+  gap: 3cqw;
+  align-items: center;
+  justify-items: center;
+}
+
+.ex-mixed-col {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 2cqh;
+}
+
+.ex-mixed-switch {
+  width: 10cqw;
+  height: 20cqw;
+}
+
+.ex-mixed-readout {
+  width: 100%;
+  height: 24cqh;
+  aspect-ratio: auto;
+}
+
+.ex-mixed-lamps {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2cqw;
+}
+
+.ex-mixed-lamp {
+  width: 100%;
+  height: 11cqh;
+}
+
+.ex-mixed-btns {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5cqw;
+}
+
+.ex-mixed-btn-sq {
+  width: 11cqw;
+  height: 11cqw;
+}
+
+.ex-mixed-btn-rect {
+  width: 19cqw;
+  height: 11.9cqw;
+}
+
+.ex-mixed-rocker {
+  width: 10.5cqw;
+  height: 22.8cqw;
+}

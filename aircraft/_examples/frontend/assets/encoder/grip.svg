@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="art" viewBox="0 0 240 240">
+  <!-- Broad finger scallops leave four rounded arms. The two pairs differ
+       slightly in width so a quarter turn is visible without a pointer. -->
+  <path fill="#52617a" d="M94 10 Q120 4 146 10 Q154 12 155 21
+    L157 50 Q159 87 195 89 L222 91 Q231 92 232 103 Q235 120 232 137
+    Q231 148 222 149 L195 151 Q159 153 157 190 L155 219 Q154 228 146 230
+    Q120 236 94 230 Q86 228 85 219 L83 190 Q81 153 45 151 L18 149
+    Q9 148 8 137 Q5 120 8 103 Q9 92 18 91 L45 89 Q81 87 83 50
+    L85 21 Q86 12 94 10Z"/>
+</svg>

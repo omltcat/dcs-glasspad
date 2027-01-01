@@ -19,8 +19,7 @@
       <stop offset="1" stop-color="#312d2b" stop-opacity=".85"/>
     </radialGradient>
   </defs>
-  <!-- The shadow and reflections travel with this position. -->
-  <path d="M84 125 L98 134" stroke="black" stroke-width="51" stroke-linecap="round" filter="url(#soft)" opacity=".55"/>
+  <!-- Cast shadow is generated automatically by the shared elevation system. -->
 
   <g transform="translate(80 120) scale(1.35)">
     <circle r="21.5" fill="url(#chrome)"/>

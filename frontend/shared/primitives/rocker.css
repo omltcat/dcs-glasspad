@@ -3,60 +3,56 @@
  * Skins declare visual tokens instead of rewriting 3D tilt or feathered shadow rules:
  *   --gp-radius            Outer corner radius (default 0)
  *   --gp-cap-bg            Flat solid cap background color (default #8c9296)
- *   --gp-cap-tex-size      Tiled texture size (default 240px 240px)
- *   --gp-cap-blend         Blend mode combining color + texture (default multiply)
- *   (Set `background-image: url(...)` directly on `.gp-layer-face` in your skin so
- *    relative URLs resolve against the skin stylesheet instead of this shared file.)
- *   --gp-bevel-top / -left / -right / -bottom  Outer bevel borders (default 0)
+ *   --gp-bevel             Auto-shaded outer edge width in GP units (default 2.5; 0 disables)
  *   --gp-tilt              Half-angle tilt in degrees (default 12deg)
  *   --gp-tilt-perspective  Split rocker perspective distance (default 360cqh / 360cqw)
  *   --gp-rest-shadow       Subtle shadow alpha on upper/leading half at rest (default 0.06)
  *   --gp-press-shadow      Maximum shadow alpha at the pressed end (default 0.16)
  *   --gp-shadow-feather    Fade across the face (100%) or into a split seam (10%)
+ *   --gp-elevation         Signed height from elevation.css (default 1; 0 flush, <0 recessed)
+ *   --gp-elevation-unit    Optional inheriting unit length for 1 elevation step (default 2 * --gp-unit inside .gp-panel, 3.5cqmin standalone)
  */
 
-/* Both geometries share the cap finish. Only a single face has four outer edges. */
+/* Both geometries share the cap finish and auto-shaded bevel. Only a single face has four outer edges. */
 :where([data-gp-type="rocker"].gp-layered > .gp-layer-face) {
   border-radius: var(--gp-radius, 0);
-  border-top: var(--gp-bevel-top, 0);
-  border-bottom: var(--gp-bevel-bottom, 0);
 }
 
 :where(
   [data-gp-type="rocker"].gp-layered > .gp-layer-face,
   [data-gp-type="rocker"].gp-layered > :is(.gp-half-a, .gp-half-b) > .gp-layer-face
 ) {
-  background-color: var(--gp-cap-bg, #8c9296);
-  background-size: var(--gp-cap-tex-size, 240px 240px);
-  background-blend-mode: var(--gp-cap-blend, multiply);
-  border-left: var(--gp-bevel-left, 0);
-  border-right: var(--gp-bevel-right, 0);
+  box-sizing: border-box;
+  --gp-face-bg: var(--gp-cap-bg, #8c9296);
+  background-color: var(--gp-face-bg);
+  border: calc(var(--gp-b) * var(--gp-bu)) solid transparent;
+  border-top-color: color-mix(in oklab, var(--gp-face-bg), white 20%);
+  border-left-color: color-mix(in oklab, var(--gp-face-bg), white 10%);
+  border-right-color: color-mix(in oklab, var(--gp-face-bg), black 16%);
+  border-bottom-color: color-mix(in oklab, var(--gp-face-bg), black 26%);
   overflow: hidden;
+  /* Built-in state-responsive elevation drop shadow driven by elevation.css
+     (--gp-ep / --gp-epa / --gp-eu) so skins get consistent lighting with zero shadow CSS. */
+  box-shadow: 0 calc(var(--gp-ep) * var(--gp-eu)) calc(1.57 * var(--gp-ep) * var(--gp-eu)) rgb(0 0 0 / calc(0.72 * var(--gp-epa)));
 }
 
 :where([data-gp-type="rocker"].gp-layered > .gp-half-a > .gp-layer-face) {
   border-radius: var(--gp-radius, 0) var(--gp-radius, 0) 0 0;
-  border-top: var(--gp-bevel-top, 0);
   border-bottom: 0;
 }
 
 :where([data-gp-type="rocker"].gp-layered > .gp-half-b > .gp-layer-face) {
   border-radius: 0 0 var(--gp-radius, 0) var(--gp-radius, 0);
   border-top: 0;
-  border-bottom: var(--gp-bevel-bottom, 0);
 }
 
 :where([data-gp-type="rocker"].gp-layered[data-gp-axis="horizontal"] > .gp-half-a > .gp-layer-face) {
   border-radius: var(--gp-radius, 0) 0 0 var(--gp-radius, 0);
-  border-top: var(--gp-bevel-top, 0);
-  border-bottom: var(--gp-bevel-bottom, 0);
   border-right: 0;
 }
 
 :where([data-gp-type="rocker"].gp-layered[data-gp-axis="horizontal"] > .gp-half-b > .gp-layer-face) {
   border-radius: 0 var(--gp-radius, 0) var(--gp-radius, 0) 0;
-  border-top: var(--gp-bevel-top, 0);
-  border-bottom: var(--gp-bevel-bottom, 0);
   border-left: 0;
 }
 
@@ -76,7 +72,7 @@
 [data-gp-type="rocker"].gp-layered > .gp-layer-face {
   z-index: 2;
   transform-origin: center center;
-  transition: transform 55ms ease-out, filter 55ms ease-out;
+  transition: --gp-flat-taper 55ms ease-out, filter 55ms ease-out, box-shadow 55ms ease-out;
 }
 
 [data-gp-type="rocker"].gp-layered > :is(.gp-half-a, .gp-half-b) {
@@ -86,7 +82,7 @@
 
 [data-gp-type="rocker"].gp-layered > :is(.gp-half-a, .gp-half-b) > .gp-layer-face {
   z-index: 1;
-  transition: filter 55ms ease-out;
+  transition: filter 55ms ease-out, box-shadow 55ms ease-out;
 }
 
 [data-gp-type="rocker"].gp-layered > :is(.gp-half-a, .gp-half-b) > .gp-layer-content {
@@ -102,7 +98,7 @@
 [data-gp-type="rocker"].gp-layered > .gp-layer-content {
   z-index: 4;
   transform-origin: center center;
-  transition: transform 55ms ease-out;
+  transition: --gp-flat-taper 55ms ease-out;
 }
 
 [data-gp-type="rocker"].gp-layered > .gp-layer-overlay {
@@ -117,26 +113,25 @@
   initial-value: 0;
 }
 
-[data-gp-type="rocker"].gp-layered > :is(.gp-layer-face, .gp-layer-content) {
+[data-gp-type="rocker"].gp-layered > :is(.gp-layer-face, .gp-wear-face, .gp-layer-content) {
   --gp-flat-strength: calc(tan(var(--gp-tilt, 12deg)) / (2 * var(--gp-flat-distance, 3.6)));
   --gp-flat-span: calc(1 - var(--gp-flat-taper) * var(--gp-flat-taper));
-  transition: --gp-flat-taper 55ms ease-out;
   /* For normalized y from -1 to 1, projection gives (y + k)/(1 + ky).
      Both endpoints map to themselves. Only the transverse width changes. */
   transform: translateY(calc(50% * var(--gp-flat-taper))) perspective(100cqh)
     matrix3d(1,0,0,0, 0,var(--gp-flat-span),calc(-2 * var(--gp-flat-taper)),0, 0,0,1,0, 0,0,0,1);
 }
 
-[data-gp-type="rocker"].gp-layered[data-gp-axis="horizontal"] > :is(.gp-layer-face, .gp-layer-content) {
+[data-gp-type="rocker"].gp-layered[data-gp-axis="horizontal"] > :is(.gp-layer-face, .gp-wear-face, .gp-layer-content) {
   transform: translateX(calc(50% * var(--gp-flat-taper))) perspective(100cqw)
     matrix3d(var(--gp-flat-span),0,calc(-2 * var(--gp-flat-taper)),0, 0,1,0,0, 0,0,1,0, 0,0,0,1);
 }
 
-:where(.gp-layered[data-gp-type="rocker"]:is([data-gp-state="up"], [data-gp-state="left"]) > :is(.gp-layer-face, .gp-layer-content)) {
+:where(.gp-layered[data-gp-type="rocker"]:is([data-gp-state="up"], [data-gp-state="left"]) > :is(.gp-layer-face, .gp-wear-face, .gp-layer-content)) {
   --gp-flat-taper: calc(-1 * var(--gp-flat-strength));
 }
 
-:where(.gp-layered[data-gp-type="rocker"]:is([data-gp-state="down"], [data-gp-state="right"]) > :is(.gp-layer-face, .gp-layer-content)) {
+:where(.gp-layered[data-gp-type="rocker"]:is([data-gp-state="down"], [data-gp-state="right"]) > :is(.gp-layer-face, .gp-wear-face, .gp-layer-content)) {
   --gp-flat-taper: var(--gp-flat-strength);
 }
 
@@ -278,6 +273,63 @@
     rgba(0, 0, 0, var(--gp-press-shadow, 0.16)) calc(100% - var(--gp-shadow-feather, 10%)),
     rgba(0, 0, 0, 0) 100%
   );
+}
+
+/* ---------- Built-In State-Responsive Elevation Shadows ----------
+   Light comes from above. Pressing the bottom/right edge pushes it flush
+   (tighter shadow), while pressing the top/left edge lifts the opposite edge
+   higher off the panel (deeper, softer shadow). */
+:where([data-gp-type="rocker"].gp-layered[data-gp-state="down"] > .gp-layer-face) {
+  box-shadow: 0 calc(0.25 * var(--gp-ep) * var(--gp-eu)) calc(0.5 * var(--gp-ep) * var(--gp-eu)) rgb(0 0 0 / calc(0.78 * var(--gp-epa)));
+}
+
+:where([data-gp-type="rocker"].gp-layered[data-gp-state="up"] > .gp-layer-face) {
+  box-shadow: 0 calc(1.45 * var(--gp-ep) * var(--gp-eu)) calc(2.15 * var(--gp-ep) * var(--gp-eu)) rgb(0 0 0 / calc(0.62 * var(--gp-epa)));
+}
+
+:where([data-gp-type="rocker"].gp-layered[data-gp-axis="horizontal"][data-gp-state="left"] > .gp-layer-face) {
+  box-shadow: calc(0.4 * var(--gp-ep) * var(--gp-eu)) calc(var(--gp-ep) * var(--gp-eu)) calc(1.65 * var(--gp-ep) * var(--gp-eu)) rgb(0 0 0 / calc(0.7 * var(--gp-epa)));
+}
+
+:where([data-gp-type="rocker"].gp-layered[data-gp-axis="horizontal"][data-gp-state="right"] > .gp-layer-face) {
+  box-shadow: calc(-0.4 * var(--gp-ep) * var(--gp-eu)) calc(var(--gp-ep) * var(--gp-eu)) calc(1.65 * var(--gp-ep) * var(--gp-eu)) rgb(0 0 0 / calc(0.7 * var(--gp-epa)));
+}
+
+/* Clip half-b along the 50% hinge crease so its blurred drop shadow cannot
+   bleed back onto half-a (half-b paints after half-a in DOM order). */
+:where([data-gp-type="rocker"].gp-layered > .gp-half-b) {
+  clip-path: inset(0 -200% -200% -200%);
+}
+
+:where([data-gp-type="rocker"].gp-layered[data-gp-axis="horizontal"] > .gp-half-b) {
+  clip-path: inset(-200% -200% -200% 0);
+}
+
+/* Pressed half sits flush against the socket. */
+:where(
+  [data-gp-type="rocker"].gp-layered[data-gp-state="up"] > .gp-half-a > .gp-layer-face,
+  [data-gp-type="rocker"].gp-layered[data-gp-state="down"] > .gp-half-b > .gp-layer-face,
+  [data-gp-type="rocker"].gp-layered[data-gp-axis="horizontal"][data-gp-state="left"] > .gp-half-a > .gp-layer-face,
+  [data-gp-type="rocker"].gp-layered[data-gp-axis="horizontal"][data-gp-state="right"] > .gp-half-b > .gp-layer-face
+) {
+  box-shadow: 0 calc(0.25 * var(--gp-ep) * var(--gp-eu)) calc(0.5 * var(--gp-ep) * var(--gp-eu)) rgb(0 0 0 / calc(0.78 * var(--gp-epa)));
+}
+
+/* Opposite vertical half lifts to 2x tilt and casts a deeper, softer shadow. */
+:where(
+  [data-gp-type="rocker"].gp-layered[data-gp-state="up"] > .gp-half-b > .gp-layer-face,
+  [data-gp-type="rocker"].gp-layered[data-gp-state="down"] > .gp-half-a > .gp-layer-face
+) {
+  box-shadow: 0 calc(1.45 * var(--gp-ep) * var(--gp-eu)) calc(2.15 * var(--gp-ep) * var(--gp-eu)) rgb(0 0 0 / calc(0.62 * var(--gp-epa)));
+}
+
+/* Opposite horizontal half lifts to 2x tilt and shifts its shadow outward. */
+:where([data-gp-type="rocker"].gp-layered[data-gp-axis="horizontal"][data-gp-state="left"] > .gp-half-b > .gp-layer-face) {
+  box-shadow: calc(0.35 * var(--gp-ep) * var(--gp-eu)) calc(1.37 * var(--gp-ep) * var(--gp-eu)) calc(2 * var(--gp-ep) * var(--gp-eu)) rgb(0 0 0 / calc(0.64 * var(--gp-epa)));
+}
+
+:where([data-gp-type="rocker"].gp-layered[data-gp-axis="horizontal"][data-gp-state="right"] > .gp-half-a > .gp-layer-face) {
+  box-shadow: calc(-0.35 * var(--gp-ep) * var(--gp-eu)) calc(1.37 * var(--gp-ep) * var(--gp-eu)) calc(2 * var(--gp-ep) * var(--gp-eu)) rgb(0 0 0 / calc(0.64 * var(--gp-epa)));
 }
 
 /* ---------- Stationary State Overrides ---------- */

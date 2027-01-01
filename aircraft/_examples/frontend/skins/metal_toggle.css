@@ -5,5 +5,5 @@
   height: 100%;
 }
 
-.metal-toggle.hide-shaft > .gp-layer-shaft { visibility: hidden; }
+.metal-toggle.hide-dynamic > :is(.gp-layer-dynamic, .gp-switch-shadow) { visibility: hidden; }
 .metal-toggle.show-bounds { outline: 1px dashed #56a8ff; }

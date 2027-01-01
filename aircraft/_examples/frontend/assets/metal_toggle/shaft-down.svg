@@ -39,8 +39,7 @@
       <rect x="-22" y="-22" width="44" height="44" fill="url(#join)"/>
     </mask>
   </defs>
-  <!-- The shadow and reflections travel with this position. -->
-  <path d="M84 125 L94 246" stroke="black" stroke-width="51" stroke-linecap="round" filter="url(#soft)" opacity=".55"/>
+  <!-- Cast shadow is generated automatically by the shared elevation system. -->
   <path d="M61 120 Q80 97 99 120 L109 240 H51Z" fill="url(#steel)" stroke="#474340" stroke-width=".6"/>
   <g mask="url(#dome)" transform="translate(80 240) scale(1.35)">
     <circle r="21.5" fill="url(#chrome)"/>

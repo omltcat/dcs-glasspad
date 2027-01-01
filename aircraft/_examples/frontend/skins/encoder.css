@@ -1,0 +1,4 @@
+/* The skin supplies one repeat of the artwork. The shared drum moves it. */
+.alt-wheel .gp-drum-strip {
+  background-image: url("../assets/encoder/tread.svg");
+}

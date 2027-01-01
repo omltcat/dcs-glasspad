@@ -1,0 +1,38 @@
+/* The drum window is the reference for surface travel. A tiled image can
+   travel many window lengths without changing the size of its artwork. */
+:where([data-gp-type="dial"][data-gp-variant="linear"]:not([data-gp-mode="relative"]) > .gp-layer-dynamic > .gp-drum-strip) {
+  --shift: calc((1 - var(--gp-along, 1)) * var(--gp-tile-travel, 1) * 100cqh);
+}
+:where([data-gp-type="dial"][data-gp-variant="linear"]:not([data-gp-mode="relative"])[data-gp-axis="horizontal"] > .gp-layer-dynamic > .gp-drum-strip) {
+  --shift: calc(var(--gp-along, 0) * var(--gp-tile-travel, 1) * 100cqw);
+}
+
+/* A single painted strip spans one window plus the distance it can move.
+   Slide it from the far end of the excess length to the near end. */
+:where([data-gp-variant="linear"] > .gp-layer-dynamic > .gp-drum-surface) {
+  --excess: calc(100% * var(--gp-strip-travel, 1));
+  --displacement: calc((var(--gp-along, 0) - 1) * var(--excess));
+  height: calc(100% + var(--excess));
+  top: var(--displacement);
+  bottom: auto;
+}
+:where([data-gp-variant="linear"][data-gp-axis="horizontal"] > .gp-layer-dynamic > .gp-drum-surface) {
+  width: calc(100% + var(--excess));
+  height: 100%;
+  inset: 0 auto 0 var(--displacement);
+}
+
+/* The author positions the independent marker across the track. Its center
+   follows the visible travel along the track, including the window insets. */
+:where([data-gp-type="dial"]:not([data-gp-mode="relative"]) > .gp-layer-indicator) {
+  position: absolute;
+  pointer-events: none;
+  --marker-position: calc(var(--gp-drum-end) + var(--gp-marker, 0) * (100% - 2 * var(--gp-drum-end)));
+  top: var(--marker-position);
+  transform: translateY(-50%);
+}
+:where([data-gp-type="dial"]:not([data-gp-mode="relative"])[data-gp-axis="horizontal"] > .gp-layer-indicator) {
+  left: var(--marker-position);
+  top: auto;
+  transform: translateX(-50%);
+}

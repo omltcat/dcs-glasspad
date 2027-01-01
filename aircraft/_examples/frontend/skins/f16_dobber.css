@@ -1,0 +1,70 @@
+/*
+ * Example skin for the F-16 ICP DCS ("Dobber") 4-way switch.
+ * Uses the shared switch primitive with data-gp-axis="4way" and shared elevation
+ * (--gp-elevation: -1 recessed circular bezel, --gp-shaft-elevation: 2.2 shaft shadow).
+ */
+
+.dobber-cluster {
+  display: grid;
+  /* Center cell matches the r=36 bezel footprint inside the 24cqw canvas so
+     RTN, SEQ, and the arrows sit right next to the circular cutout. */
+  grid-template-columns: auto 11.2cqw auto;
+  grid-template-rows: auto 11.2cqw auto;
+  align-items: center;
+  justify-items: center;
+  gap: 1cqmin;
+}
+
+.dobber-cluster .f16-dobber {
+  grid-column: 2;
+  grid-row: 2;
+  place-self: center;
+  width: 24cqw;
+  height: 24cqw;
+  z-index: 2;
+  display: block;
+  /* Recessed circular bezel well with a raised square brushed-steel shaft. */
+  --gp-elevation: -1;
+  --gp-shaft-elevation: 2.2;
+}
+
+.dobber-mark {
+  position: relative;
+  z-index: 1;
+  color: #eaece6;
+  font: 700 4.4cqh/1 var(--font-cond);
+  letter-spacing: 0.06em;
+  user-select: none;
+  pointer-events: none;
+}
+
+.dobber-mark-up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.dobber-mark-down {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.dobber-mark-left {
+  grid-column: 1;
+  grid-row: 2;
+  padding-right: 0.3cqw;
+}
+
+.dobber-mark-right {
+  grid-column: 3;
+  grid-row: 2;
+  padding-left: 0.3cqw;
+}
+
+.dobber-arrow {
+  display: block;
+  width: 4.2cqh;
+  height: 4.9cqh;
+}
+
+.f16-dobber.hide-dynamic > :is(.gp-layer-dynamic, .gp-switch-shadow) { visibility: hidden; }
+.f16-dobber.show-bounds { outline: 1px dashed #56a8ff; }

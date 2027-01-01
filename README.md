@@ -10,6 +10,7 @@ Currently supports **C-130J-30** (**CNI-MU** and **Autopilot / AFCS** panel).
 - **Detailed Install Guide:** [docs/INSTALL_EN.md](docs/INSTALL_EN.md)
 - **Developer Docs:** [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
 - **Adding a New Aircraft (Human & AI Guide):** [docs/ADDING_AIRCRAFT.md](docs/ADDING_AIRCRAFT.md) · [AGENTS.md](AGENTS.md)
+- **Build a cockpit panel:** [First panel](docs/UI_GETTING_STARTED.md) · [Panel Studio](panel_studio/README.md) · [Control behavior](docs/UI_PRIMITIVES.md) · [Visual catalog](docs/UI_PRIMITIVE_VISUALS.md)
 
 ## Quick Start
 
@@ -31,7 +32,8 @@ While the DCS C-130J module can export the texts on the CMI-MU screen, it does n
 ## Basic Usage & Uninstall
 
 - **Switch seats:** Tap **`PILOT`** or **`COPILOT`** at the top.
-- **Autopilot panel:** Tap **`AP`** to show or hide the Autopilot / AFCS strip.
+- **Swap panels:** Tap the corner swap key (⇄) beside the CNI-MU display to swap the display and keypad sides.
+- **Refresh:** Tap the reload icon (**↻**) at the top right to pull updated UI files without closing the iPad Home Screen app.
 - **Switches with `?`:** Tap the **option text** directly (not the side button) to match your cockpit.
 - **`RESET`:** Clears your manual taps on the current page.
 - **Uninstall:** Click **Uninstall All** in the launcher to cleanly remove DCS GlassPad scripts, display outputs, and the game patch (other addons like SRS and Tacview are not touched).
@@ -41,7 +43,7 @@ While the DCS C-130J module can export the texts on the CMI-MU screen, it does n
 - This project is licensed under the [GNU AGPL-3.0](LICENSE). 
 - The bundled Virtual Display Driver (`drivers/vdd/`) is licensed under the [MIT License](drivers/vdd/LICENSE_VDD.txt). 
 - The following bundled offline fonts (`frontend/fonts/`) are licensed under the [SIL Open Font License 1.1](frontend/fonts/OFL.txt):
-  - B612 Mono, Barlow Condensed, Jost, and DSEG7 Classic
+  - B612 Mono, Barlow Condensed, Jost, DSEG7 Classic, DSEG14 Classic, Matrix Mono, and Sixteen Mono
 
 ---
 
@@ -55,6 +57,7 @@ While the DCS C-130J module can export the texts on the CMI-MU screen, it does n
 - **详细安装指南：** [docs/INSTALL_CN.md](docs/INSTALL_CN.md)
 - **开发者文档：** [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
 - **添加新机型指南（开发者与 AI 助手）：** [docs/ADDING_AIRCRAFT.md](docs/ADDING_AIRCRAFT.md) · [AGENTS.md](AGENTS.md)
+- **制作座舱面板：** [入门指南](docs/UI_GETTING_STARTED.md) · [Panel Studio](panel_studio/README.md) · [控件行为](docs/UI_PRIMITIVES.md) · [外观与图层](docs/UI_PRIMITIVE_VISUALS.md)
 
 ## 快速开始
 
@@ -76,7 +79,8 @@ While the DCS C-130J module can export the texts on the CMI-MU screen, it does n
 ## 基本用法与卸载
 
 - **切换席位：** 点击顶部的 **`PILOT`** 或 **`COPILOT`**。
-- **自动驾驶面板：** 点击 **`AP`** 显示或隐藏自动驾驶 / AFCS 面板。
+- **交换面板：** 点击 CNI-MU 屏幕角落的交换键（⇄），可左右互换屏幕与键盘位置。
+- **刷新页面：** 点击右上角的刷新图标（**↻**），无需关闭 iPad 主屏幕应用即可立即拉取最新界面。
 - **带 `?` 的选项：** 直接点击**选项文字**（不是旁边的按钮）即可对齐座舱高亮。
 - **`RESET`：** 清除当前页面上手动点过的切换。
 - **卸载：** 在启动器中点击 **全部卸载**，即可干净移除 DCS GlassPad 脚本、显示输出和游戏补丁（不会影响 SRS、Tacview 等其他插件）。
@@ -86,4 +90,4 @@ While the DCS C-130J module can export the texts on the CMI-MU screen, it does n
 - 本项目基于 [GNU AGPL-3.0](LICENSE) 协议开源。
 - 内置的虚拟显示器驱动（`drivers/vdd/`）采用 [MIT 协议](drivers/vdd/LICENSE_VDD.txt)。
 - 下述内置的离线字体（`frontend/fonts/`）采用 [SIL Open Font License 1.1](frontend/fonts/OFL.txt) 协议：
-  - B612 Mono、Barlow Condensed、Jost、DSEG7 Classic
+  - B612 Mono、Barlow Condensed、Jost、DSEG7 Classic、DSEG14 Classic、Matrix Mono 与 Sixteen Mono

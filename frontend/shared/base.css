@@ -105,6 +105,7 @@
   --font-key-cond: "Barlow Condensed", "Arial Narrow", sans-serif;
   --tex-panel-wear: url("/static/textures/panel_metal_weathered.jpg?v=3");
   --tex-key-grain: url("/static/textures/key_powder_coat.jpg?v=3");
+  --tex-surface-wear: url("/static/textures/surface_scratches.png?v=6");
 }
 
 .hidden {

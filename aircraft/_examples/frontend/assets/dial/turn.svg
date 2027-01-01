@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 194 32" preserveAspectRatio="none">
+  <!-- The full strip spans a 100-unit window plus 94 units of travel. -->
+  <defs>
+    <pattern id="tread" patternUnits="userSpaceOnUse" width="8" height="32">
+      <rect width="8" height="32" fill="#74849b"/>
+      <rect width="1.2" height="32" fill="#273345"/>
+      <rect x="1.2" width=".8" height="32" fill="#afbed1"/>
+      <rect x="7" width="1" height="32" fill="#43516a"/>
+    </pattern>
+  </defs>
+  <rect width="194" height="32" fill="url(#tread)"/>
+  <rect x="94" width="6" height="32" fill="#141f2e"/>
+  <rect x="95" width="4" height="32" fill="#f7f2dc"/>
+</svg>

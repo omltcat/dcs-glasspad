@@ -2,8 +2,8 @@
 .studio-screen {
   width: min(94cqw, 124cqh);
   aspect-ratio: 4 / 3;
-  --gp-radius: 1cqh;
-  box-shadow: 0 0 0 3px #080a09, 0 1px 0 4px #555;
+  --gp-radius: calc(4 * var(--gp-unit));
+  --gp-elevation: -1.5;
 }
 .studio-screen.grain .gp-layer-bg {
   background-image: url("/static/textures/key_powder_coat.jpg");

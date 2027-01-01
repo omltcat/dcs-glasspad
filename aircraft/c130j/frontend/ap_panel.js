@@ -1,11 +1,10 @@
 /*
  * DCS GlassPad — C-130J Autopilot (REF/MODE), Heading/Course, and AFCS Panel.
- * Uses shared knurled inertia thumbwheels (vertical/horizontal, infinite,
- * soft-stopped, and bounded with center detent), momentary mode/sync buttons,
- * magnetic AFCS engage toggles, and live PFD/HUD/REF/annunciator rendering.
+ * Uses the shared primitive controls (`button`, `selector`, `switch`, `lamp`,
+ * `fixed_display`, `encoder`, and `dial`) stamped from the `#avionics` template.
  */
 
-import {mount} from "/static/shared/primitives.js";
+import {mount, mountDefault} from "/static/shared/primitives.js";
 
 export const c130AutopilotPanel = (() => {
   const REF_MODES = ["HP", "RAD_ALT", "IAS", "FPA", "MINS"];
@@ -31,6 +30,8 @@ export const c130AutopilotPanel = (() => {
 
   /** @type {Map<string, MountedPrimitive>} */
   const instruments = new Map();
+  /** @type {Map<string, DefaultContact>} */
+  const buttons = new Map();
   /** @type {(msg: object) => void} */
   let sendMsgFn;
   let getSeatFn = () => "pilot";
@@ -47,14 +48,29 @@ export const c130AutopilotPanel = (() => {
   const wheels = {};
 
   /**
+   * Look up a mounted primitive by its ``data-gp-id``.
    * @param {string} id Registered control ID.
    * @returns {MountedPrimitive} Handle bound during panel initialization.
-   * @throws {Error} When the panel template is missing the control.
+   * @throws {Error} When the template is missing the control.
    */
   function instrument(id) {
     const handle = instruments.get(id);
     if (!handle) throw new Error("Missing panel control " + id);
     return handle;
+  }
+
+  /**
+   * Set illumination brightness on a lamp or illuminated pushbutton.
+   * @param {string} id Control ``data-gp-id``.
+   * @param {boolean} lit Whether the lamp should be illuminated.
+   */
+  function setLit(id, lit) {
+    const btn = buttons.get(id);
+    if (btn) {
+      btn.setLit(lit);
+      return;
+    }
+    instrument(id).setState({ lit });
   }
 
   /**
@@ -80,25 +96,14 @@ export const c130AutopilotPanel = (() => {
   /**
    * Update the AFCS TURN bank-angle readout from normalized draw arg ``[-1..+1]``.
    * Manual p. 22: travel limit corresponds to linear ±35° commanded bank.
-   * Shows pure right-aligned 7-segment digits flanked by left/right triangle arrow lamps.
    * @param {number} val Normalized turn-knob position.
    * @param {boolean} [connected=true] Whether DCS telemetry is currently live.
    */
   function updateTurnReadout(val, connected = true) {
     const deg = connected ? Math.round((Number(val) || 0) * 35) : 0;
-    instrument("ap-turn-num").setState({text: Math.abs(deg)});
-    instrument("ap-turn-left").setState({lit: connected && deg < 0});
-    instrument("ap-turn-right").setState({lit: connected && deg > 0});
-  }
-
-  /**
-   * Format a compact CDI source badge for the COURSE wheel header.
-   * @param {string|null} src Raw PFD CDI source (e.g. ``"INAV_1"``, ``"TAC_1"``, ``"VOR_1"``).
-   * @returns {string} Short display label.
-   */
-  function formatCdiSource(src) {
-    if (!src) return "COURSE";
-    return src.replace("_", " ").toUpperCase();
+    instrument("ap-turn-num").setState({ text: Math.abs(deg) });
+    instrument("ap-turn-left").setState({ lit: connected && deg < 0 });
+    instrument("ap-turn-right").setState({ lit: connected && deg > 0 });
   }
 
   /**
@@ -142,59 +147,71 @@ export const c130AutopilotPanel = (() => {
   /**
    * Send a wheel command message over the shared WebSocket.
    * @param {string} wheel Wheel identifier matching backend ``AP_WHEEL_SPECS``.
-   * @param {{ delta?: number, value?: number, count?: number }} payload Motion payload.
+   * @param {WheelMotion} payload Motion payload emitted by ``encoder`` or ``dial``.
    */
   function emitWheel(wheel, payload) {
     if (!sendMsgFn) return;
+    const countTotal = "count" in payload ? payload.count : 0;
+    const valueOrDelta = "value" in payload ? payload.value : "delta" in payload ? payload.delta : 0;
     // The Lua receiver drains up to 15 encoder steps per command.
-    let remaining = payload.count || 0;
+    let remaining = countTotal;
     do {
       const count = Math.max(-15, Math.min(15, remaining));
-      sendMsgFn({type: "ap_wheel", seat: getSeatFn(), wheel, count, delta: payload.value ?? payload.delta ?? 0});
+      sendMsgFn({
+        type: "ap_wheel",
+        seat: getSeatFn(),
+        wheel,
+        count,
+        delta: valueOrDelta,
+      });
       remaining -= count;
     } while (remaining);
   }
 
-  /** Bind momentary keys. The TURN center key also brakes the wheel immediately. */
+  /**
+   * Bind momentary AP/REF/AFCS pushbuttons via ``mountDefault``.
+   * The TURN center button also snaps the local turn wheel back to 0 immediately.
+   */
   function bindButtons() {
-    for (const el of document.querySelectorAll("[data-ap-btn]")) {
-      if (!(el instanceof HTMLElement)) continue;
-      const control = el.dataset.apBtn;
-      /** @param {"press"|"release"} action Edge sent to the simulator. */
-      function dispatch(action) {
-        if (control === "afcs_turn_ctr" && action === "press") wheels.afcs_turn.setLocalBoundedValue(0);
-        button.setState({state: action === "press" ? "down" : "up"});
-        sendMsgFn({type: "ap_button", seat: getSeatFn(), control, action});
-      }
-      const button = mount(el, {onPress: () => dispatch("press"), onRelease: () => dispatch("release")});
-      button.setState({state: "up"});
-      if (el.id) instruments.set(el.id, button);
+    for (const el of document.querySelectorAll('[data-gp-type="button"][data-gp-id^="ap-btn-"]')) {
+      if (!(el instanceof HTMLElement) || !el.dataset.gpId) continue;
+      const id = el.dataset.gpId;
+      const control = id.slice(7);
+      const btn = mountDefault(el, (pos) => {
+        const action = pos === "down" ? "press" : "release";
+        if (control === "afcs_turn_ctr" && action === "press" && wheels.afcs_turn) {
+          wheels.afcs_turn.setLocalBoundedValue(0);
+        }
+        sendMsgFn({ type: "ap_button", seat: getSeatFn(), control, action });
+      });
+      buttons.set(id, btn);
     }
   }
 
-  /** REF and magnetic flaps reflect confirmed positions. Tapping either end toggles a flap. */
+  /**
+   * Bind the 5-position REF selector and the two magnetic AFCS engage levers.
+   */
   function bindSwitches() {
-    const ref = document.querySelector(".ref-vselect");
+    const ref = document.querySelector('[data-gp-id="ref-select"]');
     if (!(ref instanceof HTMLElement)) throw new Error("Missing REF selector");
-    /** @param {number} index Detent confirmed by lifting the finger or activating a label. */
+    /** @param {number} index Requested REF detent. */
     function selectRef(index) {
-      sendMsgFn({type: "ap_switch", seat: getSeatFn(), control: "ref_select", value: REF_MODES[index]});
+      sendMsgFn({ type: "ap_switch", seat: getSeatFn(), control: "ref_select", value: REF_MODES[index] });
     }
-    instruments.set("ref", mount(ref, {
-      onSelect: (index, event) => {
-        if (typeof index === "number" && event.type === "click") selectRef(index);
-      },
-      onRelease: (index, event, cancelled) => {
-        if (typeof index === "number" && !cancelled) selectRef(index);
-      },
-    }));
-    for (const el of document.querySelectorAll("[data-afcs-eng]")) {
-      if (!(el instanceof HTMLElement)) continue;
-      const key = el.dataset.afcsEng === "copilot" ? "eng_cp" : "eng_p";
+    instruments.set("ref-select", mount(ref, { onDetent: selectRef, selectorFeedback: "optimistic" }));
+
+    /** @type {Array<[string, "eng_p" | "eng_cp"]>} */
+    const engageSwitches = [
+      ["eng-pilot", "eng_p"],
+      ["eng-copilot", "eng_cp"],
+    ];
+    for (const [id, key] of engageSwitches) {
+      const el = document.querySelector(`[data-gp-id="${id}"]`);
+      if (!(el instanceof HTMLElement)) throw new Error("Missing switch " + id);
       instruments.set(key, mount(el, {
-        onSelect: (direction, event, swipe) => {
+        onSelect: (direction, _event, swipe) => {
           const value = swipe ? direction === "up" : !latestAp?.afcs?.[key];
-          sendMsgFn({type: "ap_switch", seat: getSeatFn(), control: "afcs_" + key, value});
+          sendMsgFn({ type: "ap_switch", seat: getSeatFn(), control: "afcs_" + key, value });
         },
       }));
     }
@@ -273,15 +290,15 @@ export const c130AutopilotPanel = (() => {
   }
 
   /**
-   * Return whether either HEADING or COURSE wheel is currently dragged or coasting.
+   * Return whether either HEADING or COURSE encoder is currently dragged or coasting.
    * @returns {boolean} True when the HSI compass must stay open.
    */
   function isHsiWheelBusy() {
-    return wheels.hdg.isMoving() || wheels.crs.isMoving();
+    return Boolean((wheels.hdg && wheels.hdg.isMoving()) || (wheels.crs && wheels.crs.isMoving()));
   }
 
   /**
-   * Immediately reveal the HSI compass overlay on #cni-screen and cancel any hide countdown.
+   * Immediately reveal the HSI compass overlay on the CNI screen and cancel any hide countdown.
    */
   function showHsiOverlay() {
     if (hsiHideTimer) {
@@ -292,7 +309,7 @@ export const c130AutopilotPanel = (() => {
     if (!overlay) return;
     if (!hsiVisible) {
       hsiVisible = true;
-      instrument("hsi-overlay").setState({state: "visible"});
+      overlay.dataset.hsiState = "visible";
       overlay.setAttribute("aria-hidden", "false");
       lastHsiRenderKey = "";
     }
@@ -300,7 +317,7 @@ export const c130AutopilotPanel = (() => {
   }
 
   /**
-   * Start the 1-second release delay once both HEADING and COURSE wheels stop moving.
+   * Start the 1-second release delay once both HEADING and COURSE encoders stop moving.
    */
   function scheduleHsiHide() {
     if (hsiHideTimer) {
@@ -314,7 +331,7 @@ export const c130AutopilotPanel = (() => {
       const overlay = byId("hsi-overlay");
       hsiVisible = false;
       if (overlay) {
-        instrument("hsi-overlay").setState({state: "hidden"});
+        overlay.dataset.hsiState = "hidden";
         overlay.setAttribute("aria-hidden", "true");
       }
     }, HSI_HIDE_DELAY_MS);
@@ -384,17 +401,17 @@ export const c130AutopilotPanel = (() => {
   }
 
   /**
-   * Instantiate all 7 inertia thumbwheels for REF, ALT, BARO, HDG, CRS, AFCS PITCH, and TURN.
+   * Instantiate all 7 linear encoders and dials for REF, ALT, BARO, HDG, CRS, PITCH, and TURN.
    */
   function initWheels() {
-    for (const el of document.querySelectorAll('[data-gp-type="scroll_wheel"]')) {
+    for (const el of document.querySelectorAll('[data-gp-type="encoder"], [data-gp-type="dial"]')) {
       if (!(el instanceof HTMLElement)) continue;
       const key = el.dataset.gpId;
       if (!key) throw new Error("Missing wheel ID");
       const compass = key === "hdg" || key === "crs";
       const wheel = mount(el, {
-        onDelta: payload => emitWheel(key, payload),
-        isAtSoftLimit: dir => (key === "alt_sel" || key === "baro") && isSoftLimitReached(key, dir),
+        onDelta: (payload) => emitWheel(key, payload),
+        isAtSoftLimit: (dir) => (key === "alt_sel" || key === "baro") && isSoftLimitReached(key, dir),
         onLocalValue: key === "afcs_turn" ? updateTurnReadout : undefined,
         onInteractStart: compass ? showHsiOverlay : undefined,
         onInteractStop: compass ? scheduleHsiHide : undefined,
@@ -405,7 +422,7 @@ export const c130AutopilotPanel = (() => {
   }
 
   /**
-   * Initialize the Autopilot/AFCS strip once on page load.
+   * Initialize the Autopilot/AFCS controls once after the template is stamped.
    * @param {{ sendMsg: (msg: object) => void, getSeat: () => string }} deps Shared WebSocket callbacks.
    */
   function init(deps) {
@@ -413,8 +430,11 @@ export const c130AutopilotPanel = (() => {
     initialized = true;
     sendMsgFn = deps.sendMsg;
     getSeatFn = deps.getSeat;
-    for (const el of document.querySelectorAll('.ap-annun, .turn-arrow, [data-gp-type="fixed_display"], #hsi-overlay')) {
-      if (el instanceof HTMLElement) instruments.set(el.id, mount(el));
+    const selector = '[data-gp-type="lamp"][data-gp-id^="ap-annun-"], [data-gp-id="ap-turn-left"], [data-gp-id="ap-turn-right"], [data-gp-type="fixed_display"]';
+    for (const el of document.querySelectorAll(selector)) {
+      if (el instanceof HTMLElement && el.dataset.gpId) {
+        instruments.set(el.dataset.gpId, mount(el));
+      }
     }
     bindButtons();
     bindSwitches();
@@ -423,7 +443,7 @@ export const c130AutopilotPanel = (() => {
   }
 
   /**
-   * Update all Autopilot, REF/MODE, HDG/CRS, AFCS readouts, lights, and bounded wheel positions.
+   * Update all Autopilot, REF/MODE, HDG/CRS, AFCS readouts, lights, and bounded dial positions.
    * @param {C130Autopilot|null|undefined} ap Normalized ``state.ap`` object from backend.
    * @param {boolean} connected True when DCS telemetry is live.
    */
@@ -435,20 +455,12 @@ export const c130AutopilotPanel = (() => {
       return;
     }
 
-    instrument("ref").setState({index: connected ? REF_MODES.indexOf(ap.ref_mode) : -1});
-    instrument("ap-ref-value").setState({text: connected && ap.ref_value || "-----"});
-    instrument("ap-alt-readout").setState({text: connected && ap.alt_sel || "-----"});
-    instrument("ap-baro-readout").setState({text: connected && ap.baro || "----"});
-    instrument("ap-hdg-readout").setState({text: connected && ap.hdg_sel || "---"});
-    instrument("ap-crs-readout").setState({text: connected && ap.crs_sel || "---"});
-
-    const cdiBadgeEl = byId("ap-cdi-src");
-    const crsWrapEl = byId("ap-crs-group");
-    const isInav = Boolean(ap.cdi_src && ap.cdi_src.toUpperCase().startsWith("INAV"));
-    setTextIfChanged(cdiBadgeEl, connected ? formatCdiSource(ap.cdi_src) : "COURSE");
-    if (crsWrapEl) {
-      crsWrapEl.classList.toggle("inav-locked", connected && isInav);
-    }
+    instrument("ref-select").setState({ index: connected ? REF_MODES.indexOf(ap.ref_mode) : -1 });
+    instrument("ap-ref-value").setState({ text: connected && ap.ref_value || "-----" });
+    instrument("ap-alt-readout").setState({ text: connected && ap.alt_sel || "-----" });
+    instrument("ap-baro-readout").setState({ text: connected && ap.baro || "----" });
+    instrument("ap-hdg-readout").setState({ text: connected && ap.hdg_sel || "---" });
+    instrument("ap-crs-readout").setState({ text: connected && ap.crs_sel || "---" });
 
     // Master Warning / Caution and 9 MODE lights.
     const ml = ap.mode_lights || {};
@@ -457,26 +469,24 @@ export const c130AutopilotPanel = (() => {
      * @param {number} level Raw simulator intensity.
      */
     function illuminate(id, level) {
-      instrument(id).setState({lit: connected && level > 0.2});
+      setLit(id, connected && level > 0.2);
     }
     illuminate("ap-btn-warn", ml.warn);
     illuminate("ap-btn-caut", ml.caut);
-    for (const k of MODE_KEYS) illuminate("ap-mode-" + k, ml[k]);
+    for (const k of MODE_KEYS) illuminate("ap-btn-" + k, ml[k]);
     for (const k of ANNUN_KEYS) illuminate("ap-annun-" + k, ap.annun?.[k]);
 
     const afcs = ap.afcs || {};
     for (const key of /** @type {const} */ (["eng_p", "eng_cp"])) {
-      instrument(key).setState({state: connected && afcs[key] ? "up" : "down"});
+      instrument(key).setState({ state: connected && afcs[key] ? "up" : "down" });
     }
-    illuminate("afcs-pitch-off", afcs.pitch_off);
-    illuminate("afcs-lat-off", afcs.lat_off);
+    illuminate("ap-btn-afcs_pitch_off", afcs.pitch_off);
+    illuminate("ap-btn-afcs_lat_off", afcs.lat_off);
 
     const turnVal = Number(afcs.turn) || 0;
-    if (wheels.afcs_turn) {
-      if (!wheels.afcs_turn.isUserActive()) {
-        wheels.afcs_turn.setState({value: turnVal});
-        updateTurnReadout(turnVal, connected);
-      }
+    if (wheels.afcs_turn && !wheels.afcs_turn.isUserActive()) {
+      wheels.afcs_turn.setState({ value: turnVal });
+      updateTurnReadout(turnVal, connected);
     }
 
     renderHsiOverlay(ap, lastConnected);

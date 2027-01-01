@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 96">
+  <!-- Wide brushed-silver flat-hat AFCS paddle in DOWN position (pivot 44,48; no baked cast shadow). -->
+  <defs>
+    <linearGradient id="neck-dn" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5d6671"/>
+      <stop offset="0.35" stop-color="#edf1f5"/>
+      <stop offset="0.72" stop-color="#9aa3ae"/>
+      <stop offset="1" stop-color="#4e5660"/>
+    </linearGradient>
+    <linearGradient id="paddle-top-dn" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#d8dfe7"/>
+      <stop offset="0.36" stop-color="#b7c1cc"/>
+      <stop offset="0.75" stop-color="#8f9aa6"/>
+      <stop offset="1" stop-color="#707a86"/>
+    </linearGradient>
+    <linearGradient id="paddle-cap-dn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#909aa6"/>
+      <stop offset="0.52" stop-color="#646e7a"/>
+      <stop offset="1" stop-color="#464e58"/>
+    </linearGradient>
+    <linearGradient id="edge-sheen-dn" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#cfd8e2" stop-opacity="0.55"/>
+      <stop offset="0.25" stop-color="#f2f6fa" stop-opacity="0.95"/>
+      <stop offset="0.68" stop-color="#dce4ed" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#b7c1cc" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Wide metallic stem emerging from pivot (44, 48), leaving top red recess visible -->
+  <path d="M37 47.5 L38 58 L50 58 L51 47.5 A7 7 0 0 0 37 47.5 Z" fill="url(#neck-dn)"/>
+
+  <!-- Darker side chamfers giving the silver paddle depth and crisp contrast -->
+  <path d="M27.5 54 L19.5 81 L22 91 H66 L68.5 81 L60.5 54 Z" fill="#4c5561"/>
+
+  <!-- Main brushed-silver trapezoidal paddle body (flares downward to wide flat hat) -->
+  <path d="M29 54 Q29 52 33 52 H55 Q59 52 59 54 L67 81 H21 Z" fill="url(#paddle-top-dn)"/>
+
+  <!-- Shaded angled lower flat-hat end cap -->
+  <path d="M21 81 L23 91 Q23.4 92 25.4 92 H62.6 Q64.6 92 65 91 L67 81 Z" fill="url(#paddle-cap-dn)"/>
+
+  <!-- Crisp specular edge highlights along flat-hat fold ridges -->
+  <path d="M22.4 81 H65.6" stroke="url(#edge-sheen-dn)" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M24.6 91.2 H63.4" stroke="#39414a" stroke-opacity="0.5" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M21.4 81 L29.2 54" stroke="#eef3f8" stroke-opacity="0.55" stroke-width="0.9"/>
+  <path d="M66.6 81 L58.8 54" stroke="#434b56" stroke-opacity="0.45" stroke-width="0.9"/>
+  <!-- Subtle red bounce reflection on the top neck edge from the red well above -->
+  <path d="M32 52.8 H56" stroke="#c83c1c" stroke-opacity="0.2" stroke-width="1" stroke-linecap="round"/>
+</svg>

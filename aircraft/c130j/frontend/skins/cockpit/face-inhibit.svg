@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 36" preserveAspectRatio="none">
+  <!-- The exposed frame around the windows moves with the cap. -->
+  <rect width="37" height="36" fill="#12161c"/>
+  <!-- Keep the shadow inside the window so the rim stays even. -->
+  <defs>
+    <linearGradient id="depth" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#040609"/>
+      <stop offset="0.03125" stop-color="#0a0d12"/>
+      <stop offset="0.0781" stop-color="#13171d"/>
+      <stop offset="0.96875" stop-color="#13171d"/>
+      <stop offset="1" stop-color="#1e232b"/>
+    </linearGradient>
+    <linearGradient id="sides" gradientUnits="userSpaceOnUse" x2="33">
+      <stop stop-color="#040609" stop-opacity=".8"/>
+      <stop offset="0.0606" stop-color="#040609" stop-opacity="0"/>
+      <stop offset="0.9697" stop-color="#040609" stop-opacity="0"/>
+      <stop offset="1" stop-color="#040609" stop-opacity=".55"/>
+    </linearGradient>
+    <g id="window">
+      <rect width="33" height="32" rx="1.6" fill="url(#depth)"/>
+      <rect width="33" height="32" rx="1.6" fill="url(#sides)"/>
+    </g>
+  </defs>
+  <use href="#window" x="2" y="2"/>
+</svg>

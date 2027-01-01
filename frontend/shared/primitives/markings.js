@@ -1,4 +1,81 @@
 /**
+ * Draw both legs as one open stroke. The invisible ruler resolves skin lengths
+ * (including container units) even when a hidden panel becomes visible later.
+ * @param {HTMLElement} anchor Stationary label origin.
+ * @param {number} [angle] Clockwise radial bearing in degrees.
+ */
+function addConnector(anchor, angle) {
+  const doc = anchor.ownerDocument;
+  const ns = "http://www.w3.org/2000/svg";
+  const ruler = doc.createElement("i");
+  ruler.className = "gp-line-ruler";
+  // Panel-wide border-box resets must not count padding as a connector.
+  ruler.style.boxSizing = "content-box";
+  const svg = doc.createElementNS(ns, "svg");
+  svg.setAttribute("class", "gp-connector");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  const path = doc.createElementNS(ns, "path");
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke-linejoin", "miter");
+  svg.append(path);
+  anchor.append(ruler, svg);
+
+  /**
+   * Resolve the skin's lengths once for both the SVG and the label. The ruler's
+   * content box holds the two legs. Its padding holds the gap and stroke width.
+   */
+  function draw() {
+    const style = getComputedStyle(ruler);
+    const length = parseFloat(style.width) || 0;
+    const tail = parseFloat(style.height) || 0;
+    const stroke = parseFloat(style.paddingTop) || 0;
+    // Radial anchors already have an exact numeric angle. Linear skins can
+    // specify a CSS angle, including a calculated direction.
+    const rotation = angle === undefined && style.transform !== "none"
+      ? new DOMMatrixReadOnly(style.transform) : null;
+    const radians = ((angle ?? 90) - 90) * Math.PI / 180;
+    const ux = rotation?.a ?? Math.cos(radians);
+    const uy = rotation?.b ?? Math.sin(radians);
+    const side = anchor.dataset.gpTail === "left" ? -1 :
+      anchor.dataset.gpTail === "right" ? 1 : ux < -1e-6 ? -1 : 1;
+    const x = ux * length;
+    const y = uy * length;
+    const end = x + side * tail;
+    const bent = tail ? "1" : "0";
+    if (anchor.style.getPropertyValue("--gp-bent") !== bent) {
+      anchor.style.setProperty("--gp-bent", bent);
+    }
+    const gap = parseFloat(getComputedStyle(ruler).paddingLeft) || 0;
+    anchor.style.setProperty("--gp-label-x", (end + (tail ? side : ux) * gap) + "px");
+    anchor.style.setProperty("--gp-label-y", (y + (tail ? 0 : uy * gap)) + "px");
+    anchor.style.setProperty("--gp-auto-align", tail ? (side < 0 ? "-100%" : "0%") : "-50%");
+    if ((!length && !tail) || !stroke) {
+      path.removeAttribute("d");
+      return;
+    }
+    const half = Math.ceil(length + tail + stroke + 1);
+    svg.setAttribute("width", String(2 * half));
+    svg.setAttribute("height", String(2 * half));
+    svg.style.left = svg.style.top = -half + "px";
+    path.setAttribute("stroke-width", String(stroke));
+    path.setAttribute("transform", "translate(" + half + " " + half + ")");
+    path.setAttribute("d", Math.abs(y) < 1e-6 ? "M0 0 H" + end
+      : "M0 0 L" + x + " " + y + (tail ? " H" + end : ""));
+  }
+
+  // First paint must not depend on a resize notification. Observe the border
+  // box so changing only the label gap or line thickness also triggers a redraw.
+  draw();
+  // A skin can change the label gap when the tail switches on. Defer that
+  // write until the next frame so it cannot invalidate the observer's pass.
+  const observer = new ResizeObserver(() => {
+    if (anchor.isConnected) requestAnimationFrame(draw);
+  });
+  observer.observe(ruler, {box: "border-box"});
+}
+
+/**
  * Resolve offsets from the pivot in percentage points, or clockwise degrees
  * from twelve o'clock. An explicit list replaces uniform spacing.
  * @param {DOMStringMap} data Strip or primitive attributes.
@@ -38,7 +115,10 @@ export function layoutMarks(el, count) {
   if (![x, y].every(n => n >= 0 && n <= 100)) throw new RangeError("Invalid control origin");
   const radial = d.gpVariant === "circular";
   const axis = radial ? "radial" : d.gpAxis || "vertical";
-  const n = d.gpType === "selector" ? count : d.gpType === "switch" ? (d.gpCenter === "true" ? 3 : 2) : 0;
+  // 4-way switches use independent directional markings rather than a 1D stop strip.
+  const n = d.gpType === "selector" ? count
+    : (d.gpType === "switch" && d.gpAxis !== "4way") ? (d.gpCenter === "true" ? 3 : 2)
+    : 0;
   const points = n ? coordinates(d, n, radial) : [];
   const origin = axis === "horizontal" ? x : y;
   if (!radial && points.some((p, i) => origin + p < 0 || origin + p > 100 || (i && p <= points[i - 1]))) {
@@ -65,6 +145,7 @@ export function layoutMarks(el, count) {
     labels.forEach((label, i) => {
       if (!(label instanceof HTMLElement)) return;
       label.style.setProperty("--gp-anchor", offsets[i] + (direction === "radial" ? "deg" : "%"));
+      addConnector(label, direction === "radial" ? offsets[i] : undefined);
     });
   }
   return {x, y, points};

@@ -1,5 +1,7 @@
 # Adding a New Aircraft Module to DCS GlassPad
 
+[Build your first panel](UI_GETTING_STARTED.md) · [Shared settings and aircraft responsibilities](UI_PRIMITIVE_VISUALS.md#what-to-configure-in-the-shared-library) · [Choose a control](UI_GETTING_STARTED.md#choose-by-what-the-pilot-does) · [Panel Studio](../panel_studio/README.md)
+
 This guide is the complete specification for adding a new DCS World aircraft module to **DCS GlassPad**. It is written for both human contributors and AI coding agents.
 
 *(For short, enforceable agent rules, see [AGENTS.md](../AGENTS.md). For core architecture and build flags, see [DEVELOPMENT.md](DEVELOPMENT.md). For a complete working example, inspect [`aircraft/c130j/`](../aircraft/c130j/).)*
@@ -34,14 +36,20 @@ Choose a canonical lowercase Python identifier `<id>` (e.g. `f16c`, `fa18c`, `a1
 
 ```text
 aircraft/<id>/
-├── __init__.py          # Exports get_module() -> AircraftModule
-├── module.py            # AircraftMetadata, AircraftBackend, AircraftModule
+├── __init__.py          # Thin re-export of get_module() -> AircraftModule
+├── backend/
+│   ├── __init__.py      # Aircraft backend package
+│   ├── module.py        # AircraftMetadata, AircraftBackend, AircraftModule
+│   └── ...              # commands.py, protocol.py, schema.py, patch.py, etc.
 ├── lua/
 │   └── <id>.lua         # DCS Lua 5.1 export script (copied into modules/)
 ├── frontend/
-│   ├── index.html       # Browser/tablet UI (reuses /static/shared/*)
-│   ├── styles.css       # Aircraft-specific styles
-│   └── app.js           # Aircraft-specific UI logic (uses window.GlassPad)
+│   ├── index.html       # Layer-3 .gp-shell/.gp-stage + <template id="...">
+│   ├── styles.css       # Screen internals & live-state CSS (no html/body resets)
+│   ├── app.js           # Stamps template, mounts primitives, wires WebSocket
+│   └── skins/           # Panel Grid/Flex CSS, primitive token skins, and SVGs
+├── studio/
+│   └── pack.json        # Points "templates" to /aircraft/<id>/static/index.html
 ├── data/                # (Optional) JSON schemas, lookup tables, defaults
 └── tools/               # (Optional) Developer-only build/capture scripts (not bundled)
 ```
@@ -195,7 +203,7 @@ return {
 
 ---
 
-## Step 3 — Implement the Python Plugin (`aircraft/<id>/__init__.py` & `module.py`)
+## Step 3 — Implement the Python Plugin (`aircraft/<id>/__init__.py` & `backend/module.py`)
 
 ### Core Contracts (`backend/aircraft_base.py`)
 
@@ -267,7 +275,7 @@ Because of this design:
   - Do **not** overwrite `Viewports.Center`, `GU_MAIN_VIEWPORT`, or `UIMainView` (the shared envelope owns those).
   - Do **not** include the `MODULE:<id>` markers yourself (`dcs_manager.py` wraps your output automatically).
   - If `ctx.vdd_placement is not None`, wrap your assignments in `if screen and screen.width and screen.height and screen.width >= <req_w> and screen.height >= <req_h> then ... end` so DCS still launches cleanly if the Virtual Display is turned off.
-- **Brightness (`tone_lift_lut`):** Leave `tone_lift_lut=None` for normal full-color MFDs/displays. Only supply a 256-byte LUT if DCS exports a dim monochrome indicator that needs lifting (see `CNI_TONE_LUT` in `aircraft/c130j/module.py`).
+- **Brightness (`tone_lift_lut`):** Leave `tone_lift_lut=None` for normal full-color MFDs/displays. Only supply a 256-byte LUT if DCS exports a dim monochrome indicator that needs lifting (see `CNI_TONE_LUT` in `aircraft/c130j/backend/module.py`).
 - **Viewport naming:** Prefix your Lua viewport names with your aircraft ID in uppercase (e.g. `F16C_DED`, `FA18C_UFC`) so they never collide with another module's viewport variables in Lua's global MonitorSetup scope.
 
 ### Optional Game Patch Rules (`GamePatchSpec`)
@@ -289,12 +297,17 @@ Only define `game_patch` when IC-safe export (`none` / `display_export`) cannot 
 
 from __future__ import annotations
 
-from aircraft.<id>.module import MyAircraftModule, get_module
+from aircraft.<id>.backend.module import MyAircraftModule, get_module
 
 __all__ = ["MyAircraftModule", "get_module"]
 ```
 
-`aircraft/<id>/module.py`:
+`aircraft/<id>/backend/__init__.py`:
+```python
+"""Backend implementation package for <Aircraft Display Name>."""
+```
+
+`aircraft/<id>/backend/module.py`:
 ```python
 """DCS GlassPad plugin for <Aircraft Display Name>."""
 
@@ -315,7 +328,7 @@ from backend.config import RuntimeSettings
 from backend.protocol import parse_list_indication
 
 AIRCRAFT_ID = "<id>"
-_AIRCRAFT_ROOT = Path(__file__).resolve().parent
+_AIRCRAFT_ROOT = Path(__file__).resolve().parent.parent
 
 METADATA = AircraftMetadata(
     aircraft_id=AIRCRAFT_ID,
@@ -429,8 +442,10 @@ def get_module() -> MyAircraftModule:
 - Page entry: `/aircraft/<id>/` (and `/` when `<id>` is the active default aircraft)
 - Aircraft static files: `/aircraft/<id>/static/<file>`
 - Shared static assets:
-  - `/static/shared/base.css` (bundled offline fonts `B612 Mono`, `Barlow Condensed`, `Jost`, `DSEG7 Classic`, base color/texture variables, `.hidden`)
+  - `/static/shared/base.css` (bundled offline fonts `B612 Mono`, `Barlow Condensed`, `Jost`, `DSEG7 Classic`, `Matrix Mono`, `DSEG14 Classic`, `Sixteen Mono`, base color/texture variables, `.hidden`)
+  - `/static/shared/primitives.css` (shared primitive rules, Layer-3 `.gp-shell` / `.gp-topbar` / `.gp-stage`, Layer-2 `.gp-panel` / `.gp-plate`, `--gp-unit`, `--gp-elevation`, and `--gp-wear`)
   - `/static/shared/client.js` (exposes `window.GlassPad`)
+  - `/static/shared/primitives.js` (ES module exposing `mount()`, `mountDefault()`, and `sync()`)
   - `/static/icons/...`, `/static/manifest.json`, `/favicon.ico`
 - WebSockets:
   - Control/telemetry: `/aircraft/<id>/ws`
@@ -441,52 +456,43 @@ def get_module() -> MyAircraftModule:
 - `GlassPad.getWsUrl(path)` — Converts a relative route path to `ws://` / `wss://` matching the page origin.
 - `GlassPad.createSocket(path, { onOpen, onMessage, onClose, reconnectMs })` — Returns `{ connect, send, close, isOpen }` with auto-reconnect.
 - `GlassPad.createLiveStream(path, canvasEl, { getChannel, onStatus, onFrameDrawn, onClose, reconnectMs })` — Returns `{ start, stop, selectChannel }` with binary PNG decoding (`createImageBitmap` + `Image` fallback) and frame backpressure.
-- `GlassPad.bindMomentaryButtons(elements, (btn, action) => ...)` — Wires pointer-capture `"press"` / `"release"` events so sliding off a key still releases it cleanly.
+- For a primitive button use [`mountDefault`](UI_PRIMITIVES.md#connect-the-controls-to-an-aircraft). It reports `"down"` and `"up"`. The separate `GlassPad.bindMomentaryButtons` helper reports `"press"` and `"release"` for plain buttons. Using both on the same element can send duplicate commands.
 
-### Panel Layout: Fixed Aspect Ratio & Uniform Scaling (Required)
+### Panel Layout: Shared Layer-3 Stage, Grid/Flexbox & GP Units (Required)
 
 Because cockpit panels mirror physical hardware, every panel **must** keep a fixed aspect ratio and scale **all** internal elements together uniformly. Whether opened on a 4:3 iPad, a 16:10 Android tablet, a wide 16:9 monitor, or a smaller split-screen window, the panel should look identical — just proportionally bigger or smaller, with no scrolling, wrapping, or clipping.
 
-Follow the pattern used in [`aircraft/c130j/frontend/styles.css`](../aircraft/c130j/frontend/styles.css):
+Always build on the shared 3-layer frontend library documented in [UI_PRIMITIVES.md](UI_PRIMITIVES.md) and [UI_PRIMITIVE_VISUALS.md](UI_PRIMITIVE_VISUALS.md) (see `aircraft/c130j/` as the live reference):
 
-1. **Compute one shared scale variable from the viewport:** Use `min(...)` against both `100dvh` and `100vw` (subtracting the slim top bar, outer padding, and `env(safe-area-inset-*)`) so the panel is always as large as possible without overflowing either axis.
-2. **Derive width and height from that single variable:** Lock the panel's aspect ratio explicitly instead of letting flex/grid stretch it to fill the screen.
-3. **Turn the panel into a CSS size container:** Set `container-type: size;` on the panel container.
-4. **Scale every internal detail proportionally:** Express font sizes, padding, gaps, border radii, button dimensions, and spacing using container-relative units (`cqw` / `cqh`), percentages (`%`), `calc(var(--panel-h) * ...)`, or SVG `viewBox` coordinates.
+1. **Layer 3 — Shared Shell & Stage (`.gp-shell` + `.gp-topbar` + `.gp-stage`):** Wrap the page in `.gp-shell` (optionally with `.gp-topbar` for connection status, channel tabs, and action buttons) and place an empty `<main class="gp-stage">` below it. `panel.css` automatically handles full-viewport `100dvh`, safe-area insets, and fits the direct `.gp-panel` child at its declared `--gp-aspect` with zero custom viewport math.
+2. **Layer 2 — Panels & Sub-Banks (`.gp-panel` / `.gp-panel.gp-plate`):** Declare `--gp-aspect: <w> / <h>;` and (optionally) `--gp-units: 1000;` on the outermost `.gp-panel`. Nested `.gp-panel.gp-plate` sub-banks automatically reset `aspect-ratio: auto` and inherit the same resolved `--gp-unit`. Keep intermediate row/column wrappers as plain `<div>`s (not `.gp-panel`).
+3. **Layer 1 — Shared Primitives (`[data-gp-type="..."]`):** Arrange controls inside each bank using **CSS Grid and Flexbox** (avoid hardcoded `%` absolute coordinates). Use `--gp-bevel`, `--gp-elevation`, and `--gp-wear` tokens instead of writing custom shadows/bevels/textures, and **prefer static shadow-free SVGs** over CSS-drawn shapes or non-ASCII Unicode symbols (`▲`, `▼`, `◀`, `▶`).
 
-```css
-.panel-stack {
-  /* Example for a panel with aspect ratio 2.30 : 1 */
-  --panel-h: min(
-    calc(100dvh - 56px - env(safe-area-inset-top, 0px)),
-    calc((100vw - 36px) / 2.30)
-  );
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
+### Single-Source-of-Truth Panel Studio Integration
 
-.my-panel {
-  width: calc(var(--panel-h) * 2.30);
-  height: var(--panel-h);
-  flex-shrink: 0;
-  container-type: size;
-  border-radius: 1.7cqh;
-  padding: 2.6cqh 0.6cqw;
-  gap: 1.7cqh;
-}
+Put your cockpit markup inside `<template id="...">` in `aircraft/<id>/frontend/index.html`, stamp it into `.gp-stage` from `app.js`, and point `aircraft/<id>/studio/pack.json` directly at it so the live page and Panel Studio never drift:
 
-.my-panel .label {
-  font-size: 6.2cqh;
+```json
+{
+  "name": "<Aircraft Display Name>",
+  "kind": "aircraft",
+  "stylesheets": [
+    "/aircraft/<id>/static/styles.css"
+  ],
+  "templates": "/aircraft/<id>/static/index.html",
+  "panels": [
+    {
+      "id": "main",
+      "title": "<Aircraft Display Name>",
+      "tabLabel": "MAIN",
+      "template": "cockpit",
+      "aspect": "1000 / 625"
+    }
+  ]
 }
 ```
 
-**Avoid:**
-- Fixed `px` or `rem` font sizes, button dimensions, padding, gaps, or corner radii inside a panel (they make text overflow or buttons crowd together on smaller tablets, and look tiny on large ones).
-- Media-query reflows that rearrange controls or change proportions between tablet sizes. Only explicit user-controlled layout toggles (such as showing/hiding an optional subpanel or swapping left/right panel order) should change the container's target aspect ratio — and each state must still keep its own fixed aspect ratio.
+Keep `aircraft/<id>/frontend/styles.css` free of global `html`/`body` resets so it loads safely inside Panel Studio's isolated stage iframe.
 
 ### Minimal Frontend Template
 
@@ -504,61 +510,114 @@ The root [jsconfig.json](../jsconfig.json) includes new aircraft frontends autom
   <link rel="icon" type="image/svg+xml" href="/static/icons/logo.svg" />
   <link rel="manifest" href="/static/manifest.json" />
   <link rel="stylesheet" href="/static/shared/base.css" />
+  <link rel="stylesheet" href="/static/shared/primitives.css" />
   <link rel="stylesheet" href="/aircraft/<id>/static/styles.css" />
 </head>
 <body>
-  <div id="status">CONNECTING</div>
-  <canvas id="live-canvas" class="hidden"></canvas>
-  <pre id="display"></pre>
-  <button class="hw-btn" data-dev="1" data-cmd="3001" type="button">BTN</button>
+  <div class="gp-shell">
+    <header class="gp-topbar">
+      <div class="gp-status-pill"><span class="gp-status-dot" id="conn-dot"></span><span id="status">CONNECTING</span></div>
+      <div class="gp-channel-tabs"></div>
+      <div class="gp-top-actions"></div>
+    </header>
+    <main class="gp-stage" id="cockpit-stage"></main>
+  </div>
+
+  <template id="cockpit">
+    <div class="gp-panel gp-plate my-panel">
+      <div class="gp-layered" data-gp-type="screen" data-gp-id="main-screen">
+        <span class="gp-layer-content" id="display"></span>
+      </div>
+      <button type="button" class="gp-layered" data-gp-type="button" data-gp-id="btn-test" data-gp-state="up">
+        <span class="gp-layer-bg"></span>
+        <span class="gp-layer-face"></span>
+        <span class="gp-layer-content"><span class="gp-layer-markings">TEST</span></span>
+      </button>
+    </div>
+  </template>
 
   <script src="/static/shared/client.js"></script>
-  <script src="/aircraft/<id>/static/app.js"></script>
+  <script type="module" src="/aircraft/<id>/static/app.js"></script>
 </body>
 </html>
 ```
 
-`aircraft/<id>/frontend/app.js`:
+`aircraft/<id>/frontend/styles.css`. Keep this file in both the page and the pack. If you split out skins later, load them in the same order in both places.
+
+```css
+/* The stage fits the plate. Grid tracks place the glass and the key. */
+.my-panel {
+  --gp-aspect: 1000 / 625;
+  display: grid;
+  grid-template-columns: 70% 18%;
+  grid-template-rows: 80%;
+  justify-content: space-evenly;
+  align-content: center;
+  align-items: center;
+}
+.my-panel > .gp-layered { width: 100%; height: 100%; }
+.my-panel > [data-gp-type="button"] {
+  height: 36%;
+  --gp-cap-bg: #373b40;
+  --gp-radius: calc(6 * var(--gp-unit));
+}
+.my-panel .gp-layer-markings {
+  display: grid;
+  place-items: center;
+  color: white;
+  font: bold 24cqmin var(--font-key-cond);
+}
+.my-panel #display {
+  color: #9affaa;
+  white-space: pre;
+  font: 5cqh monospace;
+}
+```
+
+`aircraft/<id>/frontend/app.js`. Replace the sample device and command with the values for your aircraft. This example renders text. For exported video, follow the [screen guide](UI_PRIMITIVE_VISUALS.md#primitive-5-screen).
+
 ```javascript
+import {mount, mountDefault} from "/static/shared/primitives.js";
+
 (() => {
-  const statusEl = document.getElementById("status");
-  const displayEl = document.getElementById("display");
-  const canvasEl = document.getElementById("live-canvas");
-  if (!statusEl || !displayEl || !(canvasEl instanceof HTMLCanvasElement)) {
-    throw new Error("Missing status, display or live canvas in the panel template");
+  const stageEl = document.getElementById("cockpit-stage");
+  const tplEl = document.getElementById("cockpit");
+  if (!stageEl || !(tplEl instanceof HTMLTemplateElement)) {
+    throw new Error("Missing #cockpit-stage or #cockpit template");
   }
-  let activeChannel = "main";
+  stageEl.append(tplEl.content.cloneNode(true));
+
+  const statusEl = document.getElementById("status");
+  const dot = document.getElementById("conn-dot");
+  const displayEl = document.getElementById("display");
+  const screen = stageEl.querySelector('[data-gp-id="main-screen"]');
+  const testBtn = document.querySelector('[data-gp-id="btn-test"]');
+  if (!statusEl || !dot || !displayEl || !(screen instanceof HTMLElement) || !(testBtn instanceof HTMLElement)) {
+    throw new Error("Missing panel elements");
+  }
+  mount(screen);
+  const activeChannel = "main";
 
   const socket = window.GlassPad.createSocket("/aircraft/<id>/ws", {
     onOpen: () => {
-      statusEl.textContent = "CONNECTED";
+      statusEl.textContent = "WAITING FOR DCS";
       socket.send({ type: "select_channel", channel: activeChannel });
     },
     /** @param {{type: string, connected?: boolean, aircraft?: string, elements?: {text: string}[]}} msg Display update. */
     onMessage: (msg) => {
       if (msg.type !== "state") return;
+      dot.classList.toggle("connected", Boolean(msg.connected));
       statusEl.textContent = msg.connected ? msg.aircraft || "LIVE" : "WAITING FOR DCS";
       displayEl.textContent = (msg.elements || []).map((e) => e.text).join("\n");
     },
     onClose: () => {
+      dot.classList.remove("connected");
       statusEl.textContent = "OFFLINE";
     },
   });
 
-  const buttons = Array.from(document.querySelectorAll(".hw-btn"))
-    .filter(el => el instanceof HTMLButtonElement);
-  window.GlassPad.bindMomentaryButtons(buttons, (btn, action) => {
-    socket.send({
-      type: "cmd",
-      dev: Number(btn.dataset.dev),
-      cmd: Number(btn.dataset.cmd),
-      val: action === "press" ? 1.0 : 0.0,
-    });
-  });
-
-  // Optional: call liveStream.start() when msg.live_feed is true.
-  window.GlassPad.createLiveStream("/aircraft/<id>/ws/stream", canvasEl, {
-    getChannel: () => activeChannel,
+  mountDefault(testBtn, (pos) => {
+    socket.send({ type: "cmd", dev: 1, cmd: 3001, val: pos === "down" ? 1.0 : 0.0 });
   });
 
   socket.connect();

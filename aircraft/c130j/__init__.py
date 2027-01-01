@@ -2,6 +2,6 @@
 
 from __future__ import annotations
 
-from aircraft.c130j.module import C130JAircraftModule, get_module
+from aircraft.c130j.backend.module import C130JAircraftModule, get_module
 
 __all__ = ["C130JAircraftModule", "get_module"]

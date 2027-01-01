@@ -26,10 +26,10 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from aircraft.c130j.commands import VALID_SEATS
-from aircraft.c130j.highlight_tracker import HighlightTracker
-from aircraft.c130j.protocol import is_patched_frame, parse_cni_indication as parse_list_indication
-from aircraft.c130j.schema import CompiledPage, PageSchemaStore
+from aircraft.c130j.backend.commands import VALID_SEATS
+from aircraft.c130j.backend.highlight_tracker import HighlightTracker
+from aircraft.c130j.backend.protocol import is_patched_frame, parse_cni_indication as parse_list_indication
+from aircraft.c130j.backend.schema import CompiledPage, PageSchemaStore
 from backend.config import load_runtime_settings, resolve_aircraft_data_file
 
 SCHEMA_PATH = resolve_aircraft_data_file("c130j", "cni_pages.json")

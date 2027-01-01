@@ -1,0 +1,186 @@
+/*
+ * DCS GlassPad — Universal weathering subscription system (`--gp-wear`).
+ * Controls inherit a single panel-level texture definition and subscribe
+ * individually with a non-inheriting wear strength (0 = clean, 1 = heavy):
+ *
+ *   --gp-wear          Non-inheriting strength (0..1). Defaults to 0.35 on tactile
+ *                      hardware (button, rocker, switch, selector, encoder, dial)
+ *                      and 0 on screen, fixed_display, lamp, static_artwork.
+ *   --gp-wear-texture  Inheriting transparent scratch/wear overlay texture
+ *                      (default var(--tex-surface-wear)).
+ *   --gp-wear-size     Inheriting base tile size (default 180 GP units inside
+ *                      .gp-panel — offset from .gp-plate's 380 GP units — or
+ *                      140cqmin standalone).
+ *   --gp-wear-blend    Inheriting blend mode (default normal so transparent RGBA
+ *                      overlays preserve 100% of the underlying base color).
+ *
+ * At mount time, `weathering.js` hashes `data-gp-id` into deterministic per-control
+ * `--gp-wear-ox`, `--gp-wear-oy`, and `--gp-wear-scale` and inserts a unified
+ * `.gp-wear-overlay` sibling covering the entire outer primitive surface (face +
+ * bevels + exact outer `--gp-radius`) while staying underneath legends and glow.
+ */
+
+@property --gp-wear {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* Tactile hardware subscribes to surface weathering by default. */
+:where(
+  [data-gp-type="button"].gp-layered,
+  [data-gp-type="rocker"].gp-layered,
+  [data-gp-type="switch"].gp-layered,
+  [data-gp-type="selector"].gp-layered,
+  [data-gp-type="encoder"].gp-layered,
+  [data-gp-type="dial"].gp-layered
+) {
+  --gp-wear: 0.35;
+}
+
+/* Resolve clamped strength and base tile size (unregistered so cqmin evaluates on children). */
+:where(.gp-layered) {
+  --gp-w: clamp(0, var(--gp-wear), 1);
+  --gp-wear-base-size: var(--gp-wear-size, 140cqmin);
+}
+
+:where(.gp-panel .gp-layered) {
+  --gp-wear-base-size: var(--gp-wear-size, calc(180 * var(--gp-unit)));
+}
+
+/* Unified weathering overlay covering the entire outer visual (including bevels). */
+:where(.gp-layered .gp-wear-overlay) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  --gp-wt: calc(var(--gp-wear-scale, 1) * var(--gp-wear-base-size));
+  background-image: var(--gp-wear-texture, var(--tex-surface-wear));
+  background-repeat: repeat;
+  background-size: var(--gp-wt) var(--gp-wt);
+  background-position:
+    calc(var(--gp-wear-ox, 0) * var(--gp-wt))
+    calc(var(--gp-wear-oy, 0) * var(--gp-wt));
+  mix-blend-mode: var(--gp-wear-blend, normal);
+  opacity: var(--gp-w);
+}
+
+/* ---------- Layer-specific placement & motion ---------- */
+
+/* Button cap face (CSS or SVG): covers face + bevels with exact outer --gp-radius,
+   moves with press shift/zoom, and hides under stationary down overrides. */
+:where([data-gp-type="button"].gp-layered > .gp-wear-face) {
+  z-index: 2;
+  border-radius: var(--gp-radius, 0);
+  transform-origin: center center;
+  transition: transform 45ms ease-out;
+}
+
+:where([data-gp-type="button"].gp-layered[data-gp-state="down"] > .gp-wear-face) {
+  transform: translate(var(--gp-press-dx, 0%), var(--gp-press-dy, 1%)) scale(var(--gp-press-scale, 0.97));
+}
+
+:where([data-gp-type="button"].gp-layered[data-gp-state="down"]:has(> .gp-layer-down) > .gp-wear-face) {
+  opacity: 0;
+}
+
+/* Flat rocker overlay matches face + bevels and tracks 3D taper (see rocker.css). */
+:where([data-gp-type="rocker"].gp-layered > .gp-wear-face) {
+  z-index: 2;
+  border-radius: var(--gp-radius, 0);
+  transform-origin: center center;
+  transition: --gp-flat-taper 55ms ease-out;
+}
+
+/* Split rocker overlays cover each half's full face + outer bevels, flowing continuously
+   across the 50% center crease. */
+:where([data-gp-type="rocker"].gp-layered > :is(.gp-half-a, .gp-half-b) > .gp-wear-face) {
+  z-index: 1;
+}
+
+:where([data-gp-type="rocker"].gp-layered > .gp-half-a > .gp-wear-face) {
+  border-radius: var(--gp-radius, 0) var(--gp-radius, 0) 0 0;
+}
+
+:where([data-gp-type="rocker"].gp-layered > .gp-half-b > .gp-wear-face) {
+  border-radius: 0 0 var(--gp-radius, 0) var(--gp-radius, 0);
+  background-position:
+    calc(var(--gp-wear-ox, 0) * var(--gp-wt))
+    calc(var(--gp-wear-oy, 0) * var(--gp-wt) - 50cqh);
+}
+
+:where([data-gp-type="rocker"].gp-layered[data-gp-axis="horizontal"] > .gp-half-a > .gp-wear-face) {
+  border-radius: var(--gp-radius, 0) 0 0 var(--gp-radius, 0);
+}
+
+:where([data-gp-type="rocker"].gp-layered[data-gp-axis="horizontal"] > .gp-half-b > .gp-wear-face) {
+  border-radius: 0 var(--gp-radius, 0) var(--gp-radius, 0) 0;
+  background-position:
+    calc(var(--gp-wear-ox, 0) * var(--gp-wt) - 50cqw)
+    calc(var(--gp-wear-oy, 0) * var(--gp-wt));
+}
+
+/* Lamp and static_artwork overlays match their full outer container radius. */
+:where(
+  [data-gp-type="lamp"].gp-layered > .gp-wear-face,
+  [data-gp-type="static_artwork"].gp-layered > .gp-wear-bg
+) {
+  border-radius: var(--gp-radius, 0);
+}
+
+/* Switch base wear sits on the same plane as .gp-layer-bg (below shaft shadow). */
+:where([data-gp-type="switch"].gp-layered > .gp-wear-bg) {
+  z-index: 1;
+}
+
+/* Rotary selector/encoder/dial wear rotates in lockstep with the knob artwork. */
+:where(.gp-layered:is(
+  [data-gp-type="selector"][data-gp-variant="circular"],
+  [data-gp-type="encoder"]:not([data-gp-variant="linear"]),
+  [data-gp-type="dial"]:not([data-gp-variant="linear"])
+) > .gp-layer-dynamic .gp-wear-overlay.gp-svg-layer) {
+  transform-origin: var(--gp-origin-x, 50%) var(--gp-origin-y, 50%);
+  transform: rotate(var(--gp-angle, 0deg));
+}
+
+/* Linear repeating-tread wheels: scroll wear texture 1:1 with the drum tread. */
+:where(:is([data-gp-type="encoder"], [data-gp-type="dial"])[data-gp-variant="linear"] > .gp-layer-dynamic > .gp-wear-drum-strip) {
+  --gp-wear-travel-x: 0px;
+  --gp-wear-travel-y: calc(-1 * var(--gp-drum-offset, 0) * 100cqh);
+  background-position:
+    calc(var(--gp-wear-ox, 0) * var(--gp-wt) + var(--gp-wear-travel-x))
+    calc(var(--gp-wear-oy, 0) * var(--gp-wt) + var(--gp-wear-travel-y));
+}
+
+:where(:is([data-gp-type="encoder"], [data-gp-type="dial"])[data-gp-variant="linear"][data-gp-axis="horizontal"] > .gp-layer-dynamic > .gp-wear-drum-strip) {
+  --gp-wear-travel-x: calc(var(--gp-drum-offset, 0) * 100cqw);
+  --gp-wear-travel-y: 0px;
+}
+
+:where([data-gp-type="dial"][data-gp-variant="linear"]:not([data-gp-mode="relative"]) > .gp-layer-dynamic > .gp-wear-drum-strip) {
+  --gp-wear-travel-x: 0px;
+  --gp-wear-travel-y: calc(-1 * (1 - var(--gp-along, 1)) * var(--gp-tile-travel, 1) * 100cqh);
+}
+
+:where([data-gp-type="dial"][data-gp-variant="linear"]:not([data-gp-mode="relative"])[data-gp-axis="horizontal"] > .gp-layer-dynamic > .gp-wear-drum-strip) {
+  --gp-wear-travel-x: calc(var(--gp-along, 0) * var(--gp-tile-travel, 1) * 100cqw);
+  --gp-wear-travel-y: 0px;
+}
+
+/* Linear painted-surface wheels (e.g. TURN): slide the overlay 1:1 with .gp-drum-surface. */
+:where([data-gp-variant="linear"] > .gp-layer-dynamic > .gp-wear-drum-surface) {
+  --excess: calc(100% * var(--gp-strip-travel, 1));
+  --displacement: calc((var(--gp-along, 0) - 1) * var(--excess));
+  height: calc(100% + var(--excess));
+  top: var(--displacement);
+  bottom: auto;
+}
+
+:where([data-gp-variant="linear"][data-gp-axis="horizontal"] > .gp-layer-dynamic > .gp-wear-drum-surface) {
+  width: calc(100% + var(--excess));
+  height: 100%;
+  inset: 0 auto 0 var(--displacement);
+}

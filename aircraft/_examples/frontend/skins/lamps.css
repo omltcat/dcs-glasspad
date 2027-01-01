@@ -11,6 +11,7 @@
   width: 82%;
   height: 54%;
   --gp-radius: 6cqh;
+  --gp-elevation: -1;
   --gp-cap-bg: #0d1115;
   --gp-light-color: #34e058;
   --gp-light-bg: #0b2012;
@@ -32,6 +33,7 @@
 .studio-lamp.strip {
   width: 48%;
   height: 9%;
+  --gp-elevation: -0.7;
   --gp-light-bg: var(--gp-light-color);
   --gp-cap-bg: #15261a;
   --gp-outer-glow: 0 0 calc(50cqh * var(--spill-spread, 1)) rgb(52 224 88 / var(--spill-strength, .65));
@@ -40,6 +42,7 @@
 .studio-lamp.arrow {
   width: 35%;
   height: 46%;
+  --gp-elevation: 0;
   --gp-cap-bg: #253429;
   --gp-light-bg: transparent;
   --gp-shape-glow: drop-shadow(0 0 calc(10cqh * var(--shape-spread, 1)) rgb(52 224 88 / var(--shape-strength, .9)));

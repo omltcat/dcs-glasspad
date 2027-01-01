@@ -3,17 +3,14 @@
  * Skins simply declare visual tokens instead of rewriting layout/motion rules:
  *   --gp-radius       Corner radius (default 0)
  *   --gp-cap-bg       Flat solid cap background color (default #2a2d30)
- *   --gp-cap-tex-size Tiled texture size (default 240px 240px)
- *   --gp-cap-blend    Blend mode combining color + texture (default multiply)
- *   (Set `background-image: url(...)` directly on `.gp-layer-face` in your skin so
- *    relative URLs resolve against the skin stylesheet instead of this shared file.)
- *   --gp-bevel-top / -left / -right / -bottom  Flat edge borders (default 0)
- *   --gp-shadow-up    Elevation shadow while unpressed (default none)
- *   --gp-shadow-down  Elevation shadow while pressed (defaults to --gp-shadow-up)
- *   --gp-press-dx     Horizontal translation on press (default 0%)
+ *   --gp-wear         Weathering subscription from weathering.css (default 0.35; 0 clean)
+ *   --gp-bevel           Auto-shaded edge width in GP units (default 2.5; 0 disables)
+ *   --gp-elevation       Signed height from elevation.css (default 1; 0 flush, <0 recessed)
+ *   --gp-elevation-unit  Optional inheriting unit length for 1 elevation step (default 2 * --gp-unit inside .gp-panel, 3.5cqmin standalone)
+ *   --gp-press-dx        Horizontal translation on press (default 0%)
  *   --gp-press-dy     Vertical translation on press (default 1%)
  *   --gp-press-scale  Uniform scale ratio on press (default 0.97)
- *   --gp-press-filter Optional CSS filter applied to .gp-layer-face on press (default none)
+ *   --gp-press-filter    Optional CSS filter applied to .gp-layer-face on press (default brightness(0.86))
  *
  * Layer order (bottom to top; every layer keeps hits on the root <button>):
  *   1. .gp-layer-bg        Optional stationary socket matching cap bounds/radius (hidden until pressed)
@@ -55,11 +52,10 @@
   z-index: 5;
 }
 
-/* Pressed state: shift/zoom/filter/shadow the dynamic cap face. */
+/* Pressed state: shift/zoom/filter the dynamic cap face (shadow handled by elevation.css). */
 [data-gp-type="button"].gp-layered[data-gp-state="down"] > .gp-layer-face {
   transform: translate(var(--gp-press-dx, 0%), var(--gp-press-dy, 1%)) scale(var(--gp-press-scale, 0.97));
-  filter: var(--gp-press-filter, none);
-  box-shadow: var(--gp-shadow-down, var(--gp-shadow-up, none));
+  filter: var(--gp-press-filter, brightness(0.86));
 }
 
 /* When a stationary down override exists, swap out the dynamic face while pressed. */

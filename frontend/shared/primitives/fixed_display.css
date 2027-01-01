@@ -2,12 +2,16 @@
 :where(.gp-layered[data-gp-type="fixed_display"]) {
   isolation: isolate;
   cursor: default;
+  border-radius: var(--gp-radius, 0);
   background: var(--gp-display-bg, #060c0d);
 }
 :where(.gp-layered[data-gp-type="fixed_display"] > .gp-layer-content) {
   display: grid;
-  grid-template-columns: repeat(var(--gp-count), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--gp-count), min(var(--gp-cell-width, 100%), calc(100% / var(--gp-count))));
   grid-template-rows: 100%;
+  justify-content: var(--gp-cells-align, center);
+  padding-inline: var(--gp-display-pad, 0);
+  box-sizing: border-box;
   /* Synthetic bold can merge the individual dots of a matrix font. */
   font-synthesis: none;
   font: 700 var(--gp-display-size, min(70cqh, 90cqw / var(--gp-count))) / 1 var(--gp-display-font, monospace);

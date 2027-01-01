@@ -2,6 +2,7 @@
 :where(.gp-layered[data-gp-type="screen"]) {
   isolation: isolate;
   overflow: hidden;
+  border-radius: var(--gp-radius, 0);
   cursor: default;
   background-color: var(--gp-screen-bg, #000);
 }

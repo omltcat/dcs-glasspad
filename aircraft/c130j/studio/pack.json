@@ -1,0 +1,25 @@
+{
+  "name": "C-130J",
+  "kind": "aircraft",
+  "stylesheets": [
+    "/aircraft/c130j/static/skins/cockpit/flight.css",
+    "/aircraft/c130j/static/skins/cockpit/keycaps.css",
+    "/aircraft/c130j/static/skins/cockpit/indications.css",
+    "/aircraft/c130j/static/styles.css"
+  ],
+  "templates": "/aircraft/c130j/static/index.html",
+  "backdrop": {
+    "color": "#101319",
+    "texture": false
+  },
+  "panels": [
+    {
+      "id": "cockpit",
+      "title": "C-130J • Autopilot and CNI-MU",
+      "tabLabel": "COCKPIT",
+      "template": "avionics",
+      "aspect": "1000 / 635.15625",
+      "hint": "Select a control to inspect its layers. Select the screen to preview an image."
+    }
+  ]
+}

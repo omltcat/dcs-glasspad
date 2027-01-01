@@ -1,0 +1,629 @@
+<!-- Panel Studio reference panels for aircraft/_examples/. -->
+
+<template id="tpl-panel-buttons">
+  <section class="gp-panel gp-plate ex-panel" style="--gp-aspect: 16 / 10;" aria-label="Buttons Reference Panel">
+    <div class="ex-buttons-grid">
+      <div class="ex-cell">
+        <span class="ex-plate-label">Symbol Lit (Square)</span>
+        <button
+          type="button"
+          class="gp-layered fa18-jett-btn ex-btn-hero-sq"
+          data-gp-type="button"
+          data-gp-id="hero_jett_ctr"
+          data-gp-state="up"
+          data-gp-lit="false"
+          aria-label="Center Selective Jettison"
+        >
+          <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/fa18_jett_btn/bg_socket.svg" alt="" draggable="false" aria-hidden="true" />
+          <span class="gp-layer-face" aria-hidden="true"></span>
+          <span class="gp-layer-content" aria-hidden="true">
+            <span class="gp-layer-markings"><span class="jett-label">CTR</span></span>
+            <span class="gp-layer-illuminated">
+              <img class="gp-svg-layer tri-unlit-img" src="/aircraft/_examples/static/assets/fa18_jett_btn/tri_unlit.svg" alt="" draggable="false" />
+              <img class="gp-svg-layer gp-lit" src="/aircraft/_examples/static/assets/fa18_jett_btn/tri_lit.svg" alt="" draggable="false" />
+            </span>
+          </span>
+        </button>
+      </div>
+
+      <div class="ex-cell">
+        <span class="ex-plate-label">Background Lit (Rect)</span>
+        <button
+          type="button"
+          class="gp-layered master-warn-btn ex-btn-hero-rect"
+          data-gp-type="button"
+          data-gp-id="hero_master_warn"
+          data-gp-state="up"
+          data-gp-lit="false"
+          aria-label="Master Warning"
+        >
+          <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/master_warn_btn/bg_socket.svg" alt="" draggable="false" aria-hidden="true" />
+          <span class="gp-layer-face" aria-hidden="true"></span>
+          <span class="gp-layer-content" aria-hidden="true">
+            <span class="gp-layer-illuminated">
+              <img class="gp-svg-layer gp-lit" src="/aircraft/_examples/static/assets/master_warn_btn/lens_lit.svg" alt="" draggable="false" />
+            </span>
+            <span class="gp-layer-markings"><span class="warn-label">MASTER<br />WARNING</span></span>
+          </span>
+        </button>
+      </div>
+
+      <div class="ex-cell">
+        <div class="gp-panel gp-plate ex-subplate">
+          <span class="ex-plate-label">SELECT Cluster</span>
+          <div class="ex-jett-cluster">
+            <button type="button" class="gp-layered fa18-jett-btn cluster-ctr" data-gp-type="button" data-gp-id="cluster_ctr" data-gp-state="up" data-gp-lit="false" aria-label="CTR">
+              <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/fa18_jett_btn/bg_socket.svg" alt="" draggable="false" aria-hidden="true" />
+              <span class="gp-layer-face" aria-hidden="true"></span>
+              <span class="gp-layer-content" aria-hidden="true">
+                <span class="gp-layer-markings"><span class="jett-label">CTR</span></span>
+                <span class="gp-layer-illuminated">
+                  <img class="gp-svg-layer tri-unlit-img" src="/aircraft/_examples/static/assets/fa18_jett_btn/tri_unlit.svg" alt="" draggable="false" />
+                  <img class="gp-svg-layer gp-lit" src="/aircraft/_examples/static/assets/fa18_jett_btn/tri_lit.svg" alt="" draggable="false" />
+                </span>
+              </span>
+            </button>
+            <button type="button" class="gp-layered fa18-jett-btn" data-gp-type="button" data-gp-id="cluster_li" data-gp-state="up" data-gp-lit="false" aria-label="LI">
+              <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/fa18_jett_btn/bg_socket.svg" alt="" draggable="false" aria-hidden="true" />
+              <span class="gp-layer-face" aria-hidden="true"></span>
+              <span class="gp-layer-content" aria-hidden="true">
+                <span class="gp-layer-markings"><span class="jett-label">LI</span></span>
+                <span class="gp-layer-illuminated">
+                  <img class="gp-svg-layer tri-unlit-img" src="/aircraft/_examples/static/assets/fa18_jett_btn/tri_unlit.svg" alt="" draggable="false" />
+                  <img class="gp-svg-layer gp-lit" src="/aircraft/_examples/static/assets/fa18_jett_btn/tri_lit.svg" alt="" draggable="false" />
+                </span>
+              </span>
+            </button>
+            <button type="button" class="gp-layered fa18-jett-btn" data-gp-type="button" data-gp-id="cluster_ri" data-gp-state="up" data-gp-lit="false" aria-label="RI">
+              <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/fa18_jett_btn/bg_socket.svg" alt="" draggable="false" aria-hidden="true" />
+              <span class="gp-layer-face" aria-hidden="true"></span>
+              <span class="gp-layer-content" aria-hidden="true">
+                <span class="gp-layer-markings"><span class="jett-label">RI</span></span>
+                <span class="gp-layer-illuminated">
+                  <img class="gp-svg-layer tri-unlit-img" src="/aircraft/_examples/static/assets/fa18_jett_btn/tri_unlit.svg" alt="" draggable="false" />
+                  <img class="gp-svg-layer gp-lit" src="/aircraft/_examples/static/assets/fa18_jett_btn/tri_lit.svg" alt="" draggable="false" />
+                </span>
+              </span>
+            </button>
+            <button type="button" class="gp-layered fa18-jett-btn" data-gp-type="button" data-gp-id="cluster_lo" data-gp-state="up" data-gp-lit="false" aria-label="LO">
+              <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/fa18_jett_btn/bg_socket.svg" alt="" draggable="false" aria-hidden="true" />
+              <span class="gp-layer-face" aria-hidden="true"></span>
+              <span class="gp-layer-content" aria-hidden="true">
+                <span class="gp-layer-markings"><span class="jett-label">LO</span></span>
+                <span class="gp-layer-illuminated">
+                  <img class="gp-svg-layer tri-unlit-img" src="/aircraft/_examples/static/assets/fa18_jett_btn/tri_unlit.svg" alt="" draggable="false" />
+                  <img class="gp-svg-layer gp-lit" src="/aircraft/_examples/static/assets/fa18_jett_btn/tri_lit.svg" alt="" draggable="false" />
+                </span>
+              </span>
+            </button>
+            <button type="button" class="gp-layered fa18-jett-btn" data-gp-type="button" data-gp-id="cluster_ro" data-gp-state="up" data-gp-lit="false" aria-label="RO">
+              <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/fa18_jett_btn/bg_socket.svg" alt="" draggable="false" aria-hidden="true" />
+              <span class="gp-layer-face" aria-hidden="true"></span>
+              <span class="gp-layer-content" aria-hidden="true">
+                <span class="gp-layer-markings"><span class="jett-label">RO</span></span>
+                <span class="gp-layer-illuminated">
+                  <img class="gp-svg-layer tri-unlit-img" src="/aircraft/_examples/static/assets/fa18_jett_btn/tri_unlit.svg" alt="" draggable="false" />
+                  <img class="gp-svg-layer gp-lit" src="/aircraft/_examples/static/assets/fa18_jett_btn/tri_lit.svg" alt="" draggable="false" />
+                </span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ex-cell">
+        <div class="gp-panel gp-plate ex-subplate">
+          <span class="ex-plate-label">Compact Warning</span>
+          <button type="button" class="gp-layered master-warn-btn ex-warn-compact" data-gp-type="button" data-gp-id="compact_warn" data-gp-state="up" data-gp-lit="false" aria-label="Compact Master Warning">
+            <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/master_warn_btn/bg_socket.svg" alt="" draggable="false" aria-hidden="true" />
+            <span class="gp-layer-face" aria-hidden="true"></span>
+            <span class="gp-layer-content" aria-hidden="true">
+              <span class="gp-layer-illuminated">
+                <img class="gp-svg-layer gp-lit" src="/aircraft/_examples/static/assets/master_warn_btn/lens_lit.svg" alt="" draggable="false" />
+              </span>
+              <span class="gp-layer-markings"><span class="warn-label">MASTER<br />WARNING</span></span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-btn-fa18-down">
+  <img class="gp-layer-down gp-svg-layer" src="/aircraft/_examples/static/assets/fa18_jett_btn/face_down.svg" alt="" draggable="false" aria-hidden="true" />
+</template>
+
+<template id="tpl-btn-warn-down">
+  <img class="gp-layer-down gp-svg-layer" src="/aircraft/_examples/static/assets/master_warn_btn/face_down.svg" alt="" draggable="false" aria-hidden="true" />
+</template>
+
+<template id="tpl-panel-rockers">
+  <section class="gp-panel gp-plate ex-panel" style="--gp-aspect: 16 / 10;" aria-label="Rockers Reference Panel">
+    <div class="ex-rockers-row">
+      <div class="ex-cell">
+        <span class="ex-plate-label">ICP ▲ / ▼</span>
+        <button type="button" class="gp-layered f16-icp-rocker ex-rocker-v" data-gp-type="rocker" data-gp-id="icp_incdec" data-gp-axis="vertical" data-gp-state="center" aria-label="ICP INC/DEC">
+          <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/f16_icp_rocker/bg_socket.svg" alt="" draggable="false" aria-hidden="true" />
+          <span class="gp-half-a" aria-hidden="true">
+            <span class="gp-layer-face"></span>
+            <span class="gp-layer-content"><span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/_examples/static/assets/f16_icp_rocker/tri_up.svg" alt="" draggable="false" /></span></span>
+          </span>
+          <span class="gp-half-b" aria-hidden="true">
+            <span class="gp-layer-face"></span>
+            <span class="gp-layer-content"><span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/_examples/static/assets/f16_icp_rocker/tri_down.svg" alt="" draggable="false" /></span></span>
+          </span>
+        </button>
+      </div>
+
+      <div class="ex-cell">
+        <span class="ex-plate-label">FLIR ⬆ / ⬇</span>
+        <button type="button" class="gp-layered f16-icp-rocker ex-rocker-v" data-gp-type="rocker" data-gp-id="icp_flir" data-gp-axis="vertical" data-gp-state="center" aria-label="ICP FLIR">
+          <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/f16_icp_rocker/bg_socket.svg" alt="" draggable="false" aria-hidden="true" />
+          <span class="gp-half-a" aria-hidden="true">
+            <span class="gp-layer-face"></span>
+            <span class="gp-layer-content"><span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/_examples/static/assets/f16_icp_rocker/arrow_up.svg" alt="" draggable="false" /></span></span>
+          </span>
+          <span class="gp-half-b" aria-hidden="true">
+            <span class="gp-layer-face"></span>
+            <span class="gp-layer-content"><span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/_examples/static/assets/f16_icp_rocker/arrow_down.svg" alt="" draggable="false" /></span></span>
+          </span>
+        </button>
+      </div>
+
+      <div class="ex-cell">
+        <span class="ex-plate-label">Flat ↕</span>
+        <button type="button" class="gp-layered flat-rocker ex-rocker-flat-v" data-gp-type="rocker" data-gp-id="flat_vert" data-gp-axis="vertical" data-gp-state="center" aria-label="Flat vertical rocker">
+          <span class="gp-layer-bg"></span>
+          <span class="gp-layer-face"></span>
+          <span class="gp-layer-content"><span class="gp-layer-markings"><span>INC</span><span>DEC</span></span></span>
+        </button>
+      </div>
+
+      <div class="ex-cell">
+        <span class="ex-plate-label">Flat ↔</span>
+        <button type="button" class="gp-layered flat-rocker ex-rocker-flat-h" data-gp-type="rocker" data-gp-id="flat_horiz" data-gp-axis="horizontal" data-gp-state="center" aria-label="Flat horizontal rocker">
+          <span class="gp-layer-bg"></span>
+          <span class="gp-layer-face"></span>
+          <span class="gp-layer-content"><span class="gp-layer-markings"><span>L</span><span>R</span></span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="ex-rockers-bottom">
+      <div class="gp-panel gp-plate ex-subplate">
+        <span class="ex-plate-label">1:1 ICP Pair</span>
+        <div style="display:flex; gap:2.5cqw; align-items:center;">
+          <button type="button" class="gp-layered f16-icp-rocker ex-rocker-sm" data-gp-type="rocker" data-gp-id="pair_incdec" data-gp-axis="vertical" data-gp-state="center" aria-label="Compact INC/DEC">
+            <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/f16_icp_rocker/bg_socket.svg" alt="" draggable="false" aria-hidden="true" />
+            <span class="gp-half-a" aria-hidden="true"><span class="gp-layer-face"></span><span class="gp-layer-content"><span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/_examples/static/assets/f16_icp_rocker/tri_up.svg" alt="" draggable="false" /></span></span></span>
+            <span class="gp-half-b" aria-hidden="true"><span class="gp-layer-face"></span><span class="gp-layer-content"><span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/_examples/static/assets/f16_icp_rocker/tri_down.svg" alt="" draggable="false" /></span></span></span>
+          </button>
+          <button type="button" class="gp-layered f16-icp-rocker ex-rocker-sm" data-gp-type="rocker" data-gp-id="pair_flir" data-gp-axis="vertical" data-gp-state="center" aria-label="Compact FLIR">
+            <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/f16_icp_rocker/bg_socket.svg" alt="" draggable="false" aria-hidden="true" />
+            <span class="gp-half-a" aria-hidden="true"><span class="gp-layer-face"></span><span class="gp-layer-content"><span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/_examples/static/assets/f16_icp_rocker/arrow_up.svg" alt="" draggable="false" /></span></span></span>
+            <span class="gp-half-b" aria-hidden="true"><span class="gp-layer-face"></span><span class="gp-layer-content"><span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/_examples/static/assets/f16_icp_rocker/arrow_down.svg" alt="" draggable="false" /></span></span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-panel-switch">
+  <section class="gp-panel gp-plate ex-panel ex-switch-panel" style="--gp-aspect: 16 / 10;" aria-label="Switch Reference Panel">
+    <div class="ex-cell">
+      <span class="ex-plate-label">Toggle (2 / 3-way)</span>
+      <div class="gp-assembly switch-demo" data-layout="side">
+        <button
+          type="button"
+          class="gp-layered metal-toggle"
+          data-gp-type="switch"
+          data-gp-id="battery_toggle"
+          data-gp-span="75"
+          data-gp-center="true"
+          data-gp-state="center"
+          aria-label="Battery toggle"
+        >
+          <img class="gp-svg-layer gp-layer-bg" src="/aircraft/_examples/static/assets/metal_toggle/base.svg" draggable="false" alt="" />
+          <span class="gp-layer-dynamic">
+            <img class="gp-svg-layer" data-gp-position="up" draggable="false" src="/aircraft/_examples/static/assets/metal_toggle/shaft-up.svg" alt="" />
+            <img class="gp-svg-layer" data-gp-position="center" draggable="false" src="/aircraft/_examples/static/assets/metal_toggle/shaft-center.svg" alt="" />
+            <img class="gp-svg-layer" data-gp-position="down" draggable="false" src="/aircraft/_examples/static/assets/metal_toggle/shaft-down.svg" alt="" />
+          </span>
+        </button>
+        <div class="gp-strip switch-title" data-gp-text="stacked" aria-hidden="true"><span><span>BATTERY</span></span></div>
+        <div class="gp-strip side-labels" aria-hidden="true" data-gp-linked data-gp-align="left"><span><span>ON</span></span><span><span>AUTO</span></span><span><span>OFF</span></span></div>
+        <div class="gp-strip end-labels" aria-hidden="true" data-gp-align="left" data-gp-span="96"><span><span>ON</span></span><span><span>OFF</span></span></div>
+      </div>
+    </div>
+
+    <div class="ex-cell dobber-unit">
+      <span class="ex-plate-label">ICP DCS (4-way)</span>
+      <div class="dobber-cluster">
+        <img class="dobber-mark dobber-mark-up dobber-arrow" src="/aircraft/_examples/static/assets/f16_dobber/arrow-up.svg" draggable="false" alt="" aria-hidden="true" />
+        <span class="dobber-mark dobber-mark-left" aria-hidden="true">RTN</span>
+        <button
+          type="button"
+          class="gp-layered f16-dobber"
+          data-gp-type="switch"
+          data-gp-id="icp_dcs"
+          data-gp-axis="4way"
+          data-gp-state="center"
+          aria-label="ICP Data Control Switch"
+        >
+          <img class="gp-svg-layer gp-layer-bg" src="/aircraft/_examples/static/assets/f16_dobber/base.svg" draggable="false" alt="" />
+          <span class="gp-layer-dynamic">
+            <img class="gp-svg-layer" data-gp-position="up" draggable="false" src="/aircraft/_examples/static/assets/f16_dobber/shaft-up.svg" alt="" />
+            <img class="gp-svg-layer" data-gp-position="down" draggable="false" src="/aircraft/_examples/static/assets/f16_dobber/shaft-down.svg" alt="" />
+            <img class="gp-svg-layer" data-gp-position="left" draggable="false" src="/aircraft/_examples/static/assets/f16_dobber/shaft-left.svg" alt="" />
+            <img class="gp-svg-layer" data-gp-position="right" draggable="false" src="/aircraft/_examples/static/assets/f16_dobber/shaft-right.svg" alt="" />
+            <img class="gp-svg-layer" data-gp-position="center" draggable="false" src="/aircraft/_examples/static/assets/f16_dobber/shaft-center.svg" alt="" />
+          </span>
+        </button>
+        <span class="dobber-mark dobber-mark-right" aria-hidden="true">SEQ</span>
+        <img class="dobber-mark dobber-mark-down dobber-arrow" src="/aircraft/_examples/static/assets/f16_dobber/arrow-down.svg" draggable="false" alt="" aria-hidden="true" />
+      </div>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-panel-artwork">
+  <section class="gp-panel gp-plate ex-panel ex-artwork" style="--gp-aspect: 16 / 10;" aria-label="Static artwork">
+    <div class="gp-layered identification" data-gp-type="static_artwork" data-gp-id="nameplate">
+      <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/identification/plate.svg" draggable="false" alt="">
+      <div class="gp-layer-markings">
+        <strong>FLIGHT CONTROL</strong>
+        <span>TYPE <b>AFCS</b></span>
+        <span>SERIAL <b>0042</b></span>
+      </div>
+      <img class="gp-layer-overlay gp-svg-layer" src="/aircraft/_examples/static/assets/identification/fasteners.svg" draggable="false" alt="">
+    </div>
+  </section>
+</template>
+
+<template id="tpl-panel-dials">
+  <section class="gp-panel gp-plate ex-panel ex-dials" style="--gp-aspect: 16 / 10;" aria-label="Analog dials">
+    <div class="dial-unit">
+      <span>INTERCOM</span>
+      <div class="gp-layered intercom-dial" data-gp-type="dial" data-gp-id="intercom" data-gp-variant="circular" data-gp-start="-135" data-gp-sweep="270" aria-label="Intercom volume">
+        <span class="gp-layer-dynamic">
+          <span class="gp-dynamic-part gp-bevel gp-cast-shadow">
+            <img class="gp-svg-layer" src="/aircraft/_examples/static/assets/f16_master/base.svg#art" alt="" draggable="false">
+          </span>
+          <span class="gp-dynamic-part gp-raised gp-bevel gp-cast-shadow">
+            <img class="gp-svg-layer" src="/aircraft/_examples/static/assets/encoder/grip.svg#art" alt="" draggable="false">
+            <img class="gp-svg-layer" src="/aircraft/_examples/static/assets/dial/stripe.svg#art" alt="" draggable="false">
+          </span>
+        </span>
+      </div>
+    </div>
+    <div class="dial-unit">
+      <span>TRIM</span>
+      <div class="gp-layered trim-dial" data-gp-type="dial" data-gp-id="trim" data-gp-variant="circular"
+           data-gp-mode="relative" aria-label="Relative trim adjustment">
+        <span class="gp-layer-dynamic">
+          <span class="gp-dynamic-part gp-bevel gp-cast-shadow">
+            <img class="gp-svg-layer" src="/aircraft/_examples/static/assets/f16_master/base.svg#art" alt="" draggable="false">
+          </span>
+          <span class="gp-dynamic-part gp-raised gp-bevel gp-cast-shadow">
+            <img class="gp-svg-layer" src="/aircraft/_examples/static/assets/encoder/grip.svg#art" alt="" draggable="false">
+          </span>
+        </span>
+      </div>
+    </div>
+    <div class="dial-unit">
+      <span>PITCH</span>
+      <div class="gp-layered pitch-dial" data-gp-type="dial" data-gp-id="pitch" data-gp-variant="linear"
+           data-gp-mode="relative" data-gp-scale="-0.5" data-gp-notch="10" aria-label="Relative pitch adjustment">
+        <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/encoder/slot.svg" alt="" draggable="false">
+        <span class="gp-layer-dynamic gp-bevel gp-cast-shadow">
+          <span class="gp-drum-strip"></span>
+        </span>
+        <img class="gp-layer-overlay gp-svg-layer" src="/aircraft/_examples/static/assets/encoder/curvature.svg" alt="" draggable="false">
+      </div>
+    </div>
+    <div class="dial-unit">
+      <span>BRT</span>
+      <div class="gp-layered brightness-dial" data-gp-type="dial" data-gp-id="brightness" data-gp-variant="linear" aria-label="Brightness">
+        <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/encoder/slot.svg" alt="" draggable="false">
+        <span class="gp-layer-dynamic gp-bevel gp-cast-shadow">
+          <span class="gp-drum-strip"></span>
+        </span>
+        <img class="gp-layer-overlay gp-svg-layer" src="/aircraft/_examples/static/assets/encoder/curvature.svg" alt="" draggable="false">
+        <img class="gp-layer-indicator" src="/aircraft/_examples/static/assets/dial/marker.svg" alt="" draggable="false">
+      </div>
+    </div>
+    <div class="dial-unit">
+      <span>TURN</span>
+      <div class="gp-layered turn-dial" data-gp-type="dial" data-gp-variant="linear" data-gp-axis="horizontal" data-gp-id="turn" data-gp-min="-1" data-gp-max="1" data-gp-margin="3" aria-label="Turn">
+        <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/encoder/slot.svg" alt="" draggable="false">
+        <span class="gp-layer-dynamic gp-bevel gp-cast-shadow">
+          <img class="gp-drum-surface gp-svg-layer" src="/aircraft/_examples/static/assets/dial/turn.svg" alt="" draggable="false">
+        </span>
+        <img class="gp-layer-overlay gp-svg-layer" src="/aircraft/_examples/static/assets/dial/curvature.svg" alt="" draggable="false">
+      </div>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-panel-encoders">
+  <section class="gp-panel gp-plate ex-panel ex-encoders" style="--gp-aspect: 16 / 10;" aria-label="Encoders">
+    <div class="encoder-unit">
+      <span>ALT</span>
+      <div class="gp-layered alt-wheel" data-gp-type="encoder" data-gp-id="alt" data-gp-variant="linear" aria-label="Altitude wheel">
+        <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/encoder/slot.svg" alt="" draggable="false">
+        <span class="gp-layer-dynamic gp-bevel gp-cast-shadow">
+          <span class="gp-drum-strip"></span>
+        </span>
+        <img class="gp-layer-overlay gp-svg-layer" src="/aircraft/_examples/static/assets/encoder/curvature.svg" alt="" draggable="false">
+      </div>
+    </div>
+    <div class="encoder-unit">
+      <span>HDG</span>
+      <div class="gp-layered heading-knob" data-gp-type="encoder" data-gp-id="hdg" data-gp-variant="circular" data-gp-degrees="12" aria-label="Heading knob">
+        <span class="gp-layer-dynamic">
+          <span class="gp-dynamic-part gp-bevel gp-cast-shadow">
+            <img class="gp-svg-layer" src="/aircraft/_examples/static/assets/f16_master/base.svg#art" alt="" draggable="false">
+          </span>
+          <span class="gp-dynamic-part gp-raised gp-bevel gp-cast-shadow">
+            <img class="gp-svg-layer" src="/aircraft/_examples/static/assets/encoder/grip.svg#art" alt="" draggable="false">
+          </span>
+        </span>
+      </div>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-panel-selectors">
+  <section class="gp-panel gp-plate ex-panel ex-selectors-panel" style="--gp-aspect: 16 / 10;" aria-label="Selectors Reference Panel">
+    <div class="master-stage">
+      <div class="gp-assembly fan-demo">
+        <div class="gp-layered fan-selector" data-gp-type="selector" data-gp-id="fan" data-gp-variant="linear" data-gp-count="4" data-gp-span="75" aria-label="Fan speed">
+          <span class="gp-layer-bg"></span>
+          <span class="gp-layer-dynamic gp-bevel gp-cast-shadow">
+            <img class="gp-svg-layer" src="/aircraft/_examples/static/assets/f16_master/grip.svg" alt="" draggable="false" />
+          </span>
+        </div>
+        <div class="gp-strip fan-labels" aria-hidden="true" data-gp-linked data-gp-align="left"><span><span>OFF</span></span><span><span>LOW</span></span><span><span>MED</span></span><span><span>HIGH</span></span></div>
+        <div class="gp-strip fan-title" aria-hidden="true"><span><span>FAN</span></span></div>
+      </div>
+      <div class="gp-assembly master-demo">
+        <div class="gp-layered f16-master" data-gp-type="selector" data-gp-id="f16-master" data-gp-count="5" data-gp-variant="circular" data-gp-stops="-25 20 55 90 125" aria-label="F-16 MASTER">
+          <span class="gp-layer-dynamic">
+            <span class="gp-dynamic-part master-base gp-bevel gp-cast-shadow">
+              <img class="gp-svg-layer" src="/aircraft/_examples/static/assets/f16_master/base.svg#art" alt="" draggable="false" />
+            </span>
+            <span class="gp-dynamic-part master-grip gp-bevel gp-cast-shadow">
+              <img class="gp-svg-layer" src="/aircraft/_examples/static/assets/f16_master/grip.svg#art" alt="" draggable="false" />
+            </span>
+          </span>
+        </div>
+        <div class="gp-strip master-labels" aria-hidden="true" data-gp-linked><span><span>OFF</span></span><span><span>STBY</span></span><span><span>LOW</span></span><span><span>NORM</span></span><span><span>EMER</span></span></div>
+        <div class="gp-strip master-title" aria-hidden="true"><span><span>MASTER</span></span></div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-panel-lamps">
+  <section class="gp-panel gp-plate ex-panel ex-lamps-panel" style="--gp-aspect: 3 / 2;" aria-label="Lamps Reference Panel">
+    <div class="lamp-samples" data-studio-glow-vars="true">
+      <div class="gp-layered studio-lamp green" data-gp-type="lamp" data-gp-id="lamp-nav" role="img" aria-label="NAV ARM">
+        <span class="gp-layer-face"></span>
+        <span class="gp-layer-content">
+          <span class="gp-layer-markings">NAV ARM</span>
+          <span class="gp-layer-illuminated gp-lit">NAV ARM</span>
+        </span>
+      </div>
+      <div class="gp-layered studio-lamp amber" data-gp-type="lamp" data-gp-id="lamp-fail" role="img" aria-label="FAIL">
+        <span class="gp-layer-face"></span>
+        <span class="gp-layer-content">
+          <span class="gp-layer-markings">FAIL</span>
+          <span class="gp-layer-illuminated gp-lit">FAIL</span>
+        </span>
+      </div>
+      <div class="gp-layered studio-lamp green strip" data-gp-type="lamp" data-gp-id="lamp-exec" role="img" aria-label="EXEC strip">
+        <span class="gp-layer-face"></span>
+        <span class="gp-layer-content">
+          <span class="gp-layer-markings"></span>
+          <span class="gp-layer-illuminated gp-lit"></span>
+        </span>
+      </div>
+      <div class="gp-layered studio-lamp green arrow" data-gp-type="lamp" data-gp-id="lamp-turn" role="img" aria-label="Turn arrow">
+        <span class="gp-layer-face"></span>
+        <span class="gp-layer-content">
+          <span class="gp-layer-markings"></span>
+          <span class="gp-layer-illuminated gp-lit"><span class="arrow-shape"></span></span>
+        </span>
+      </div>
+      <div class="gp-layered studio-lamp master warning" data-gp-type="lamp" data-gp-id="lamp-warning" role="img" aria-label="Master warning">
+        <span class="gp-layer-face"></span>
+        <span class="gp-layer-content">
+          <span class="gp-layer-markings">MASTER<br />WARNING</span>
+          <span class="gp-layer-illuminated gp-lit">MASTER<br />WARNING</span>
+        </span>
+      </div>
+      <div class="gp-layered studio-lamp master caution" data-gp-type="lamp" data-gp-id="lamp-caution" role="img" aria-label="Master caution">
+        <span class="gp-layer-face"></span>
+        <span class="gp-layer-content">
+          <span class="gp-layer-markings">MASTER<br />CAUTION</span>
+          <span class="gp-layer-illuminated gp-lit">MASTER<br />CAUTION</span>
+        </span>
+      </div>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-panel-screen">
+  <section class="gp-panel gp-plate ex-panel ex-screen-panel" style="--gp-aspect: 4 / 3;" aria-label="Screen Reference Panel">
+    <div class="gp-layered studio-screen" data-gp-type="screen" data-gp-id="studio-display" data-demo="hybrid">
+      <div class="gp-layer-bg"></div>
+      <canvas class="gp-layer-media" data-studio-sample="nav" width="1200" height="900" aria-label="Simulated navigation map"></canvas>
+      <div class="gp-layer-content">
+        <div class="map-data">
+          <div>GS 248<br />TRK 032°</div><div>RIDGE<br />12.4 NM</div>
+          <div>RNG 20<br />NM</div><div>ETE<br />03:00</div>
+        </div>
+        <div class="radio-data">
+          <div>COM 1 <b>PRE 03</b></div><div>COM 2 <b>PRE 08</b></div>
+          <strong>124.850</strong><strong>118.300</strong>
+          <div>VOR / ILS</div><div>COURSE</div>
+          <strong>110.50</strong><strong>032°</strong>
+          <div>XPDR</div><div>BARO</div>
+          <strong>1200</strong><strong>29.92</strong>
+          <footer>UTC 14:28:06 <span>CNI 1/2</span></footer>
+        </div>
+      </div>
+      <div class="gp-layer-overlay"></div>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-panel-fixed-displays">
+  <section class="gp-panel gp-plate ex-panel" style="--gp-aspect: 16 / 10;" aria-label="Fixed Displays Reference Panel">
+    <div class="ex-digits-grid">
+      <div class="gp-panel gp-plate readout-plate">
+        <b>HEADING</b>
+        <div class="gp-layered example-readout heading" data-gp-type="fixed_display"
+             data-gp-id="fixed-Heading" data-gp-length="3" data-gp-format="number"
+             data-gp-pad="zero" data-gp-decimals="0" data-gp-decimal-mode="none"
+             data-gp-align="right" data-preview="7" aria-label="Heading">
+          <span class="gp-layer-overlay"></span>
+        </div>
+      </div>
+
+      <div class="gp-panel gp-plate readout-plate">
+        <b>ALTITUDE</b>
+        <div class="gp-layered example-readout altitude" data-gp-type="fixed_display"
+             data-gp-id="fixed-Altitude" data-gp-length="5" data-gp-format="number"
+             data-gp-pad="blank" data-gp-decimals="0" data-gp-decimal-mode="none"
+             data-gp-align="right" data-preview="850" aria-label="Altitude">
+          <span class="gp-layer-overlay"></span>
+        </div>
+      </div>
+
+      <div class="gp-panel gp-plate readout-plate">
+        <b>BARO</b>
+        <div class="gp-layered example-readout baro" data-gp-type="fixed_display"
+             data-gp-id="fixed-Baro" data-gp-length="4" data-gp-format="number"
+             data-gp-pad="zero" data-gp-decimals="2" data-gp-decimal-mode="between"
+             data-gp-align="right" data-preview="29.9" aria-label="Baro">
+          <span class="gp-layer-overlay"></span>
+        </div>
+      </div>
+
+      <div class="gp-panel gp-plate readout-plate">
+        <b>RADIO</b>
+        <div class="gp-layered example-readout radio" data-gp-type="fixed_display"
+             data-gp-id="fixed-Radio" data-gp-length="6" data-gp-format="number"
+             data-gp-pad="zero" data-gp-decimals="3" data-gp-decimal-mode="none"
+             data-gp-align="right" data-preview="118.3" aria-label="Radio">
+          <span class="gp-layer-overlay"></span>
+        </div>
+      </div>
+
+      <div class="gp-panel gp-plate readout-plate ex-digits-wide">
+        <b>STATUS</b>
+        <div class="gp-layered example-readout status" data-gp-type="fixed_display"
+             data-gp-id="fixed-Status" data-gp-length="6" data-gp-format="text"
+             data-gp-pad="blank" data-gp-decimals="auto" data-gp-decimal-mode="cell"
+             data-gp-align="center" data-preview="NAV" aria-label="Status">
+          <span class="gp-layer-overlay"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-panel-mixed">
+  <section class="gp-panel gp-plate ex-panel" style="--gp-aspect: 16 / 10;" aria-label="Mixed Cockpit Sample Panel">
+    <div class="ex-mixed-grid">
+      <div class="ex-mixed-col">
+        <span class="ex-plate-label">PWR</span>
+        <div class="gp-assembly ex-mixed-switch" data-layout="side">
+          <button
+            type="button"
+            class="gp-layered metal-toggle"
+            data-gp-type="switch"
+            data-gp-id="mixed_pwr_sw"
+            data-gp-span="75"
+            data-gp-center="true"
+            data-gp-state="up"
+            aria-label="Power switch"
+          >
+            <img class="gp-svg-layer gp-layer-bg" src="/aircraft/_examples/static/assets/metal_toggle/base.svg" draggable="false" alt="" />
+            <span class="gp-layer-dynamic">
+              <img class="gp-svg-layer" data-gp-position="up" draggable="false" src="/aircraft/_examples/static/assets/metal_toggle/shaft-up.svg" alt="" />
+              <img class="gp-svg-layer" data-gp-position="center" draggable="false" src="/aircraft/_examples/static/assets/metal_toggle/shaft-center.svg" alt="" />
+              <img class="gp-svg-layer" data-gp-position="down" draggable="false" src="/aircraft/_examples/static/assets/metal_toggle/shaft-down.svg" alt="" />
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ex-mixed-col">
+        <div class="gp-panel gp-plate readout-plate ex-mixed-readout">
+          <b>COM 1</b>
+          <div class="gp-layered example-readout radio" data-gp-type="fixed_display"
+               data-gp-id="mixed_com1" data-gp-length="6" data-gp-format="number"
+               data-gp-pad="zero" data-gp-decimals="3" data-gp-decimal-mode="none"
+               data-gp-align="right" data-preview="124.85" aria-label="COM 1 frequency">
+            <span class="gp-layer-overlay"></span>
+          </div>
+        </div>
+
+        <div class="ex-mixed-lamps" data-studio-glow-vars="true">
+          <div class="gp-layered studio-lamp green ex-mixed-lamp" data-gp-type="lamp" data-gp-id="mixed_nav_lamp" role="img" aria-label="NAV ARM">
+            <span class="gp-layer-face"></span>
+            <span class="gp-layer-content">
+              <span class="gp-layer-markings">NAV ARM</span>
+              <span class="gp-layer-illuminated gp-lit">NAV ARM</span>
+            </span>
+          </div>
+          <div class="gp-layered studio-lamp amber ex-mixed-lamp" data-gp-type="lamp" data-gp-id="mixed_fail_lamp" role="img" aria-label="FAIL">
+            <span class="gp-layer-face"></span>
+            <span class="gp-layer-content">
+              <span class="gp-layer-markings">FAIL</span>
+              <span class="gp-layer-illuminated gp-lit">FAIL</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="ex-mixed-btns">
+          <button type="button" class="gp-layered fa18-jett-btn ex-mixed-btn-sq" data-gp-type="button" data-gp-id="mixed_jett_btn" data-gp-state="up" data-gp-lit="false" aria-label="Jettison">
+            <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/fa18_jett_btn/bg_socket.svg" alt="" draggable="false" aria-hidden="true" />
+            <span class="gp-layer-face" aria-hidden="true"></span>
+            <span class="gp-layer-content" aria-hidden="true">
+              <span class="gp-layer-markings"><span class="jett-label">CTR</span></span>
+              <span class="gp-layer-illuminated">
+                <img class="gp-svg-layer tri-unlit-img" src="/aircraft/_examples/static/assets/fa18_jett_btn/tri_unlit.svg" alt="" draggable="false" />
+                <img class="gp-svg-layer gp-lit" src="/aircraft/_examples/static/assets/fa18_jett_btn/tri_lit.svg" alt="" draggable="false" />
+              </span>
+            </span>
+          </button>
+
+          <button type="button" class="gp-layered master-warn-btn ex-mixed-btn-rect" data-gp-type="button" data-gp-id="mixed_warn_btn" data-gp-state="up" data-gp-lit="false" aria-label="Master Warning">
+            <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/master_warn_btn/bg_socket.svg" alt="" draggable="false" aria-hidden="true" />
+            <span class="gp-layer-face" aria-hidden="true"></span>
+            <span class="gp-layer-content" aria-hidden="true">
+              <span class="gp-layer-illuminated">
+                <img class="gp-svg-layer gp-lit" src="/aircraft/_examples/static/assets/master_warn_btn/lens_lit.svg" alt="" draggable="false" />
+              </span>
+              <span class="gp-layer-markings"><span class="warn-label">MASTER<br />WARNING</span></span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ex-mixed-col">
+        <span class="ex-plate-label">INC/DEC</span>
+        <button type="button" class="gp-layered f16-icp-rocker ex-mixed-rocker" data-gp-type="rocker" data-gp-id="mixed_rocker" data-gp-axis="vertical" data-gp-state="center" aria-label="INC/DEC rocker">
+          <img class="gp-layer-bg gp-svg-layer" src="/aircraft/_examples/static/assets/f16_icp_rocker/bg_socket.svg" alt="" draggable="false" aria-hidden="true" />
+          <span class="gp-half-a" aria-hidden="true"><span class="gp-layer-face"></span><span class="gp-layer-content"><span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/_examples/static/assets/f16_icp_rocker/tri_up.svg" alt="" draggable="false" /></span></span></span>
+          <span class="gp-half-b" aria-hidden="true"><span class="gp-layer-face"></span><span class="gp-layer-content"><span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/_examples/static/assets/f16_icp_rocker/tri_down.svg" alt="" draggable="false" /></span></span></span>
+        </button>
+      </div>
+    </div>
+  </section>
+</template>

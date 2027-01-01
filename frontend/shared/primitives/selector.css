@@ -1,0 +1,36 @@
+/* Each rotary part turns about the markings pivot. Keep filters on the stationary
+   wrapper so a raised grip casts its shadow in panel coordinates. */
+:where(.gp-layered:is(
+  [data-gp-type="selector"][data-gp-variant="circular"],
+  [data-gp-type="encoder"]:not([data-gp-variant="linear"]),
+  [data-gp-type="dial"]:not([data-gp-variant="linear"])
+) > .gp-layer-dynamic) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* A rotated grip can extend beyond the square image at diagonal detents. */
+:where(.gp-layer-dynamic svg.gp-svg-layer) {
+  overflow: visible;
+}
+:where(.gp-layered:is(
+  [data-gp-type="selector"][data-gp-variant="circular"],
+  [data-gp-type="encoder"]:not([data-gp-variant="linear"]),
+  [data-gp-type="dial"]:not([data-gp-variant="linear"])
+) > .gp-layer-dynamic img.gp-svg-layer) {
+  transform-origin: var(--gp-origin-x, 50%) var(--gp-origin-y, 50%);
+  transform: rotate(var(--gp-angle, 0deg));
+}
+
+/* Center the linear selector handle on the same detent as the linked labels. */
+:where(.gp-layered[data-gp-type="selector"]:not([data-gp-variant="circular"]) > .gp-layer-dynamic) {
+  position: absolute;
+  left: var(--gp-origin-x, 50%);
+  top: var(--gp-pos, 50%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+:where(.gp-layered[data-gp-type="selector"]:not([data-gp-variant="circular"])[data-gp-axis="horizontal"] > .gp-layer-dynamic) {
+  left: var(--gp-pos, 50%);
+  top: var(--gp-origin-y, 50%);
+}

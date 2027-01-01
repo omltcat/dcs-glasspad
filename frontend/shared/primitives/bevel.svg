@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Offset the silhouette in opposite directions. Painting each exposed
+       strip atop the original preserves its alpha, including transparent holes. -->
+  <filter id="inner" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation=".004" result="mask"/>
+    <feOffset in="mask" dx=".012" dy=".016" result="lower"/>
+    <feFlood flood-color="white" flood-opacity=".36"/>
+    <feComposite in2="lower" operator="out"/>
+    <feComposite in2="SourceGraphic" operator="atop" result="lit"/>
+    <feOffset in="mask" dx="-.012" dy="-.016" result="upper"/>
+    <feFlood flood-color="black" flood-opacity=".48"/>
+    <feComposite in2="upper" operator="out"/>
+    <feComposite in2="lit" operator="atop"/>
+  </filter>
+</svg>

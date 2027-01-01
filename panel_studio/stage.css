@@ -1,5 +1,5 @@
 /*
- * GlassPad Panel Studio — Isolated preview stage stylesheet.
+ * GlassPad Panel Studio — Isolated panel stage stylesheet.
  * Loaded inside stage.html before any pack or aircraft stylesheets so aircraft
  * CSS can freely style :root, body, or layout classes without affecting the
  * outer workbench chrome.
@@ -9,6 +9,8 @@
   --font-cond: var(--font-key-cond);
   --font-geo: var(--font-key-geo);
   --studio-backdrop-color: #464741;
+  --studio-panel-scale: 0.96;
+  --studio-panel-ratio: 1.6;
 }
 
 * {
@@ -31,6 +33,7 @@ body {
 }
 
 .stage-backdrop {
+  position: relative;
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -49,35 +52,54 @@ body {
   background-blend-mode: multiply;
 }
 
-.stage-backdrop.mode-context {
-  background: #101318;
-  background-image: none;
-  box-shadow: none;
-  overflow: auto;
+.stage-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
-.stage-hero-box {
+/* Simulated tablet / monitor viewport frames for testing uniform panel scaling. */
+.stage-viewport:not([data-viewport="fit"]) {
+  width: min(100cqw, calc(100cqh * var(--vp-ratio, 1.3333)));
+  height: min(100cqh, calc(100cqw / var(--vp-ratio, 1.3333)));
+  background: #0b0d10;
+  border: 1px solid #354050;
+  border-radius: 10px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+}
+
+.stage-panel-box {
+  width: min(
+    calc(100cqw * var(--studio-panel-scale, 0.96)),
+    calc(100cqh * var(--studio-panel-scale, 0.96) * var(--studio-panel-ratio, 1.6))
+  );
+  height: min(
+    calc(100cqh * var(--studio-panel-scale, 0.96)),
+    calc(100cqw * var(--studio-panel-scale, 0.96) / var(--studio-panel-ratio, 1.6))
+  );
   display: flex;
   align-items: center;
   justify-content: center;
   flex: none;
 }
 
-.stage-hero-box > :is(.gp-layered, .gp-assembly) {
+.stage-panel-box > :first-child {
   width: 100%;
   height: 100%;
 }
 
-.stage-context-wrap {
+.stage-fill-wrap {
+  width: calc(100% * var(--studio-panel-scale, 0.96));
+  height: calc(100% * var(--studio-panel-scale, 0.96));
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-around;
-  gap: 24px;
-  padding: 16px;
-  width: 100%;
+  justify-content: center;
+  flex: none;
 }
 
 .stage-empty {
@@ -94,12 +116,59 @@ body {
   white-space: pre-wrap;
 }
 
-/* ---------- Shared Debug Layer Visibility & Wireframe Helpers ---------- */
+/* ---------- Selection Highlight & Bounds Overlays ---------- */
+.stage-hover-box {
+  position: absolute;
+  pointer-events: none;
+  z-index: 9998;
+  border: 1.5px dashed #56a8ff;
+  background: rgba(86, 168, 255, 0.08);
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+
+.stage-hover-box.hidden {
+  display: none;
+}
+
+.stage-selection-box {
+  position: absolute;
+  pointer-events: none;
+  z-index: 9999;
+  border: 2px dashed #3cf56c;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.stage-selection-box.hidden,
+.stage-backdrop:not(.highlight-selected) > .stage-selection-box {
+  display: none;
+}
+
+.show-all-bounds .gp-panel {
+  outline: 1.5px dashed #f5b942;
+  outline-offset: 1px;
+}
+
+.show-all-bounds [data-gp-type] {
+  outline: 1.5px dashed #56a8ff;
+  outline-offset: -1px;
+}
+
+/* ---------- Shared Per-Control Debug Visibility Helpers ---------- */
+.show-bounds .gp-layer-overlay { outline: 1.5px dashed #c57bff; outline-offset: -5px; }
 .gp-layered.hide-bg > .gp-layer-bg { visibility: hidden; }
+/* Outline logical layers, keeping the stationary overlay independent of drum motion. */
+.studio-hidden-layer { visibility: hidden !important; }
+.studio-hidden-layer + .gp-wear-overlay { visibility: hidden !important; }
+[data-gp-type="switch"]:has(> .gp-layer-dynamic.studio-hidden-layer) > .gp-switch-shadow { visibility: hidden; }
+.show-bounds :is(.gp-layer-dynamic, .gp-drum-strip, .gp-drum-surface) {
+  outline: 1.5px dashed #f2f5f7;
+  outline-offset: -3px;
+}
 .gp-layered.hide-face > .gp-layer-face,
 .gp-layered.hide-face > .gp-layer-down,
 .gp-layered.hide-face > :is(.gp-half-a, .gp-half-b) > .gp-layer-face { visibility: hidden; }
-.gp-layered.hide-shaft > .gp-layer-shaft { visibility: hidden; }
 .gp-layered.hide-markings .gp-layer-markings { visibility: hidden; }
 .gp-layered.hide-illuminated .gp-layer-illuminated { visibility: hidden; }
 
@@ -110,3 +179,21 @@ body {
 .gp-layered.show-bounds .gp-layer-markings { outline: 1.5px dashed #f2f5f7; outline-offset: -8px; }
 .gp-layered.show-bounds .gp-layer-illuminated { outline: 1.5px dashed #3cf56c; outline-offset: -14px; }
 [data-gp-type].show-bounds { outline: 1.5px dashed #56a8ff; outline-offset: -1px; }
+
+/* Visualize the transparent ::before hit-area layer configured via --gp-hit-pad*. */
+:is(
+  .gp-layered.show-hit-box,
+  .gp-layered.show-bounds,
+  .show-all-bounds .gp-layered
+):is(
+  [data-gp-type="button"],
+  [data-gp-type="rocker"],
+  [data-gp-type="switch"],
+  [data-gp-type="selector"],
+  [data-gp-type="encoder"],
+  [data-gp-type="dial"]
+)::before {
+  outline: 1.5px dashed #ffb454;
+  background: rgba(255, 180, 84, 0.08);
+  box-sizing: border-box;
+}

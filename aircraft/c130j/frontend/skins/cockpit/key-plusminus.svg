@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <g stroke="#e6edf6" stroke-width="6" stroke-linecap="square">
+    <!-- Plus (upper left) -->
+    <line x1="23" y1="36" x2="43" y2="36"/>
+    <line x1="33" y1="26" x2="33" y2="46"/>
+    <!-- Slash (center) -->
+    <line x1="59" y1="25" x2="41" y2="75"/>
+    <!-- Minus (lower right) -->
+    <line x1="57" y1="64" x2="77" y2="64"/>
+  </g>
+</svg>

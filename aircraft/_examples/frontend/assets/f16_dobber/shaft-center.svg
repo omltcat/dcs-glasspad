@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="cap-front" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#f0efe9"/>
+      <stop offset="32%" stop-color="#cfcdc6"/>
+      <stop offset="68%" stop-color="#a6a49e"/>
+      <stop offset="100%" stop-color="#7d7c77"/>
+    </linearGradient>
+  </defs>
+  <!-- Simple flat square cross-section brushed-steel shaft; shadow comes from shared elevation. -->
+  <rect x="68" y="68" width="24" height="24" rx="1.8" fill="url(#cap-front)" stroke="#1a1b1c" stroke-width="1.2"/>
+  <line x1="70" y1="69.6" x2="90" y2="69.6" stroke="#fffef9" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+</svg>

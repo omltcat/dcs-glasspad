@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100">
+  <defs>
+    <radialGradient id="metal" cx=".34" cy=".25" r=".78">
+      <stop stop-color="#c7cac6"/>
+      <stop offset=".82" stop-color="#747975"/>
+      <stop offset="1" stop-color="#3b4041"/>
+    </radialGradient>
+    <g id="head">
+      <circle r="10" cy="1" fill="#090b0c"/>
+      <circle r="9" fill="url(#metal)"/>
+      <path d="M-7 0H7" stroke="#232727" stroke-width="2.6"/>
+    </g>
+  </defs>
+  <use href="#head" transform="translate(17 50) rotate(-25)"/>
+  <use href="#head" transform="translate(283 50) rotate(40)"/>
+</svg>

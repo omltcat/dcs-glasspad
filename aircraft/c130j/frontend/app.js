@@ -1,18 +1,20 @@
 /*
  * DCS GlassPad — C-130J CNI-MU frontend controller.
- * Connects over WebSocket to the FastAPI backend, renders aligned CNI-MU screen
- * elements, drives bezel annunciators, forwards momentary key press/release
- * events, and supports direct tap-to-calibrate on unsettled toggle options.
+ * Stamps the single-source-of-truth `#avionics` template into `#cockpit-stage`,
+ * connects over WebSocket to the FastAPI backend, renders aligned CNI-MU screen
+ * elements, drives bezel annunciators, forwards primitive key/rocker events,
+ * and supports direct tap-to-calibrate on unsettled toggle options.
  */
 
-import {mount} from "/static/shared/primitives.js";
+import {mount, mountDefault} from "/static/shared/primitives.js";
 import {c130AutopilotPanel} from "./ap_panel.js";
 
 (() => {
   /**
-   * @param {string} selector Required part of the panel template.
+   * Look up a required element and narrow it to ``HTMLElement``.
+   * @param {string} selector CSS selector for the required element.
    * @returns {HTMLElement} Matching HTML element.
-   * @throws {Error} When the template is missing a required part.
+   * @throws {Error} When the template is missing the element.
    */
   function requiredElement(selector) {
     const el = document.querySelector(selector);
@@ -20,33 +22,41 @@ import {c130AutopilotPanel} from "./ap_panel.js";
     return el;
   }
 
-  const screenEl = requiredElement("#cni-screen");
+  // Stamp the shared cockpit template once so live UI and Panel Studio stay identical.
+  const stageEl = requiredElement("#cockpit-stage");
+  const templateEl = document.getElementById("avionics");
+  if (!(templateEl instanceof HTMLTemplateElement)) {
+    throw new Error("Missing #avionics template in index.html");
+  }
+  stageEl.append(templateEl.content.cloneNode(true));
+
+  const screenEl = requiredElement('[data-gp-id="cni-screen"]');
   const screen = mount(screenEl);
+  const cniContentEl = requiredElement("#cni-content");
   const canvas = document.getElementById("live-feed-canvas");
   const liveCanvas = canvas instanceof HTMLCanvasElement ? canvas : null;
-  const lskRailEl = document.querySelector(".lsk-rail");
-  const lskLeftButtons = [1, 2, 3, 4, 5, 6].map((n) => requiredElement(`[data-key="LSK_L${n}"]`));
-  const lskRightButtons = [1, 2, 3, 4, 5, 6].map((n) => requiredElement(`[data-key="LSK_R${n}"]`));
-  const VECTOR_LSK_TOPS = ["19.2%", "32.0%", "45.0%", "58.0%", "71.1%", "84.8%"];
+  const lskCols = Array.from(document.querySelectorAll(".lsk-col"))
+    .filter((el) => el instanceof HTMLElement);
+  const lskLists = Array.from(document.querySelectorAll(".lsk-list"))
+    .filter((el) => el instanceof HTMLElement);
   // Measured vertical centers of LSK1..LSK6 value rows inside the exported DCS CNI-MU bitmap.
   const LIVE_LSK_FRACS = [0.190, 0.330, 0.471, 0.612, 0.752, 0.892];
-  const stackEl = document.getElementById("cockpit-stack");
-  const toggleApBtn = document.getElementById("toggle-ap-btn");
-  const workspaceEl = document.getElementById("cni-workspace");
+  const workspaceEl = requiredElement(".flight-bottom");
   const placeholderEl = requiredElement("#screen-placeholder");
   const connDot = requiredElement("#conn-dot");
   const connLabel = requiredElement("#conn-label");
   const resetPageBtn = requiredElement("#reset-page-btn");
-  const seatButtons = Array.from(document.querySelectorAll(".seat-btn"));
-  const swapButtons = Array.from(document.querySelectorAll(".swap-btn"));
+  const reloadPageBtn = document.getElementById("reload-page-btn");
+  const seatButtons = Array.from(document.querySelectorAll(".gp-channel-btn"));
+  const swapButtons = Array.from(document.querySelectorAll('[data-gp-id="swap-left"], [data-gp-id="swap-right"]'))
+    .filter((el) => el instanceof HTMLElement);
   const SWAP_STORAGE_KEY = "cni_panels_swapped";
-  const AP_VISIBLE_STORAGE_KEY = "glasspad_ap_visible";
 
   /** @type {Map<string, MountedPrimitive>} */
   const lightsByName = new Map();
-  for (const el of document.querySelectorAll('[id^="led-"]')) {
-    if (!(el instanceof HTMLElement)) continue;
-    lightsByName.set(el.id.slice(4), mount(el));
+  for (const el of document.querySelectorAll('[data-gp-type="lamp"][data-gp-id^="led-"]')) {
+    if (!(el instanceof HTMLElement) || !el.dataset.gpId) continue;
+    lightsByName.set(el.dataset.gpId.slice(4), mount(el));
   }
 
   let activeSeat = "pilot";
@@ -100,24 +110,17 @@ import {c130AutopilotPanel} from "./ap_panel.js";
   });
 
   /**
-   * Align left/right LSK buttons with either the vector layout or the exact
-   * vertical centers of LSK1..LSK6 inside the letterboxed live viewport image.
+   * Align left/right LSK buttons with either the default CSS Grid layout or the
+   * exact vertical centers of LSK1..LSK6 inside the letterboxed live viewport image.
    * @param {boolean} showLive True when the live viewport canvas is displayed.
+   * @param {boolean} [force=false] Recompute even if container dimensions match.
    */
   function syncLskAlignment(showLive, force = false) {
-    if (!showLive || !liveCanvas || !screenEl || !lskRailEl || !liveCanvas.width || !liveCanvas.height) {
+    if (!showLive || !liveCanvas || !lskCols.length || !liveCanvas.width || !liveCanvas.height) {
       if (!force && lastLskSyncKey === "vec") return;
       lastLskSyncKey = "vec";
-      for (let i = 0; i < 6; i++) {
-        if (lskLeftButtons[i]) {
-          lskLeftButtons[i].style.top = VECTOR_LSK_TOPS[i];
-          lskLeftButtons[i].style.height = "";
-        }
-        if (lskRightButtons[i]) {
-          lskRightButtons[i].style.top = VECTOR_LSK_TOPS[i];
-          lskRightButtons[i].style.height = "";
-        }
-      }
+      for (const col of lskCols) col.style.gridTemplateRows = "";
+      for (const list of lskLists) list.style.rowGap = "";
       return;
     }
 
@@ -127,49 +130,45 @@ import {c130AutopilotPanel} from "./ap_panel.js";
     const syncKey = `${boxW}x${boxH}:${liveCanvas.width}x${liveCanvas.height}`;
     if (!force && lastLskSyncKey === syncKey) return;
 
-    const railRect = lskRailEl.getBoundingClientRect();
+    const colRect = lskCols[0].getBoundingClientRect();
     const screenRect = screenEl.getBoundingClientRect();
-    if (railRect.height <= 0) return;
+    if (colRect.height <= 0) return;
     lastLskSyncKey = syncKey;
 
     const scale = Math.min(boxW / liveCanvas.width, boxH / liveCanvas.height);
     const drawH = liveCanvas.height * scale;
     const offsetY = (boxH - drawH) / 2;
-    const imgTopInRail = (screenRect.top + screenEl.clientTop - railRect.top) + offsetY;
-    const stepPct = ((0.1404 * drawH) / railRect.height) * 100;
-    const btnHeight = `${Math.min(9.6, stepPct * 0.78).toFixed(2)}%`;
+    const imgTopInCol = (screenRect.top + screenEl.clientTop - colRect.top) + offsetY;
+    const firstCenterPx = imgTopInCol + LIVE_LSK_FRACS[0] * drawH;
+    const stepPx = ((LIVE_LSK_FRACS[5] - LIVE_LSK_FRACS[0]) / 5) * drawH;
+    const btnH = Math.min(stepPx * 0.78, colRect.height * 0.096);
+    const gapPx = Math.max(0, stepPx - btnH);
+    const listTopPx = Math.max(0, firstCenterPx - btnH / 2);
+    const listH = Math.max(0, 6 * btnH + 5 * gapPx);
+    const swapRowTop = Math.max(0, colRect.height * 0.01);
+    const swapRowH = Math.min(colRect.height * 0.08, Math.max(0, listTopPx - swapRowTop - 4));
+    const gapAboveList = Math.max(0, listTopPx - swapRowTop - swapRowH);
+    const templateRows = `${swapRowTop.toFixed(2)}px ${swapRowH.toFixed(2)}px ${gapAboveList.toFixed(2)}px ${listH.toFixed(2)}px 1fr`;
 
-    for (let i = 0; i < 6; i++) {
-      const topPct = (((imgTopInRail + LIVE_LSK_FRACS[i] * drawH) / railRect.height) * 100).toFixed(2) + "%";
-      if (lskLeftButtons[i]) {
-        lskLeftButtons[i].style.top = topPct;
-        lskLeftButtons[i].style.height = btnHeight;
-      }
-      if (lskRightButtons[i]) {
-        lskRightButtons[i].style.top = topPct;
-        lskRightButtons[i].style.height = btnHeight;
-      }
-    }
+    for (const col of lskCols) col.style.gridTemplateRows = templateRows;
+    for (const list of lskLists) list.style.rowGap = `${gapPx.toFixed(2)}px`;
   }
 
   /**
    * Show the live viewport canvas when streaming, and keep all vector text / "?"
    * toggles completely hidden whenever stream mode is enabled.
+   * @param {boolean} [forceLskSync=false] Force LSK geometry recalculation.
    */
   function updateLiveCanvasVisibility(forceLskSync = false) {
     const dcsConnected = Boolean(latestState && latestState.connected);
     const showLive = Boolean(
       liveCanvas && liveFeedEnabled && liveFeedAvailable && liveFeedHasFrame && dcsConnected
     );
-    if (screenEl) {
-      screen.setState({state: liveFeedEnabled ? "live" : "vector"});
-    }
+    screen.setState({ state: liveFeedEnabled ? "live" : "vector" });
     if (liveCanvas) {
       liveCanvas.classList.toggle("hidden", !showLive);
     }
-    if (resetPageBtn) {
-      resetPageBtn.classList.toggle("hidden", liveFeedEnabled);
-    }
+    resetPageBtn.classList.toggle("hidden", liveFeedEnabled);
     if (liveFeedEnabled) {
       if (showLive) {
         placeholderEl.classList.add("hidden");
@@ -233,10 +232,10 @@ import {c130AutopilotPanel} from "./ap_panel.js";
 
   /**
    * Update hardware bezel annunciator LEDs and the EXEC key light bar.
-   * @param {Record<string, number>} lights Map of light names to 0..1 brightness values.
+   * @param {Record<string, number>} [lights] Map of light names to 0..1 brightness values.
    */
   function updateLights(lights = {}) {
-    for (const [name, lamp] of lightsByName) lamp.setState({lit: lights[name] > 0.2});
+    for (const [name, lamp] of lightsByName) lamp.setState({ lit: lights[name] > 0.2 });
   }
 
   /**
@@ -281,7 +280,7 @@ import {c130AutopilotPanel} from "./ap_panel.js";
   }
 
   /**
-   * Render all aligned CNI-MU text elements into the screen container.
+   * Render all aligned CNI-MU text elements into `#cni-content`.
    * @param {C130State} state State payload received from the backend WebSocket.
    */
   function renderScreen(state) {
@@ -306,7 +305,7 @@ import {c130AutopilotPanel} from "./ap_panel.js";
     // Skip creating vector elements completely while stream mode is enabled.
     if (liveFeedEnabled) {
       if (lastElementsKey !== "__live__") {
-        Array.from(screenEl.querySelectorAll(".cni-el")).forEach((node) => node.remove());
+        cniContentEl.replaceChildren();
         lastElementsKey = "__live__";
       }
       updateLiveCanvasVisibility();
@@ -315,7 +314,7 @@ import {c130AutopilotPanel} from "./ap_panel.js";
 
     if (!elements.length) {
       if (lastElementsKey !== "") {
-        Array.from(screenEl.querySelectorAll(".cni-el")).forEach((node) => node.remove());
+        cniContentEl.replaceChildren();
         lastElementsKey = "";
       }
       placeholderEl.classList.remove("hidden");
@@ -332,8 +331,6 @@ import {c130AutopilotPanel} from "./ap_panel.js";
       return;
     }
     lastElementsKey = nextElementsKey;
-
-    Array.from(screenEl.querySelectorAll(".cni-el")).forEach((node) => node.remove());
 
     const fragment = document.createDocumentFragment();
     for (const el of elements) {
@@ -391,55 +388,66 @@ import {c130AutopilotPanel} from "./ap_panel.js";
       fragment.appendChild(span);
     }
 
-    screenEl.appendChild(fragment);
+    cniContentEl.replaceChildren(fragment);
     updateLiveCanvasVisibility();
   }
 
   /**
-   * Open (or reopen) the WebSocket connection to the FastAPI backend.
+   * Swap the horizontal placement of the display bank and keypad bank.
+   * @param {boolean} swapped True to place keypad on the left and display on the right.
+   * @param {boolean} [persist=true] Whether to save the preference to localStorage.
    */
-  function connect() {
-    controlSocket.connect();
+  function setPanelsSwapped(swapped, persist = true) {
+    workspaceEl.classList.toggle("swapped", swapped);
+    for (const btn of swapButtons) {
+      btn.setAttribute("aria-pressed", String(swapped));
+    }
+    if (persist) {
+      try {
+        localStorage.setItem(SWAP_STORAGE_KEY, swapped ? "1" : "0");
+      } catch (_err) {
+        // Ignore storage errors in restricted browsing modes.
+      }
+    }
+    requestAnimationFrame(() => updateLiveCanvasVisibility(true));
   }
 
   /**
-   * Wire momentary press/release handlers to all hardware buttons using shared client helpers.
+   * Wire all CNI-MU keypad buttons, the BRT flat rocker, and corner swap keys
+   * using the shared ``mountDefault`` primitive helper.
    */
   function bindHardwareKeys() {
-    for (const el of document.querySelectorAll('[data-key][data-gp-type="button"]')) {
-      if (!(el instanceof HTMLElement)) continue;
-      const key = el.dataset.key;
-      if (!key) continue;
-      /** @param {boolean} pressed Current key contact. */
-      function contact(pressed) {
-        button.setState({state: pressed ? "down" : "up"});
-        sendMsg({type: "key", seat: activeSeat, key, action: pressed ? "press" : "release"});
-      }
-      const button = mount(el, {onPress: () => contact(true), onRelease: () => contact(false)});
-      button.setState({state: "up"});
+    for (const el of document.querySelectorAll('[data-gp-type="button"][data-gp-id^="key-"]')) {
+      if (!(el instanceof HTMLElement) || !el.dataset.gpId) continue;
+      const key = el.dataset.gpId.slice(4);
+      mountDefault(el, (pos) => {
+        sendMsg({ type: "key", seat: activeSeat, key, action: pos === "down" ? "press" : "release" });
+      });
     }
 
-    // Keep the initially pressed contact until lift, even if the finger slides.
-    /** @type {string | undefined} */
-    let key;
-    const rocker = mount(requiredElement(".brt-rocker"), {
-      onPress: (side, event) => {
-        if ((side !== "up" && side !== "down") || !(event.target instanceof Element)) return;
-        key = event.target.closest("[data-key]")?.getAttribute("data-key") ?? undefined;
-        if (!key) return;
-        rocker.setState({state: side});
-        sendMsg({type: "key", seat: activeSeat, key, action: "press"});
-      },
-      onRelease: () => {
-        rocker.setState({state: "center"});
-        if (key) sendMsg({type: "key", seat: activeSeat, key, action: "release"});
-        key = undefined;
-      },
+    // Track which half is held so sliding across sends release then press cleanly.
+    /** @type {string | null} */
+    let heldBrtKey = null;
+    mountDefault(requiredElement('[data-gp-id="brt"]'), (side) => {
+      if (side === "up" || side === "down") {
+        heldBrtKey = side === "up" ? "BRT_UP" : "BRT_DN";
+        sendMsg({ type: "key", seat: activeSeat, key: heldBrtKey, action: "press" });
+      } else if (heldBrtKey) {
+        sendMsg({ type: "key", seat: activeSeat, key: heldBrtKey, action: "release" });
+        heldBrtKey = null;
+      }
     });
-    rocker.setState({state: "center"});
+
+    for (const btn of swapButtons) {
+      mountDefault(btn, (pos) => {
+        if (pos === "down") {
+          setPanelsSwapped(!workspaceEl.classList.contains("swapped"));
+        }
+      });
+    }
   }
 
-  // Seat switcher tabs.
+  // Seat switcher tabs in the shared top bar.
   for (const btn of seatButtons) {
     btn.addEventListener("click", () => {
       const seat = btn.getAttribute("data-seat");
@@ -464,24 +472,9 @@ import {c130AutopilotPanel} from "./ap_panel.js";
     });
   });
 
-  /**
-   * Swap the horizontal placement of the display panel and keypad panel.
-   * @param {boolean} swapped True to place keypad on the left and display on the right.
-   * @param {boolean} [persist=true] Whether to save the preference to localStorage.
-   */
-  function setPanelsSwapped(swapped, persist = true) {
-    if (!workspaceEl) return;
-    workspaceEl.classList.toggle("swapped", swapped);
-    for (const btn of swapButtons) {
-      btn.setAttribute("aria-pressed", String(swapped));
-    }
-    if (persist) {
-      try {
-        localStorage.setItem(SWAP_STORAGE_KEY, swapped ? "1" : "0");
-      } catch (_err) {
-        // Ignore storage errors in restricted browsing modes.
-      }
-    }
+  // One-tap full reload for iPadOS Home Screen PWAs that lack a browser refresh button.
+  if (reloadPageBtn) {
+    reloadPageBtn.addEventListener("click", () => window.location.reload());
   }
 
   // Restore saved panel orientation before connecting.
@@ -491,60 +484,13 @@ import {c130AutopilotPanel} from "./ap_panel.js";
     setPanelsSwapped(false, false);
   }
 
-  // Toggle panel orientation from either corner swap button.
-  for (const btn of swapButtons) {
-    btn.addEventListener("click", () => {
-      const currentlySwapped = Boolean(workspaceEl && workspaceEl.classList.contains("swapped"));
-      setPanelsSwapped(!currentlySwapped);
-    });
-  }
-
-  /**
-   * Show or hide the Autopilot/AFCS strip above the CNI-MU panel.
-   * @param {boolean} visible True to display the AP strip.
-   * @param {boolean} [persist=true] Whether to save the toggle state in localStorage.
-   */
-  function setApVisible(visible, persist = true) {
-    if (stackEl) {
-      stackEl.classList.toggle("ap-hidden", !visible);
-    }
-    if (toggleApBtn) {
-      toggleApBtn.classList.toggle("active-toggle", visible);
-      toggleApBtn.setAttribute("aria-pressed", String(visible));
-    }
-    if (persist) {
-      try {
-        localStorage.setItem(AP_VISIBLE_STORAGE_KEY, visible ? "1" : "0");
-      } catch (_err) {
-        // Ignore storage errors in restricted browsing modes.
-      }
-    }
-    // Recompute live viewport LSK alignment after panel height changes.
-    requestAnimationFrame(() => updateLiveCanvasVisibility(true));
-  }
-
-  try {
-    const savedAp = localStorage.getItem(AP_VISIBLE_STORAGE_KEY);
-    setApVisible(savedAp === null ? true : savedAp === "1", false);
-  } catch (_err) {
-    setApVisible(true, false);
-  }
-
-  if (toggleApBtn) {
-    toggleApBtn.addEventListener("click", () => {
-      const currentlyHidden = Boolean(stackEl && stackEl.classList.contains("ap-hidden"));
-      setApVisible(currentlyHidden);
-    });
-  }
-
   // Keep live LSK button alignment locked to the letterboxed image on resize.
   window.addEventListener("resize", () => updateLiveCanvasVisibility(true));
-  if (typeof ResizeObserver === "function" && screenEl) {
+  if (typeof ResizeObserver === "function") {
     new ResizeObserver(() => updateLiveCanvasVisibility(true)).observe(screenEl);
   }
 
   c130AutopilotPanel.init({ sendMsg, getSeat: () => activeSeat });
-
   bindHardwareKeys();
-  connect();
+  controlSocket.connect();
 })();

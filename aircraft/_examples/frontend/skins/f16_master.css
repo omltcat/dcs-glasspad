@@ -1,0 +1,76 @@
+/* Center the whole assembly, allowing space above and right for labels. */
+.master-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+}
+.master-demo {
+  position: absolute;
+  left: 70%;
+  top: 50%;
+  transform: translate(-81%, -26%);
+  /* Keep a tablet-sized knob when the controls sidebar is hidden. */
+  width: min(22cqw, 18cqh, 7.25rem);
+  aspect-ratio: 1;
+}
+/* Keep the SVG bounds on the pixel grid when rotation reaches a right angle.
+   Older browsers retain the proportional positioning above. */
+@supports (width: round(nearest, 1rem, 1px)) {
+  .master-demo {
+    --diameter: round(nearest, min(22cqw, 18cqh, 7.25rem), 2px);
+    width: var(--diameter);
+    left: round(nearest, 70% - .81 * var(--diameter), 1px);
+    top: round(nearest, 50% - .26 * var(--diameter), 1px);
+    transform: none;
+  }
+}
+.master-demo .gp-strip { font-size: 12cqmin; }
+.master-demo .master-title { --gp-y: -104%; font-size: 16cqmin; }
+.master-labels { --gp-line: 16cqmin; --gp-line-tail: 12cqmin; --gp-gap: 5cqmin; --gp-line-width: 1.5cqmin; }
+
+/* Both images turn. The stationary filters keep the light above left. */
+.f16-master :is(.master-base, .master-grip) {
+  position: absolute;
+  inset: 0;
+  /* Transparent corners of a rotated SVG must not enlarge the filter bounds. */
+  overflow: hidden;
+}
+.f16-master .master-grip {
+  /* Allow the rectangular tail to swing past the disc. Restore the original
+     240-unit artwork inside a fixed 264-unit filter box. */
+  inset: -5%;
+  --gp-shadow-offset: 2cqmin 4cqmin;
+  --gp-shadow-color: #080d17a6;
+}
+.f16-master .master-grip > .gp-svg-layer {
+  inset: calc(100% / 22);
+  width: calc(100% * 10 / 11);
+  height: calc(100% * 10 / 11);
+}
+
+/* The same grip points right along the four FAN detent marks. */
+.fan-demo {
+  position: absolute;
+  left: 27%;
+  top: 50%;
+  transform: translate(-80%, -43%);
+  width: min(13.2cqw, 10.8cqh, 4.35rem);
+  aspect-ratio: 1 / 3.2;
+}
+.fan-selector > .gp-layer-bg {
+  inset: 3% 40%;
+  border-radius: 6cqmin;
+  background: #090b0e;
+  box-shadow: inset 1cqmin 2cqmin 3cqmin #000, 0 1.5cqmin 1cqmin #ffffff38;
+}
+.fan-selector > .gp-layer-dynamic { width: 100%; aspect-ratio: 1; }
+.fan-selector .gp-svg-layer { transform: rotate(90deg); }
+.fan-demo .fan-labels {
+  --gp-x: 54%;
+  --gp-line: 18cqmin;
+  --gp-line-width: 2.5cqmin;
+  --gp-gap: 8cqmin;
+  font-size: 20cqmin;
+}
+.fan-demo .fan-title { --gp-y: -61%; font-size: 26.67cqmin; }

@@ -1,0 +1,67 @@
+/* Annunciator windows, status strips, and SVG turn chevrons. */
+.c130-flight .window {
+  --gp-cap-bg: #0d1115;
+  --gp-radius: 6cqh;
+  --gp-elevation: -0.7;
+  --gp-light-color: var(--lit-green);
+  --gp-light-bg: #0b2012;
+  --gp-text-glow: 0 0 12cqh rgb(52 224 88 / .65);
+  color: #253429;
+}
+.c130-flight .amber {
+  --gp-light-color: #f5b942;
+  --gp-light-bg: #241608;
+  --gp-text-glow: 0 0 12cqh rgb(255 224 150 / .65);
+  color: #3a2d1f;
+}
+.c130-flight .window .gp-layer-content > span {
+  display: grid;
+  place-items: center;
+  font: 600 38cqh/1 var(--font-key-cond);
+  white-space: nowrap;
+  letter-spacing: .02em;
+}
+.c130-flight .status .gp-layer-content > span { font-size: 68cqh; letter-spacing: .1em; }
+.c130-flight .lens-strip {
+  --gp-cap-bg: #15261a;
+  --gp-radius: 6cqh;
+  --gp-elevation: -0.5;
+  --gp-light-bg: var(--lit-green);
+  --gp-outer-glow: 0 0 50cqh rgb(52 224 88 / .65);
+}
+.c130-flight .chevron {
+  --gp-shape-glow: drop-shadow(0 0 10cqh rgb(52 224 88 / .9));
+}
+
+/* The display renderer owns the cells and decimal. */
+.c130-flight .readout {
+  --gp-display-bg: #040b0c;
+  --gp-elevation: -0.7;
+  --gp-display-font: var(--font-seven-seg);
+  --gp-display-color: #70eaff;
+  --gp-display-glow: 0 0 6cqh #4ddfff77;
+  --gp-display-size: calc(13.5 * var(--gp-unit));
+  --gp-cell-width: calc(13 * var(--gp-unit));
+  --gp-decimal-bottom: 19cqh;
+  --gp-inactive-glyph: "8";
+  --gp-inactive-color: #102124;
+  --gp-radius: calc(2 * var(--gp-unit));
+}
+.c130-flight .emerald {
+  --gp-display-color: #70ff85;
+  --gp-display-glow: 0 0 6cqh #68ff8866;
+  --gp-inactive-color: #0e2116;
+}
+.c130-flight .monitor {
+  --gp-screen-bg: #040b06;
+  --gp-screen-fit: contain;
+  --gp-radius: calc(3.5 * var(--gp-unit));
+  --gp-elevation: -1.5;
+}
+.c130-flight .monitor .gp-layer-bg {
+  display: grid;
+  place-items: center;
+  font: bold 4.1cqw/1 var(--font-display);
+  color: #24ae46;
+  letter-spacing: .05em;
+}

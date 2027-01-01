@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+  <!-- One complete repeat, from the recessed groove to the trailing edge. -->
+  <g transform="translate(100 0) rotate(90)">
+    <path fill="#263343" d="M0 0H100V100H0Z"/>
+    <path fill="#adbacb" d="M0 12.5H100V22H0Z"/>
+    <path fill="#74849b" d="M0 21.5H100V84H0Z"/>
+    <path fill="#46556c" d="M0 83H100V100H0Z"/>
+  </g>
+</svg>

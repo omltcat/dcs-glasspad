@@ -1,5 +1,9 @@
 # AGENTS.md — AI Contributor Instructions for DCS GlassPad
 
+For aircraft UI work, start with the [panel walkthrough](docs/UI_GETTING_STARTED.md), [behavior API](docs/UI_PRIMITIVES.md) and [visual catalog](docs/UI_PRIMITIVE_VISUALS.md). Match the closest [Studio example](aircraft/_examples/studio/panels.html) to its [skin](aircraft/_examples/frontend/skins/) and verify against the [current library](frontend/shared/primitives.js). Keep example-only paths out of live aircraft.
+
+**Before writing control CSS or JavaScript**, check the [customization table](docs/UI_PRIMITIVE_VISUALS.md#what-to-configure-in-the-shared-library). Configure the existing layers, CSS properties and `data-gp-*` attributes first. Keep dimensions, artwork, typography and simulator mappings in the aircraft. Do not duplicate cap motion, switch shadows, lighting, wear, selector positioning, drum travel or digit formatting. Check the matching shared stylesheet and runtime before concluding a setting is missing.
+
 Read this file before modifying this repository or adding a new DCS aircraft module.  
 For the full step-by-step specification and working templates, see **[docs/ADDING_AIRCRAFT.md](docs/ADDING_AIRCRAFT.md)**.
 
@@ -9,11 +13,12 @@ DCS GlassPad separates **shared core infrastructure** from **self-contained airc
 
 - **Shared core (do NOT put aircraft-specific logic here):**
   - `backend/` — FastAPI server (`app.py`), UDP bridge (`dcs_bridge.py`), plugin contracts (`aircraft_base.py`), auto-discovery registry (`registry.py`), single-point-of-access DCS file manager (`dcs_manager.py`), screen capture & MonitorSetup parser (`screen_capture.py`), live viewport PNG streamer (`viewport_stream.py`), Virtual Display manager (`vdd_manager.py`), generic `list_indication()` parser (`protocol.py`), config/paths (`config.py`), launcher GUI (`gui.py`), and EN/ZH strings (`i18n.py`).
-  - `frontend/shared/` — Offline fonts & shared CSS tokens (`base.css`) and reusable browser helpers (`client.js` → `window.GlassPad`).
+  - `frontend/shared/` — Offline fonts & shared CSS tokens (`base.css`), reusable browser helpers (`client.js` → `window.GlassPad`), and the standardized UI primitive library (`primitives.css`, `primitives.js`, and `primitives/` — covering Layer-3 `.gp-shell`/`.gp-topbar`/`.gp-stage`, Layer-2 `.gp-panel`/`.gp-plate`, GP units, `--gp-elevation`, `--gp-wear`, and all controls).
+  - `panel_studio/` — Isolated browser workbench for previewing and inspecting aircraft Studio Packs (`serve_studio.py`).
   - `lua/` — Global DCS export runner (`dcs_glasspad_export.lua`), network config (`dcs_glasspad_config.lua`), and shared Lua 5.1 utilities (`lib/common.lua`).
   - `run_server.py` and `build.py` — CLI launcher and PyInstaller packager.
 - **Self-contained aircraft modules (`aircraft/<id>/`):**
-  - Every aircraft lives exclusively inside `aircraft/<id>/` with its own `__init__.py`, `module.py`, `lua/<id>.lua`, `frontend/`, optional `data/`, and optional `tools/`.
+  - Every aircraft lives exclusively inside `aircraft/<id>/` with a thin `__init__.py` re-exporting `get_module()`, `backend/` (Python plugin, commands, protocol, schema), `lua/<id>.lua`, `frontend/` (single-source-of-truth `index.html` containing `<template>`, skins, SVGs, `app.js`), `studio/pack.json`, optional `data/`, and optional `tools/`.
   - Reference implementation: **`aircraft/c130j/`**.
 
 When you drop a valid `aircraft/<id>/` package into the repo, it is automatically discovered by `backend/registry.py`, mounted by `backend/app.py`, routed by `backend/dcs_bridge.py`, managed by `backend/dcs_manager.py`, shown in `backend/gui.py`, and bundled by `build.py`. **In almost all cases, adding a new aircraft requires zero edits to core files.**
@@ -37,10 +42,13 @@ When you drop a valid `aircraft/<id>/` package into the repo, it is automaticall
    - Indication parsing: `backend.protocol.parse_list_indication(raw, meta_decoder=...)`.
    - Screen capture & MonitorSetup parsing: `backend.screen_capture` (`ViewportRect`, `CapturedStrip`, `Win32DcsCapturer`, `find_monitor_setup_file`, `parse_monitor_setup_viewports`).
    - Outbound DCS actions: call the injected `send_cmd(device_id, cmd_id, value, count=1)` callback (do not open UDP sockets in aircraft code).
-   - Frontend: include `/static/shared/base.css` and `/static/shared/client.js`, and use `window.GlassPad.createSocket("/aircraft/<id>/ws", ...)`, `createLiveStream("/aircraft/<id>/ws/stream", ...)`, and `bindMomentaryButtons(...)`.
+   - Frontend: reuse `/static/shared/base.css`, `/static/shared/primitives.css`, `/static/shared/client.js`, and `/static/shared/primitives.js` (`mountDefault`, `mount`, `sync`). Follow [docs/UI_PRIMITIVES.md](docs/UI_PRIMITIVES.md) and [docs/UI_PRIMITIVE_VISUALS.md](docs/UI_PRIMITIVE_VISUALS.md):
+     - **Use the shared primitive library instead of custom CSS controls.** Configure `--gp-bevel`, `--gp-elevation`, `--gp-wear`, `--gp-radius`, and `--gp-cap-bg` tokens rather than writing custom button/rocker/switch shadows, bevel borders, or drag logic.
+     - **Prefer static SVGs over CSS-drawn shapes and non-ASCII Unicode symbols** (arrows, dots, boxes, sculpted frames). Bundle only clean, shadow-free SVGs and let `--gp-elevation` / `.gp-cast-shadow` handle depth.
+     - **Use one HTML source of truth** by keeping `<template id="...">` inside `aircraft/<id>/frontend/index.html` and pointing `aircraft/<id>/studio/pack.json`'s `"templates"` at `"/aircraft/<id>/static/index.html"`.
 5. **Maintain fixed aspect ratio & uniform panel scaling.**
    - Every aircraft cockpit panel **must** keep a strict fixed aspect ratio and scale **all** internal elements uniformly together so it looks identical on every tablet and screen size — just proportionally bigger or smaller, with zero scrolling and no layout reflow.
-   - Follow the pattern in `aircraft/c130j/frontend/styles.css`: compute a single panel scale variable with `min(...)` against `100vw` and `100dvh` (accounting for `env(safe-area-inset-*)` and the slim top bar), apply `container-type: size` on the panel container, and size internal fonts, padding, gaps, radii, buttons, and icons with container-relative units (`cqw` / `cqh`, `%`, `calc(var(--panel-h) * ...)`, or SVG `viewBox`) instead of fixed `px` / `rem` values.
+   - Wrap the page in the shared Layer-3 `.gp-shell` (with optional `.gp-topbar`) and `.gp-stage`, declare `--gp-aspect` on the outer Layer-2 `.gp-panel` (default `--gp-units: 1000`), and lay out internal banks/controls with **CSS Grid and Flexbox** sized in GP units (`var(--gp-unit)`), `cqw`/`cqh`/`cqmin`, `%`, or SVG `viewBox` — avoid hardcoded `%` absolute coordinates and fixed `px`/`rem` inside panels. Keep intermediate row/column wrappers as plain `<div>`s (not `.gp-panel`) so `--gp-unit` resolves from the outermost `.gp-panel`. See `aircraft/c130j/frontend/skins/cockpit/flight.css`.
 6. **Respect DCS Lua 5.1 constraints.**
    - DCS embeds Lua 5.1 (no `goto`, no bitwise operators `& | ~ << >>`, use `%z` instead of literal `\000` in patterns).
    - Guard all DCS API lookups with `type(...) == ...` and wrap device/export calls in `pcall`.
@@ -56,7 +64,7 @@ When you drop a valid `aircraft/<id>/` package into the repo, it is automaticall
 8. **Maintain documentation, packaging, and repo hygiene.**
    - Add clear human-readable comments and docstrings (`Args` / `Returns` / `Raises` in Python, JSDoc in JS, LuaLS `---` annotations in Lua).
    - Do **not** commit hardcoded smoke test scripts into the repo; put temporary verification scripts outside the repo (or in a scratch folder ignored by git).
-   - Remember that `build.py` automatically bundles `aircraft/<id>/*.py`, `data/`, `frontend/`, and `lua/`. Put developer-only build/capture scripts inside `aircraft/<id>/tools/`.
+   - Remember that `build.py` automatically bundles `aircraft/<id>/**/*.py` (recursing into subpackages like `backend/`), `data/`, `frontend/`, and `lua/`. Put developer-only build/capture scripts inside `aircraft/<id>/tools/`.
    - **Important:** Always verify changes against the repository's configured Python environment (never system default Python or conda `base`).
 
 ## Mandatory Verification Checklist

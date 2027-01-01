@@ -11,58 +11,73 @@
   <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png" />
   <link rel="icon" href="/static/icons/favicon-32.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <title>GlassPad Panel Studio — Primitive Visual Workbench</title>
+  <title>GlassPad Panel Studio</title>
   <link rel="stylesheet" href="/static/shared/base.css" />
   <link rel="stylesheet" href="./studio.css" />
 </head>
 <body>
   <div class="app-shell" id="app-shell">
+    <!-- Single-row navigation: choose pack/aircraft + choose panel -->
     <header class="top-bar">
       <div class="top-left">
         <div class="status-pill"><span class="status-dot connected"></span><span class="brand-text">PANEL STUDIO</span></div>
         <select id="pack-select" class="pack-select" aria-label="Studio pack"></select>
-        <button class="util-btn icon-btn" type="button" id="reload-pack-btn" title="Reload pack list and active pack" aria-label="Reload active pack">↻</button>
+        <button class="util-btn icon-btn" type="button" id="reload-pack-btn" title="Reload Panel Studio" aria-label="Reload Panel Studio">↻</button>
       </div>
 
-      <nav class="seat-tabs" aria-label="Primitive types">
-        <button class="seat-btn prim-tab active" type="button" data-prim="marks" aria-pressed="true">MARKS</button>
-        <button class="seat-btn prim-tab" type="button" data-prim="button" aria-pressed="false">BUTTON</button>
-        <button class="seat-btn prim-tab" type="button" data-prim="rocker" aria-pressed="false">ROCKER</button>
-        <button class="seat-btn prim-tab" type="button" data-prim="switch" aria-pressed="false">SWITCH</button>
-        <button class="seat-btn prim-tab" type="button" data-prim="lamp" aria-pressed="false">LAMP</button>
-        <button class="seat-btn prim-tab" type="button" data-prim="screen" aria-pressed="false">SCREEN</button>
-        <button class="seat-btn prim-tab" type="button" data-prim="fixed_display" aria-pressed="false">DIGITS</button>
-      </nav>
+      <nav class="seat-tabs" id="panel-tabs" aria-label="Panels"></nav>
 
       <div class="top-actions">
-        <button class="util-btn" type="button" id="context-btn" aria-pressed="false" disabled>CONTEXT</button>
-        <button class="util-btn active-toggle" type="button" id="controls-btn" aria-pressed="true">CONTROLS</button>
+        <select id="viewport-select" class="viewport-select" aria-label="Simulated screen aspect">
+          <option value="fit">Fit</option>
+          <option value="ipad_4_3">iPad 4:3</option>
+          <option value="tablet_16_10">Tablet 16:10</option>
+          <option value="desktop_16_9">16:9</option>
+          <option value="portrait_3_4">Portrait 3:4</option>
+        </select>
+        <button class="util-btn active-toggle" type="button" id="controls-btn" aria-pressed="true">INSPECTOR</button>
       </div>
     </header>
 
     <main class="studio-main">
-      <!-- Isolated preview stage -->
-      <section class="stage-column" aria-label="Interactive preview stage">
+      <!-- Isolated panel stage -->
+      <section class="stage-column" aria-label="Interactive panel stage">
         <div class="stage-card">
           <div class="stage-card-head">
             <div class="head-title-group">
               <h2 id="stage-title">Loading Studio Pack…</h2>
               <span class="stage-hint" id="stage-hint"></span>
             </div>
-            <div class="specimen-tabs hidden" id="specimen-tabs" role="tablist" aria-label="Specimens"></div>
           </div>
 
           <div class="stage-frame-wrap">
-            <iframe id="stage-frame" class="stage-frame" src="./stage.html" title="Interactive preview stage"></iframe>
+            <iframe id="stage-frame" class="stage-frame" src="./stage.html" title="Interactive panel stage"></iframe>
           </div>
 
           <div class="telemetry-strip hidden" id="telemetry-strip" aria-live="polite"></div>
         </div>
       </section>
 
-      <!-- Right sidebar: Generic per-primitive inspector controls -->
-      <aside class="controls-column" aria-label="Developer visual controls">
-        <!-- Button controls -->
+      <!-- Right sidebar: last-touched primitive inspector + stage tools -->
+      <aside class="controls-column" aria-label="Primitive inspector">
+        <div class="ctrl-group inspector-head">
+          <div class="ctrl-head">
+            <h3>Selected Control</h3>
+            <span class="type-badge hidden" id="control-type-badge"></span>
+          </div>
+          <select id="control-select" class="full-select" aria-label="Selected control"></select>
+          <div class="checks-grid">
+            <label class="toggle-row"><input type="checkbox" id="chk-highlight-selected" checked /><span>Selection outline</span></label>
+            <label class="toggle-row"><input type="checkbox" id="chk-show-all-bounds" /><span>All bounds</span></label>
+          </div>
+          <div class="inspector-actions">
+            <button type="button" class="mini-btn" id="btn-reset-skin">Reset to skin</button>
+            <button type="button" class="mini-btn" id="btn-copy-css">Copy CSS</button>
+            <span class="stage-hint" id="copy-css-status" role="status"></span>
+          </div>
+        </div>
+
+        <!-- Button inspector -->
         <section class="ctrl-panel hidden" data-ctrl-panel="button">
           <div class="ctrl-group">
             <h3>Interaction Mode</h3>
@@ -72,7 +87,7 @@
             </div>
             <label class="toggle-row">
               <input type="checkbox" id="chk-hold-down" />
-              <span>Force <code>data-gp-state="down"</code> (inspect)</span>
+              <span>Force <code>data-gp-state="down"</code></span>
             </label>
           </div>
 
@@ -118,32 +133,13 @@
             </label>
             <label class="toggle-row highlight-row">
               <input type="checkbox" id="chk-down-override" />
-              <span>Enable <code>down_override</code> SVG (stationary)</span>
+              <span>Enable <code>down_override</code> SVG</span>
             </label>
           </div>
-
-          <div class="ctrl-group">
-            <h3>Layer Visibility &amp; Bounds</h3>
-            <div class="checks-grid">
-              <label class="toggle-row"><input type="checkbox" id="vis-bg" checked /><span>Static BG</span></label>
-              <label class="toggle-row"><input type="checkbox" id="vis-face" checked /><span>Face / Override</span></label>
-              <label class="toggle-row"><input type="checkbox" id="vis-markings" checked /><span>Markings</span></label>
-              <label class="toggle-row"><input type="checkbox" id="vis-illuminated" checked /><span>Illuminated</span></label>
-              <label class="toggle-row"><input type="checkbox" id="chk-bounds" /><span>Show layer bounds</span></label>
-            </div>
-          </div>
-
-          <div class="ctrl-group">
-            <h3>Specimen Scale</h3>
-            <label class="slider-row">
-              <span>Hero button size</span>
-              <input type="range" id="sld-size" min="56" max="240" step="2" value="168" />
-              <code id="val-size">168px</code>
-            </label>
-          </div>
+          <div class="ctrl-stack" data-extra-settings></div>
         </section>
 
-        <!-- Rocker controls -->
+        <!-- Rocker inspector -->
         <section class="ctrl-panel hidden" data-ctrl-panel="rocker">
           <div class="ctrl-group">
             <h3>Interaction Mode</h3>
@@ -151,9 +147,7 @@
               <button class="seg-btn active" type="button" data-rocker-mode="spring">Spring-back</button>
               <button class="seg-btn" type="button" data-rocker-mode="latch">Latch</button>
             </div>
-            <div class="ctrl-head">
-              <span class="stage-hint">Force state (inspect)</span>
-            </div>
+            <div class="ctrl-head"><span class="stage-hint">Force state (inspect)</span></div>
             <div class="seg-group seg-4" role="group" aria-label="Force rocker state">
               <button class="seg-btn active" type="button" data-force-rocker="auto">Auto</button>
               <button class="seg-btn" type="button" data-force-rocker="up">up</button>
@@ -188,30 +182,43 @@
               <code id="val-rocker-feather">10%</code>
             </label>
           </div>
+          <div class="ctrl-stack" data-extra-settings></div>
+        </section>
 
+        <!-- Switch inspector -->
+        <section class="ctrl-panel hidden" data-ctrl-panel="switch">
           <div class="ctrl-group">
-            <h3>Layer Visibility &amp; Bounds</h3>
-            <div class="checks-grid">
-              <label class="toggle-row"><input type="checkbox" id="rvis-bg" checked /><span>Static BG</span></label>
-              <label class="toggle-row"><input type="checkbox" id="rvis-face" checked /><span>Dynamic Face</span></label>
-              <label class="toggle-row"><input type="checkbox" id="rvis-markings" checked /><span>Markings</span></label>
-              <label class="toggle-row"><input type="checkbox" id="chk-rocker-bounds" /><span>Show layer bounds</span></label>
+            <div id="switch-travel-group">
+              <h3>Switch travel</h3>
+              <div class="seg-group">
+                <button type="button" class="seg-btn" id="two-way" aria-pressed="false">Two positions</button>
+                <button type="button" class="seg-btn active" id="three-way" aria-pressed="true">Three positions</button>
+              </div>
+            </div>
+            <div id="switch-4way-group" class="hidden">
+              <h3>4-way return</h3>
+              <div class="seg-group">
+                <button type="button" class="seg-btn active" id="sw-spring-on" aria-pressed="true">Spring return</button>
+                <button type="button" class="seg-btn" id="sw-spring-off" aria-pressed="false">Latch</button>
+              </div>
+            </div>
+            <h3>Position</h3>
+            <div class="seg-group seg-3" id="switch-pos-linear">
+              <button type="button" class="seg-btn" data-toggle-slot="first" data-toggle-state="up">Up</button>
+              <button type="button" class="seg-btn" data-toggle-slot="center" data-toggle-state="center">Center</button>
+              <button type="button" class="seg-btn" data-toggle-slot="last" data-toggle-state="down">Down</button>
+            </div>
+            <div class="seg-group seg-5 hidden" id="switch-pos-4way">
+              <button type="button" class="seg-btn" data-toggle-state="up">Up</button>
+              <button type="button" class="seg-btn" data-toggle-state="down">Down</button>
+              <button type="button" class="seg-btn" data-toggle-state="left">Left</button>
+              <button type="button" class="seg-btn" data-toggle-state="right">Right</button>
+              <button type="button" class="seg-btn" data-toggle-state="center">Center</button>
             </div>
           </div>
 
-          <div class="ctrl-group">
-            <h3>Specimen Scale</h3>
-            <label class="slider-row">
-              <span>Rocker length</span>
-              <input type="range" id="sld-rocker-h" min="80" max="260" step="2" value="180" />
-              <code id="val-rocker-h">180px</code>
-            </label>
-          </div>
-        </section>
-
-        <!-- Switch controls -->
-        <section class="ctrl-panel hidden" data-ctrl-panel="switch">
-          <div class="ctrl-group">
+          <div class="ctrl-group" id="switch-layout-group">
+            <h3>Label Layout Preset</h3>
             <label class="ctrl-head">Markings
               <select id="switch-labels">
                 <option value="side">Side labels</option>
@@ -230,22 +237,6 @@
               </label>
               <label class="toggle-row"><input id="switch-lines" type="checkbox" /><span>Lines</span></label>
             </div>
-            <h3>Switch travel</h3>
-            <div class="seg-group">
-              <button type="button" class="seg-btn" id="two-way" aria-pressed="false">Two positions</button>
-              <button type="button" class="seg-btn active" id="three-way" aria-pressed="true">Three positions</button>
-            </div>
-            <h3>Position</h3>
-            <div class="seg-group seg-3">
-              <button type="button" class="seg-btn" data-toggle-slot="first" data-toggle-state="up">Up</button>
-              <button type="button" class="seg-btn" data-toggle-slot="center" data-toggle-state="center">Center</button>
-              <button type="button" class="seg-btn" data-toggle-slot="last" data-toggle-state="down">Down</button>
-            </div>
-            <label class="slider-row">
-              <span>Height</span>
-              <input id="toggle-height" type="range" min="48" max="384" value="320" />
-              <span></span>
-            </label>
           </div>
 
           <div class="ctrl-group">
@@ -265,37 +256,37 @@
             <label class="toggle-row"><input type="checkbox" id="sync-reject" /><span>Reject requests</span></label>
             <button type="button" class="seg-btn standalone-btn" id="sync-external">Move in game</button>
             <output id="sync-status" class="stage-hint" aria-live="polite"></output>
-            <h3>Layers</h3>
-            <div class="checks-grid">
-              <label class="toggle-row"><input type="checkbox" id="toggle-base" checked /><span>Static base</span></label>
-              <label class="toggle-row"><input type="checkbox" id="toggle-shaft" checked /><span>Dynamic shaft</span></label>
-              <label class="toggle-row"><input type="checkbox" id="toggle-bounds" /><span>Show bounds</span></label>
-            </div>
           </div>
+          <div class="ctrl-stack" data-extra-settings></div>
         </section>
 
-        <!-- Lamp controls -->
-        <section class="ctrl-panel hidden" data-ctrl-panel="fixed_display">
-          <div class="ctrl-group">
-            <div class="ctrl-head"><h3>Readout</h3><button type="button" class="mini-btn" id="fixed-reset">Reset</button></div>
-            <label class="ctrl-head">Incoming value <input id="fixed-input" type="text" autocomplete="off" spellcheck="false"></label>
-            <label class="ctrl-head">Format <select id="fixed-format"><option value="number">Number</option><option value="text">Text</option></select></label>
-            <label class="ctrl-head">Cells <input type="number" min="1" max="12" id="fixed-count"></label>
-            <label class="ctrl-head">Alignment <select id="fixed-align"><option>right</option><option>left</option><option>center</option></select></label>
-            <label class="ctrl-head">Padding <select id="fixed-pad"><option>zero</option><option>blank</option></select></label>
-            <label class="ctrl-head">Decimal places <select id="fixed-places"><option>auto</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-            <label class="ctrl-head">Decimal point <select id="fixed-mode"><option value="between">Between cells</option><option value="cell">Full cell</option><option value="none">Omit from digits</option></select></label>
+        <!-- Dial inspector -->
+        <section class="ctrl-panel hidden" data-ctrl-panel="dial">
+          <div class="ctrl-group" id="dial-bounded">
+            <h3>Dial</h3>
+            <label class="slider-row"><span>Value</span><input id="dial-value" type="range" step="any"><code id="dial-reading"></code></label>
+            <div class="ctrl-head"><span>Range</span><code id="dial-limits"></code></div>
           </div>
-          <div class="ctrl-group">
-            <h3>Appearance</h3>
-            <label class="ctrl-head">Font <select id="fixed-font"><option value="">Skin default</option><option value="var(--font-seven-seg)">Seven segment</option><option value="var(--font-dot-square)">Square dots</option><option value="var(--font-dot-round)">Round dots</option><option value="var(--font-fourteen-seg)">14 segment</option><option value="var(--font-sixteen-seg)">16 segment</option><option value="var(--font-display)">Monospace</option></select></label>
-            <label class="slider-row">Brightness<input type="range" min="0" max="100" id="fixed-light"><code></code></label>
-            <label class="slider-row">Cell gap<input type="range" min="0" max="18" id="fixed-gap"><code></code></label>
-            <label class="slider-row">Rib width<input type="range" min="0" max="15" id="fixed-rib"><code></code></label>
-            <label class="toggle-row"><input type="checkbox" id="fixed-ghost">Inactive segments</label>
-            <label class="toggle-row"><input type="checkbox" id="fixed-frame">Individual frames</label>
-          </div>
+          <div id="dial-settings" class="ctrl-stack"></div>
         </section>
+
+        <section class="ctrl-panel hidden" data-ctrl-panel="encoder">
+          <div class="ctrl-group">
+            <h3>Encoder</h3>
+            <div class="ctrl-head"><span>Net clicks</span><code id="encoder-clicks">0</code></div>
+          </div>
+          <div id="encoder-settings" class="ctrl-stack"></div>
+        </section>
+
+        <section class="ctrl-panel hidden" data-ctrl-panel="selector">
+          <div class="ctrl-group">
+            <h3>Selector</h3>
+            <div id="selector-positions" style="display:contents"></div>
+          </div>
+          <div class="ctrl-stack" data-extra-settings></div>
+        </section>
+
+        <!-- Lamp inspector -->
         <section class="ctrl-panel hidden" data-ctrl-panel="lamp">
           <div class="ctrl-group">
             <div class="ctrl-head"><h3>Lighting</h3><button class="mini-btn" id="lamp-reset" type="button">Reset</button></div>
@@ -304,36 +295,63 @@
               <button class="seg-btn" type="button" id="lamp-on">On</button>
             </div>
             <label class="slider-row"><span>Brightness</span><input id="lamp-level" type="range" min="0" max="100" value="100" /><code id="lamp-percent">100%</code></label>
-            <label class="toggle-row"><input type="checkbox" checked id="lamp-fill" /><span>Lens illumination</span></label>
+            <label class="toggle-row"><input type="checkbox" id="lamp-apply-all" /><span>Apply to all lamps on panel</span></label>
+            <div class="checks-grid">
+              <label class="toggle-row"><input type="checkbox" checked id="lamp-fill" /><span>Lens fill</span></label>
+              <label class="toggle-row"><input type="checkbox" checked id="lamp-text" /><span>Text glow</span></label>
+              <label class="toggle-row"><input type="checkbox" checked id="lamp-shape" /><span>Symbol glow</span></label>
+              <label class="toggle-row"><input type="checkbox" checked id="lamp-spill" /><span>Outer glow</span></label>
+            </div>
           </div>
-          <div class="ctrl-group">
-            <label class="toggle-row"><input type="checkbox" checked id="lamp-text" /><span>Text glow</span></label>
-            <label class="slider-row"><span>Strength</span><input type="range" data-glow="text-strength" min="0" max="100" value="65" /><code>65%</code></label>
-            <label class="slider-row"><span>Spread</span><input type="range" data-glow="text-spread" min="0" max="200" value="100" /><code>100%</code></label>
+
+          <div id="lamp-glow-vars-wrap" class="ctrl-stack hidden">
+            <div class="ctrl-group">
+              <h3>Text glow</h3>
+              <label class="slider-row"><span>Strength</span><input type="range" data-glow="text-strength" min="0" max="100" value="65" /><code>65%</code></label>
+              <label class="slider-row"><span>Spread</span><input type="range" data-glow="text-spread" min="0" max="200" value="100" /><code>100%</code></label>
+            </div>
+            <div class="ctrl-group">
+              <h3>Symbol glow</h3>
+              <label class="slider-row"><span>Strength</span><input type="range" data-glow="shape-strength" min="0" max="100" value="90" /><code>90%</code></label>
+              <label class="slider-row"><span>Spread</span><input type="range" data-glow="shape-spread" min="0" max="200" value="100" /><code>100%</code></label>
+            </div>
+            <div class="ctrl-group">
+              <h3>Outer glow</h3>
+              <label class="slider-row"><span>Strength</span><input type="range" data-glow="spill-strength" min="0" max="100" value="65" /><code>65%</code></label>
+              <label class="slider-row"><span>Spread</span><input type="range" data-glow="spill-spread" min="0" max="200" value="100" /><code>100%</code></label>
+            </div>
           </div>
-          <div class="ctrl-group">
-            <label class="toggle-row"><input type="checkbox" checked id="lamp-shape" /><span>Symbol glow</span></label>
-            <label class="slider-row"><span>Strength</span><input type="range" data-glow="shape-strength" min="0" max="100" value="90" /><code>90%</code></label>
-            <label class="slider-row"><span>Spread</span><input type="range" data-glow="shape-spread" min="0" max="200" value="100" /><code>100%</code></label>
-          </div>
-          <div class="ctrl-group">
-            <label class="toggle-row"><input type="checkbox" checked id="lamp-spill" /><span>Outer glow</span></label>
-            <label class="slider-row"><span>Strength</span><input type="range" data-glow="spill-strength" min="0" max="100" value="65" /><code>65%</code></label>
-            <label class="slider-row"><span>Spread</span><input type="range" data-glow="spill-spread" min="0" max="200" value="100" /><code>100%</code></label>
-          </div>
+          <div class="ctrl-stack" data-extra-settings></div>
         </section>
 
-        <!-- Marks controls -->
-        <section class="ctrl-panel hidden" data-ctrl-panel="marks">
+        <!-- Fixed display inspector -->
+        <section class="ctrl-panel hidden" data-ctrl-panel="fixed_display">
           <div class="ctrl-group">
-            <h3>Markings</h3>
-            <label class="slider-row"><span>Label gap</span><input id="mark-gap" type="range" min="0" max="25" value="10" /><code id="gap-value">10%</code></label>
-            <label class="toggle-row"><input id="mark-lines" type="checkbox" checked /><span>Connecting lines</span></label>
-            <label class="toggle-row"><input id="mark-bounds" type="checkbox" /><span>Show touch areas</span></label>
+            <h3>Readout</h3>
+            <label class="ctrl-head"><span>Value</span><input id="fixed-input" type="text" autocomplete="off" spellcheck="false" /></label>
+            <label class="ctrl-head"><span>Format</span><select id="fixed-format"><option value="number">Number</option><option value="text">Text</option></select></label>
+            <label class="ctrl-head"><span>Cells</span><input type="number" min="1" max="12" id="fixed-count" /></label>
+            <label class="ctrl-head"><span>Alignment</span><select id="fixed-align"><option>right</option><option>left</option><option>center</option></select></label>
+            <label class="ctrl-head"><span>Padding</span><select id="fixed-pad"><option>zero</option><option>blank</option></select></label>
+            <label class="ctrl-head"><span>Sign</span><select id="fixed-sign"><option value="">Negative only</option><option value="always">Always (+ / -)</option><option value="reserved">Reserved space</option></select></label>
+            <label class="ctrl-head"><span>Decimal places</span><select id="fixed-places"><option>auto</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+            <label class="ctrl-head"><span>Decimal point</span><select id="fixed-mode"><option value="between">Between cells</option><option value="cell">Full cell</option><option value="none">Omit from digits</option></select></label>
           </div>
+          <div class="ctrl-group">
+            <h3>Appearance</h3>
+            <label class="ctrl-head"><span>Font</span><select id="fixed-font"><option value="">Skin default</option><option value="var(--font-seven-seg)">Seven segment</option><option value="var(--font-dot-square)">Square dots</option><option value="var(--font-dot-round)">Round dots</option><option value="var(--font-fourteen-seg)">14 segment</option><option value="var(--font-sixteen-seg)">16 segment</option><option value="var(--font-display)">Monospace</option></select></label>
+            <label class="slider-row"><span>Brightness</span><input type="range" min="0" max="100" id="fixed-light" /><code></code></label>
+            <label class="slider-row"><span>Cell gap</span><input type="range" min="0" max="18" id="fixed-gap" /><code></code></label>
+            <label class="slider-row"><span>Rib width</span><input type="range" min="0" max="15" id="fixed-rib" /><code></code></label>
+            <div class="checks-grid">
+              <label class="toggle-row"><input type="checkbox" id="fixed-ghost" /><span>Inactive segments</span></label>
+              <label class="toggle-row"><input type="checkbox" id="fixed-frame" /><span>Cell frames</span></label>
+            </div>
+          </div>
+          <div class="ctrl-stack" data-extra-settings></div>
         </section>
 
-        <!-- Screen controls -->
+        <!-- Screen inspector -->
         <section class="ctrl-panel hidden" data-ctrl-panel="screen">
           <div class="ctrl-group hidden" id="screen-modes-group">
             <h3>Display Mode</h3>
@@ -359,6 +377,7 @@
           </div>
           <div class="ctrl-group">
             <h3>Blend mode</h3>
+            <label class="ctrl-head"><span>Background</span><select data-screen-blend="bg"></select></label>
             <label class="ctrl-head"><span>Media</span><select data-screen-blend="media"></select></label>
             <label class="ctrl-head"><span>Content</span><select data-screen-blend="content"></select></label>
             <label class="ctrl-head"><span>Overlay</span><select data-screen-blend="overlay"></select></label>
@@ -369,21 +388,38 @@
             <label class="slider-row"><span>Contrast</span><input type="range" data-screen-filter="contrast" min="0" max="200" value="100" /><code>100%</code></label>
             <label class="slider-row"><span>Saturation</span><input type="range" data-screen-filter="saturate" min="0" max="200" value="100" /><code>100%</code></label>
           </div>
+          <div class="ctrl-stack" data-extra-settings></div>
         </section>
 
-        <!-- Shared backdrop & CSS token export tools -->
+        <!-- Fallback inspector for future primitive types -->
+        <section class="ctrl-panel hidden" data-ctrl-panel="generic">
+          <div class="ctrl-group">
+            <h3>Primitive</h3>
+            <p class="stage-hint" id="generic-desc"></p>
+            <div id="generic-gauge-wrap" class="hidden">
+              <label class="slider-row"><span>Value</span><input type="range" id="generic-gauge-value" min="0" max="1" step="0.01" value="0.5" /><code id="generic-gauge-code">0.50</code></label>
+            </div>
+          </div>
+          <div class="ctrl-stack" data-extra-settings></div>
+        </section>
+
+        <!-- Universal shared inspector sections: Layers Tree, Dynamic Lighting, Panel Markings -->
+        <div id="shared-inspector-sections" class="ctrl-stack"></div>
+
+        <!-- Shared panel & stage tools -->
         <div class="ctrl-group stage-tools-group">
           <div class="ctrl-head">
-            <h3>Stage Backdrop</h3>
+            <h3>Stage &amp; Backdrop</h3>
             <button class="mini-btn" type="button" id="stage-bg-reset">Reset</button>
           </div>
+          <label class="slider-row">
+            <span>Panel scale</span>
+            <input type="range" id="stage-panel-scale" min="40" max="100" step="1" value="96" />
+            <code id="val-panel-scale">96%</code>
+          </label>
           <div class="ctrl-head">
             <label class="toggle-row"><input type="checkbox" id="stage-bg-texture" checked /><span>Weathered texture</span></label>
             <input type="color" id="stage-bg-color" value="#464741" aria-label="Backdrop color" />
-          </div>
-          <div class="ctrl-head copy-row">
-            <button type="button" class="mini-btn" id="btn-copy-css">Copy CSS tokens</button>
-            <span class="stage-hint" id="copy-css-status" role="status"></span>
           </div>
         </div>
       </aside>

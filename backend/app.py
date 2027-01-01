@@ -325,17 +325,35 @@ def create_app(
         target_id = requested.strip().lower() if requested else app.state.active_aircraft
         await _handle_stream_ws(ws, target_id)
 
+    class RevalidatingStaticFiles(StaticFiles):
+        """StaticFiles subclass that forces browser revalidation on editable assets.
+
+        Bundled ``.woff2`` fonts never change at runtime and stay cached long-term.
+        CSS, JS, SVG, and image files use ``no-cache, must-revalidate`` so iPadOS
+        Safari and Home Screen PWAs always check ``ETag``/``Last-Modified`` and
+        pick up edits immediately (returning lightweight 304s when unchanged).
+        """
+
+        async def get_response(self, path: str, scope) -> Response:
+            """Attach appropriate ``Cache-Control`` headers to static responses."""
+            response = await super().get_response(path, scope)
+            if path.lower().endswith(".woff2"):
+                response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+            else:
+                response.headers["Cache-Control"] = "no-cache, must-revalidate"
+            return response
+
     # Mount per-aircraft static folders before shared root routes.
     for aid, mod in modules.items():
         if mod.metadata.frontend_dir.is_dir():
             app.mount(
                 f"/aircraft/{aid}/static",
-                StaticFiles(directory=str(mod.metadata.frontend_dir)),
+                RevalidatingStaticFiles(directory=str(mod.metadata.frontend_dir)),
                 name=f"aircraft-static-{aid}",
             )
 
     if FRONTEND_DIR.is_dir():
-        app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
+        app.mount("/static", RevalidatingStaticFiles(directory=str(FRONTEND_DIR)), name="static")
 
     @app.get("/favicon.ico")
     async def favicon() -> Response:

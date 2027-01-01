@@ -1,14 +1,85 @@
-/* The base stays visible. Only the shaft matching the reported position is drawn. */
-:where(.gp-layered[data-gp-type="switch"] > .gp-layer-shaft) {
+/* The base stays visible. Only the position matching the reported state is drawn.
+   An auto-generated `.gp-switch-shadow` clone sits between the base and dynamic
+   artwork so the shaft casts a pivot-anchored shadow that grows toward the tip. */
+:where(.gp-layered[data-gp-type="switch"] > .gp-layer-bg) {
+  z-index: 1;
+}
+
+:where(.gp-layered[data-gp-type="switch"] > .gp-switch-shadow) {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform-origin: var(--gp-origin-x, 50%) var(--gp-origin-y, 50%);
+  /* Keep the socket end near the base elevation and stretch smoothly to full tip elevation. */
+  --gp-sw-base: calc(min(var(--gp-ep, 0), var(--gp-sep, 0)) * var(--gp-eu, 3.5cqmin));
+  --gp-sw-tip: calc(var(--gp-sep, 0) * var(--gp-eu, 3.5cqmin));
+  --gp-sw-delta: calc(var(--gp-sw-tip) - var(--gp-sw-base));
+  --gp-sw-r: var(--gp-shaft-radius, 42cqh);
+  /* Clamp slope so extreme tip elevations never collapse or invert the silhouette. */
+  --gp-sw-k: clamp(-0.6, tan(atan2(var(--gp-sw-delta), var(--gp-sw-r))), 0.6);
+  --gp-sw-lx: var(--gp-shaft-light-x, 0.25);
+  --gp-sw-kx: calc(var(--gp-sw-lx) * var(--gp-sw-k));
+  --gp-sw-base-x: calc(var(--gp-sw-lx) * var(--gp-sw-base));
+  --gp-sw-tip-x: calc(var(--gp-sw-lx) * var(--gp-sw-tip));
+  /* blur() takes Gaussian stdDeviation directly; keep it crisp so thin levers stay dark. */
+  filter: brightness(0) blur(calc(0.35 * var(--gp-sw-tip)));
+  opacity: calc(0.72 * var(--gp-sepa, 0));
+}
+
+:where(.gp-layered[data-gp-type="switch"][data-gp-axis="horizontal"] > .gp-switch-shadow) {
+  --gp-sw-r: var(--gp-shaft-radius, 42cqw);
+}
+
+:where(.gp-layered[data-gp-type="switch"][data-gp-axis="4way"] > .gp-switch-shadow) {
+  --gp-sw-r: var(--gp-shaft-radius, 42cqmin);
+}
+
+:where(.gp-layered[data-gp-type="switch"][data-gp-state="up"] > .gp-switch-shadow) {
+  transform: translate(var(--gp-sw-base-x), var(--gp-sw-base))
+    matrix(1, 0, calc(-1 * var(--gp-sw-kx)), calc(1 - var(--gp-sw-k)), 0, 0);
+}
+
+:where(.gp-layered[data-gp-type="switch"][data-gp-state="down"] > .gp-switch-shadow) {
+  transform: translate(var(--gp-sw-base-x), var(--gp-sw-base))
+    matrix(1, 0, var(--gp-sw-kx), calc(1 + var(--gp-sw-k)), 0, 0);
+}
+
+:where(.gp-layered[data-gp-type="switch"][data-gp-state="left"] > .gp-switch-shadow) {
+  transform: translate(var(--gp-sw-base-x), var(--gp-sw-base))
+    matrix(calc(1 - var(--gp-sw-kx)), calc(-1 * var(--gp-sw-k)), 0, 1, 0, 0);
+}
+
+:where(.gp-layered[data-gp-type="switch"][data-gp-state="right"] > .gp-switch-shadow) {
+  transform: translate(var(--gp-sw-base-x), var(--gp-sw-base))
+    matrix(calc(1 + var(--gp-sw-kx)), var(--gp-sw-k), 0, 1, 0, 0);
+}
+
+:where(.gp-layered[data-gp-type="switch"][data-gp-state="center"] > .gp-switch-shadow) {
+  transform: translate(var(--gp-sw-tip-x), var(--gp-sw-tip));
+}
+
+:where(.gp-layered[data-gp-type="switch"] > .gp-layer-dynamic) {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+:where(.gp-layered[data-gp-type="switch"] > .gp-layer-overlay) {
+  z-index: 5;
+}
+
+:where(.gp-layered[data-gp-type="switch"] > :is(.gp-layer-dynamic, .gp-switch-shadow) > [data-gp-position]) {
   display: none;
 }
 
 :where(
-  .gp-layered[data-gp-type="switch"][data-gp-state="up"] > .gp-layer-shaft[data-gp-position="up"],
-  .gp-layered[data-gp-type="switch"][data-gp-state="center"] > .gp-layer-shaft[data-gp-position="center"],
-  .gp-layered[data-gp-type="switch"][data-gp-state="down"] > .gp-layer-shaft[data-gp-position="down"],
-  .gp-layered[data-gp-type="switch"][data-gp-state="left"] > .gp-layer-shaft[data-gp-position="left"],
-  .gp-layered[data-gp-type="switch"][data-gp-state="right"] > .gp-layer-shaft[data-gp-position="right"]
+  .gp-layered[data-gp-type="switch"][data-gp-state="up"] > :is(.gp-layer-dynamic, .gp-switch-shadow) > [data-gp-position="up"],
+  .gp-layered[data-gp-type="switch"][data-gp-state="center"] > :is(.gp-layer-dynamic, .gp-switch-shadow) > [data-gp-position="center"],
+  .gp-layered[data-gp-type="switch"][data-gp-state="down"] > :is(.gp-layer-dynamic, .gp-switch-shadow) > [data-gp-position="down"],
+  .gp-layered[data-gp-type="switch"][data-gp-state="left"] > :is(.gp-layer-dynamic, .gp-switch-shadow) > [data-gp-position="left"],
+  .gp-layered[data-gp-type="switch"][data-gp-state="right"] > :is(.gp-layer-dynamic, .gp-switch-shadow) > [data-gp-position="right"]
 ) {
   display: block;
 }

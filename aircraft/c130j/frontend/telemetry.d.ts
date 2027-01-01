@@ -1,4 +1,4 @@
-/** Values consumed by the AP strip after normalization in commands.py. */
+/** Values consumed by the AP strip after normalization in backend/commands.py. */
 interface C130Autopilot {
   ref_mode: string;
   ref_value: string | null;

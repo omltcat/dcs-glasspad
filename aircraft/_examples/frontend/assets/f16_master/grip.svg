@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="art" viewBox="0 0 240 240">
+  <!-- The pointer and grip turn together from twelve o'clock. -->
+  <path fill="#53637c" stroke="#354155" stroke-width="2" d="M115 4 Q120 0 125 4 L173 88 Q176 93 176 100 V226 Q176 234 168 234 H72 Q64 234 64 226 V100 Q64 93 67 88Z"/>
+  <path fill="#101820" d="M109 31 117 3Q120 1 123 3L131 31V133H109Z"/>
+  <path fill="#e6e5d6" d="M115 26 119 3H121L125 26V127H115Z"/>
+</svg>

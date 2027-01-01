@@ -1,0 +1,12 @@
+/* Opt in on a stationary wrapper. The bevel preserves the silhouette, so
+   the optional cast shadow follows the same outline with either treatment. */
+:where([data-gp-bevel-ready] .gp-bevel) {
+  filter: var(--gp-inner-filter, url("#gp-inner-bevel"));
+}
+:where(.gp-cast-shadow) {
+  --gp-cast: drop-shadow(var(--gp-shadow-offset, 1cqmin 3cqmin) var(--gp-shadow-blur, 2cqmin) var(--gp-shadow-color, #000a));
+  filter: var(--gp-cast);
+}
+:where([data-gp-bevel-ready] .gp-bevel.gp-cast-shadow) {
+  filter: var(--gp-inner-filter, url("#gp-inner-bevel")) var(--gp-cast);
+}

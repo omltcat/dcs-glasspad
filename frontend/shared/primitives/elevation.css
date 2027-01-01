@@ -1,0 +1,253 @@
+/*
+ * DCS GlassPad — Universal signed elevation system (`--gp-elevation`).
+ * Gives rectangular primitives, `.gp-panel` containers, and `switch` controls
+ * one consistent light source (overhead, casting downward) with zero per-aircraft
+ * shadow CSS:
+ *
+ *   --gp-elevation       Unitless signed height (default 1 on button, rocker, switch; 0 elsewhere):
+ *                          > 0  Raised above the panel (outer drop shadow)
+ *                          = 0  Flush with the panel (no shadow)
+ *                          < 0  Recessed into the panel (inner well shadow + bottom catch-light)
+ *   --gp-shaft-elevation Unitless height of a switch shaft tip above the panel (default 2.5).
+ *                        The shadow stays anchored near the base elevation at the pivot and
+ *                        stretches smoothly out to full height at the shaft tip.
+ *   --gp-elevation-unit  Optional inheriting CSS length defining 1 unit of elevation.
+ *                        Defaults to `calc(2 * var(--gp-unit))` inside `.gp-panel`
+ *                        (uniform across mixed control sizes), or `3.5cqmin` standalone.
+ *
+ * Note on container units (`cqh` / `cqw` / `cqmin`):
+ *   Every `.gp-layered` root sets `container-type: size`, and in CSS a size container
+ *   cannot query itself — container units evaluated on the root skip up to its parent
+ *   `.gp-panel`. Therefore, control-local `--gp-radius`, `--gp-eu` shadows, and
+ *   `--gp-recess-px` live on child elements (`> .gp-layer-face`, `> .gp-layer-bg`, or
+ *   `::after`) whenever the root has `overflow: visible`. Only `screen` (which clips
+ *   with `overflow: hidden`) and `.gp-panel` keep their outer shadows on the root.
+ *
+ * Irregular SVG silhouettes (knobs, wheels, selectors) continue to use `.gp-cast-shadow`
+ * in `lighting.css` so the shadow follows the SVG alpha outline.
+ */
+
+/* Non-inheriting so a raised `.gp-panel` never pushes child captions or screens outward. */
+@property --gp-elevation {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* Non-inheriting tip height for switch shaft/lever shadows. */
+@property --gp-shaft-elevation {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* Resolved pixel depth read by lighting.js for alpha-masked recessed SVG switch bases. */
+@property --gp-recess-px {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* Tactile caps and switch bases protrude from the panel by default. */
+:where(
+  [data-gp-type="button"].gp-layered,
+  [data-gp-type="rocker"].gp-layered,
+  [data-gp-type="switch"].gp-layered
+) {
+  --gp-elevation: 1;
+}
+
+/* Default switch shaft/lever tip height above the panel surface. */
+:where([data-gp-type="switch"].gp-layered) {
+  --gp-shaft-elevation: 2.5;
+  --gp-sep: max(0, var(--gp-shaft-elevation));
+  --gp-sepa: min(1, var(--gp-sep));
+}
+
+/* Compute positive (raised) and negative (recessed) magnitudes on each root.
+   These ordinary custom properties inherit into a control's own cap face / halves /
+   base / ::after pseudo-element, while any nested child primitive recomputes its own
+   set from its own non-inheriting --gp-elevation. */
+:where(
+  [data-gp-type="button"].gp-layered,
+  [data-gp-type="rocker"].gp-layered,
+  [data-gp-type="switch"].gp-layered,
+  [data-gp-type="lamp"].gp-layered,
+  [data-gp-type="screen"].gp-layered,
+  [data-gp-type="fixed_display"].gp-layered,
+  [data-gp-type="static_artwork"].gp-layered,
+  .gp-panel
+) {
+  --gp-eu: var(--gp-elevation-unit, 3.5cqmin);
+  --gp-ep: max(0, var(--gp-elevation));
+  --gp-epa: min(1, var(--gp-ep));
+  --gp-en: max(0, calc(-1 * var(--gp-elevation)));
+  --gp-ena: min(1, var(--gp-en));
+}
+
+/* Inside a `.gp-panel`, default 1 elevation step to 2 GP units so buttons,
+   rockers, switches, and recessed displays of different sizes match automatically. */
+:where(.gp-panel :is(
+  [data-gp-type="button"].gp-layered,
+  [data-gp-type="rocker"].gp-layered,
+  [data-gp-type="switch"].gp-layered,
+  [data-gp-type="lamp"].gp-layered,
+  [data-gp-type="screen"].gp-layered,
+  [data-gp-type="fixed_display"].gp-layered,
+  [data-gp-type="static_artwork"].gp-layered,
+  .gp-panel
+)) {
+  --gp-eu: var(--gp-elevation-unit, calc(2 * var(--gp-unit)));
+}
+
+/* ---------- Switch base: alpha-following shadow (or recessed well when negative) ---------- */
+/* Evaluated on the child > .gp-layer-bg so cqmin resolves against the switch container. */
+:where([data-gp-type="switch"].gp-layered > .gp-layer-bg) {
+  --gp-recess-px: calc(var(--gp-en) * var(--gp-eu));
+  /* CSS drop-shadow() takes Gaussian stdDeviation directly, so half of box-shadow's
+     blur radius (0.785 vs 1.57) keeps switch bases as crisp as buttons and rockers. */
+  filter: var(
+    --gp-recess-filter,
+    drop-shadow(0 calc(var(--gp-ep) * var(--gp-eu)) calc(0.785 * var(--gp-ep) * var(--gp-eu)) rgb(0 0 0 / calc(0.72 * var(--gp-epa))))
+  );
+}
+
+/* Non-image CSS box switch bases use pure-CSS inset well shadows when recessed. */
+:where([data-gp-type="switch"].gp-layered > .gp-layer-bg:not(img, svg)) {
+  border-radius: var(--gp-radius, 0);
+  box-shadow:
+    0 calc(0.35 * var(--gp-en) * var(--gp-eu)) calc(0.2 * var(--gp-en) * var(--gp-eu)) rgb(255 255 255 / calc(0.18 * var(--gp-ena))),
+    inset 0 calc(var(--gp-en) * var(--gp-eu)) calc(1.57 * var(--gp-en) * var(--gp-eu)) rgb(0 0 0 / calc(0.78 * var(--gp-ena))),
+    inset 0 0 calc(0.75 * var(--gp-en) * var(--gp-eu)) rgb(0 0 0 / calc(0.45 * var(--gp-ena)));
+}
+
+/* ---------- Positive elevation: outer drop shadows on movable / lens faces ---------- */
+/* (Rockers apply their own tilt-aware outer shadows in rocker.css using --gp-ep / --gp-eu.) */
+:where(
+  [data-gp-type="button"].gp-layered > .gp-layer-face,
+  [data-gp-type="lamp"].gp-layered > .gp-layer-face
+) {
+  box-shadow: 0 calc(var(--gp-ep) * var(--gp-eu)) calc(1.57 * var(--gp-ep) * var(--gp-eu)) rgb(0 0 0 / calc(0.72 * var(--gp-epa)));
+}
+
+/* Pressed buttons sink closer to the socket, tightening the outer drop shadow. */
+:where([data-gp-type="button"].gp-layered[data-gp-state="down"] > .gp-layer-face) {
+  box-shadow: 0 calc(0.25 * var(--gp-ep) * var(--gp-eu)) calc(0.5 * var(--gp-ep) * var(--gp-eu)) rgb(0 0 0 / calc(0.78 * var(--gp-epa)));
+}
+
+/* ---------- Root outer shadows for `overflow: hidden` / panel containers ---------- */
+/* Screens clip their children with `overflow: hidden`, so outer shadows stay on the root. */
+:where(
+  [data-gp-type="screen"].gp-layered,
+  .gp-panel
+) {
+  box-shadow:
+    0 calc(var(--gp-ep) * var(--gp-eu)) calc(1.57 * var(--gp-ep) * var(--gp-eu)) rgb(0 0 0 / calc(0.72 * var(--gp-epa))),
+    0 calc(0.35 * var(--gp-en) * var(--gp-eu)) calc(0.2 * var(--gp-en) * var(--gp-eu)) rgb(255 255 255 / calc(0.18 * var(--gp-ena)));
+}
+
+/* ---------- Shared ::after overlay geometry & layering ---------- */
+:where(
+  [data-gp-type="button"].gp-layered,
+  [data-gp-type="rocker"].gp-layered,
+  [data-gp-type="lamp"].gp-layered,
+  [data-gp-type="screen"].gp-layered,
+  [data-gp-type="fixed_display"].gp-layered,
+  [data-gp-type="static_artwork"].gp-layered,
+  .gp-panel
+)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Evaluate control-local --gp-radius on ::after (a child of the size container)
+   so rounded corners match > .gp-layer-face instead of scaling against .gp-panel. */
+:where(
+  [data-gp-type="button"].gp-layered,
+  [data-gp-type="rocker"].gp-layered,
+  [data-gp-type="lamp"].gp-layered
+)::after {
+  border-radius: var(--gp-radius, 0);
+}
+
+:where([data-gp-type="static_artwork"].gp-layered)::after {
+  border-radius: var(--gp-radius, inherit);
+}
+
+/* Screen, fixed_display, and .gp-panel paint their backgrounds directly on the root,
+   so inherit matches their visible corners 1:1. */
+:where(
+  [data-gp-type="screen"].gp-layered,
+  [data-gp-type="fixed_display"].gp-layered,
+  .gp-panel
+)::after {
+  border-radius: inherit;
+}
+
+:where(
+  [data-gp-type="button"].gp-layered,
+  [data-gp-type="rocker"].gp-layered,
+  [data-gp-type="lamp"].gp-layered,
+  [data-gp-type="static_artwork"].gp-layered,
+  .gp-panel
+)::after {
+  z-index: 6;
+}
+
+:where([data-gp-type="screen"].gp-layered)::after {
+  z-index: 4;
+}
+
+:where([data-gp-type="fixed_display"].gp-layered)::after {
+  z-index: 3;
+}
+
+/* ---------- ::after shadows (control-local cqmin & border-radius) ---------- */
+/* Button, rocker, and lamp: outer bottom catch-light lip + inner recessed well. */
+:where(
+  [data-gp-type="button"].gp-layered,
+  [data-gp-type="rocker"].gp-layered,
+  [data-gp-type="lamp"].gp-layered
+)::after {
+  box-shadow:
+    0 calc(0.35 * var(--gp-en) * var(--gp-eu)) calc(0.2 * var(--gp-en) * var(--gp-eu)) rgb(255 255 255 / calc(0.18 * var(--gp-ena))),
+    inset 0 calc(var(--gp-en) * var(--gp-eu)) calc(1.57 * var(--gp-en) * var(--gp-eu)) rgb(0 0 0 / calc(0.78 * var(--gp-ena))),
+    inset 0 0 calc(0.75 * var(--gp-en) * var(--gp-eu)) rgb(0 0 0 / calc(0.45 * var(--gp-ena)));
+}
+
+/* Fixed display and static artwork keep overflow: visible, so outer drop shadow,
+   bottom catch-light, and inner recessed well all resolve against the control itself. */
+:where(
+  [data-gp-type="fixed_display"].gp-layered,
+  [data-gp-type="static_artwork"].gp-layered
+)::after {
+  box-shadow:
+    0 calc(var(--gp-ep) * var(--gp-eu)) calc(1.57 * var(--gp-ep) * var(--gp-eu)) rgb(0 0 0 / calc(0.72 * var(--gp-epa))),
+    0 calc(0.35 * var(--gp-en) * var(--gp-eu)) calc(0.2 * var(--gp-en) * var(--gp-eu)) rgb(255 255 255 / calc(0.18 * var(--gp-ena))),
+    inset 0 calc(var(--gp-en) * var(--gp-eu)) calc(1.57 * var(--gp-en) * var(--gp-eu)) rgb(0 0 0 / calc(0.78 * var(--gp-ena))),
+    inset 0 0 calc(0.75 * var(--gp-en) * var(--gp-eu)) rgb(0 0 0 / calc(0.45 * var(--gp-ena)));
+}
+
+/* Screen and panel outer shadows live on the root; ::after paints only the inner well. */
+:where(
+  [data-gp-type="screen"].gp-layered,
+  .gp-panel
+)::after {
+  box-shadow:
+    inset 0 calc(var(--gp-en) * var(--gp-eu)) calc(1.57 * var(--gp-en) * var(--gp-eu)) rgb(0 0 0 / calc(0.78 * var(--gp-ena))),
+    inset 0 0 calc(0.75 * var(--gp-en) * var(--gp-eu)) rgb(0 0 0 / calc(0.45 * var(--gp-ena)));
+}
+
+/* Smoothly deepen the recessed well when a recessed button is pressed down. */
+[data-gp-type="button"].gp-layered::after {
+  transition: box-shadow 45ms ease-out;
+}
+
+:where([data-gp-type="button"].gp-layered[data-gp-state="down"])::after {
+  box-shadow:
+    0 calc(0.35 * var(--gp-en) * var(--gp-eu)) calc(0.2 * var(--gp-en) * var(--gp-eu)) rgb(255 255 255 / calc(0.18 * var(--gp-ena))),
+    inset 0 calc(1.25 * var(--gp-en) * var(--gp-eu)) calc(1.95 * var(--gp-en) * var(--gp-eu)) rgb(0 0 0 / calc(0.78 * var(--gp-ena))),
+    inset 0 0 calc(0.95 * var(--gp-en) * var(--gp-eu)) rgb(0 0 0 / calc(0.45 * var(--gp-ena)));
+}

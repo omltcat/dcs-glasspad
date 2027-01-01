@@ -122,20 +122,34 @@ def discover_aircraft_ids(selected: list[str] | None = None) -> list[str]:
 
 
 def collect_hidden_imports(aircraft_ids: list[str]) -> list[str]:
-    """Collect dynamic imports for Uvicorn, WebSockets, ``backend.*``, and selected aircraft."""
+    """Collect dynamic imports for Uvicorn, WebSockets, ``backend.*``, and selected aircraft.
+
+    Recurses into Python subpackages under each ``aircraft/<id>/`` (such as
+    ``aircraft/<id>/backend/``) while skipping developer tools and asset folders.
+    """
+    excluded_dirs = {"tools", "frontend", "studio", "data", "lua", "__pycache__"}
     imports = list(BASE_HIDDEN_IMPORTS)
     backend_dir = PROJECT_ROOT / "backend"
     for py_file in sorted(backend_dir.glob("*.py")):
         if py_file.stem != "__init__":
             imports.append(f"backend.{py_file.stem}")
 
+    def _walk_package(pkg_dir: Path, prefix: str) -> None:
+        imports.append(prefix)
+        for child in sorted(pkg_dir.iterdir()):
+            if child.is_file() and child.suffix == ".py" and child.stem != "__init__":
+                imports.append(f"{prefix}.{child.stem}")
+            elif (
+                child.is_dir()
+                and child.name not in excluded_dirs
+                and child.name.isidentifier()
+                and (child / "__init__.py").is_file()
+            ):
+                _walk_package(child, f"{prefix}.{child.name}")
+
     imports.append("aircraft")
     for aid in aircraft_ids:
-        pkg_dir = PROJECT_ROOT / "aircraft" / aid
-        imports.append(f"aircraft.{aid}")
-        for py_file in sorted(pkg_dir.glob("*.py")):
-            if py_file.stem != "__init__":
-                imports.append(f"aircraft.{aid}.{py_file.stem}")
+        _walk_package(PROJECT_ROOT / "aircraft" / aid, f"aircraft.{aid}")
 
     return imports
 

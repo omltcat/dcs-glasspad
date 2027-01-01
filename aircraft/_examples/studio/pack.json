@@ -1,191 +1,128 @@
 {
   "name": "Examples",
   "kind": "example",
-  "description": "Reference primitive skins and SVG layer stacks showing the recommended aircraft/<id>/frontend/ + studio/ layout.",
+  "description": "Reference panels and reusable primitive skins showing the aircraft/<id>/frontend/ + studio/ layout.",
   "stylesheets": [
     "/aircraft/_examples/static/skins/fa18_jett_btn.css",
     "/aircraft/_examples/static/skins/master_warn_btn.css",
     "/aircraft/_examples/static/skins/f16_icp_rocker.css",
     "/aircraft/_examples/static/skins/flat_rocker.css",
     "/aircraft/_examples/static/skins/metal_toggle.css",
+    "/aircraft/_examples/static/skins/f16_dobber.css",
     "/aircraft/_examples/static/skins/lamps.css",
     "/aircraft/_examples/static/skins/markings.css",
+    "/aircraft/_examples/static/skins/f16_master.css",
+    "/aircraft/_examples/static/skins/encoder.css",
+    "/aircraft/_examples/static/skins/dial.css",
     "/aircraft/_examples/static/skins/screen.css",
     "/aircraft/_examples/static/skins/fixed_display.css",
-    "./context_plates.css"
+    "/aircraft/_examples/static/skins/identification.css",
+    "./example_panels.css"
   ],
-  "templates": "./specimens.html",
+  "templates": "./panels.html",
   "backdrop": {
     "color": "#464741",
     "texture": true
   },
-  "specimens": [
+  "panels": [
     {
-      "id": "fa18_jett",
-      "type": "button",
-      "role": "hero",
-      "title": "F/A-18 Selective Jettison — button Reference Specimen",
-      "tabLabel": "F/A-18 Jettison (Symbol Lit)",
-      "hint": "Press & hold the button (or Space/Enter when focused)",
-      "template": "tpl-btn-fa18",
-      "downOverrideTemplate": "tpl-btn-fa18-down",
-      "aspect": "1 / 1",
-      "defaultSize": 168
+      "id": "buttons",
+      "tabLabel": "BUTTONS",
+      "title": "Buttons Reference Panel",
+      "hint": "Click any button to inspect or hold to test cap travel and illumination.",
+      "template": "tpl-panel-buttons",
+      "aspect": "16 / 10",
+      "downOverrides": {
+        "hero_jett_ctr": "tpl-btn-fa18-down",
+        "hero_master_warn": "tpl-btn-warn-down"
+      }
     },
     {
-      "id": "master_warn",
-      "type": "button",
-      "role": "hero",
-      "title": "Master Warning (Background Lit) — button Reference Specimen",
-      "tabLabel": "Master Warning (BG Lit)",
-      "hint": "Press & hold the button (or Space/Enter when focused)",
-      "template": "tpl-btn-warn",
-      "downOverrideTemplate": "tpl-btn-warn-down",
-      "aspect": "160 / 100",
-      "defaultSize": 168
+      "id": "rockers",
+      "tabLabel": "ROCKERS",
+      "title": "Rockers Reference Panel",
+      "hint": "Press either end or slide across the center. Click any rocker to inspect its tilt physics.",
+      "template": "tpl-panel-rockers",
+      "aspect": "16 / 10"
     },
     {
-      "id": "btn_context",
-      "type": "button",
-      "role": "context",
-      "title": "1:1 Panel Context — Tablet Scale Comparison",
-      "hint": "Both button styles side-by-side reusing standalone SVG layers",
-      "template": "tpl-btn-context"
+      "id": "switch",
+      "tabLabel": "SWITCH",
+      "title": "Switch Reference Panel",
+      "hint": "Swipe or click to operate. Battery toggle tests 2/3-way travel and simulator sync; ICP DCS tests 4-way spring-return.",
+      "template": "tpl-panel-switch",
+      "aspect": "16 / 10"
     },
     {
-      "id": "icp_incdec",
-      "type": "rocker",
-      "role": "hero",
-      "title": "F-16 ICP ▲ / ▼ — rocker Reference Specimen",
-      "tabLabel": "ICP ▲ / ▼",
-      "hint": "Press either end or slide across the center.",
-      "template": "tpl-rocker-incdec",
-      "aspect": "46 / 100",
-      "defaultSize": 180
+      "id": "selectors",
+      "tabLabel": "SELECTORS",
+      "title": "Selectors Reference Panel",
+      "hint": "Swipe vertically on FAN or horizontally on MASTER. Both support click and wheel.",
+      "template": "tpl-panel-selectors",
+      "aspect": "16 / 10"
     },
     {
-      "id": "icp_flir",
-      "type": "rocker",
-      "role": "hero",
-      "title": "F-16 ICP FLIR ⬆ / ⬇ — rocker Reference Specimen",
-      "tabLabel": "FLIR ⬆ / ⬇",
-      "hint": "Press either end or slide across the center.",
-      "template": "tpl-rocker-flir",
-      "aspect": "46 / 100",
-      "defaultSize": 180
+      "id": "encoders",
+      "tabLabel": "ENCODERS",
+      "title": "Encoders",
+      "hint": "Swipe vertically on the wheel or horizontally on the knob. Flick to spin and touch to stop.",
+      "template": "tpl-panel-encoders",
+      "aspect": "16 / 10"
     },
     {
-      "id": "flat_v",
-      "type": "rocker",
-      "role": "hero",
-      "title": "Vertical flat rocker",
-      "tabLabel": "Flat ↕",
-      "hint": "Press either end or slide across the center.",
-      "template": "tpl-rocker-flat-v",
-      "aspect": "1 / 2",
-      "defaultSize": 180
+      "id": "dials",
+      "tabLabel": "DIALS",
+      "title": "Analog dials",
+      "hint": "Drag or scroll to adjust. TRIM and PITCH move continuously without end stops.",
+      "template": "tpl-panel-dials",
+      "aspect": "16 / 10"
     },
     {
-      "id": "flat_h",
-      "type": "rocker",
-      "role": "hero",
-      "title": "Horizontal flat rocker",
-      "tabLabel": "Flat ↔",
-      "hint": "Press either end or slide across the center.",
-      "template": "tpl-rocker-flat-h",
-      "aspect": "2 / 1",
-      "defaultSize": 180
+      "id": "lamps",
+      "tabLabel": "LAMPS",
+      "title": "Lamps & Annunciators Panel",
+      "hint": "Click any lamp to inspect it, or enable 'Apply to all lamps' to dim the panel together.",
+      "template": "tpl-panel-lamps",
+      "aspect": "3 / 2"
     },
     {
-      "id": "rocker_context",
-      "type": "rocker",
-      "role": "context",
-      "title": "1:1 Panel Context — F-16 ICP Rockers",
-      "hint": "Both rockers at compact tablet scale reusing standalone SVG layers",
-      "template": "tpl-rocker-context"
+      "id": "screen",
+      "tabLabel": "SCREEN",
+      "title": "Display Glass Panel",
+      "hint": "Compare Normal and Screen blend modes to see glass color through black pixels.",
+      "template": "tpl-panel-screen",
+      "aspect": "4 / 3",
+      "screenModes": {
+        "studio-display": ["media", "html", "hybrid"]
+      }
     },
     {
-      "id": "metal_toggle",
-      "type": "switch",
-      "role": "hero",
-      "title": "Metal toggle — switch",
-      "hint": "Swipe up or down. Right-click moves up, left-click moves down. Space cycles positions.",
-      "template": "tpl-switch-metal",
-      "aspect": "1 / 2",
-      "defaultSize": 320
+      "id": "digits",
+      "tabLabel": "DIGITS",
+      "title": "Fixed Displays Panel",
+      "hint": "Click any readout to edit its value, formatting, font, cell gap, or rib width.",
+      "template": "tpl-panel-fixed-displays",
+      "aspect": "16 / 10"
     },
     {
-      "id": "lamp_samples",
-      "type": "lamp",
-      "role": "hero",
-      "title": "Annunciators, symbols and warning lights",
-      "hint": "Adjust brightness and toggle individual lighting effects to compare glow styles.",
-      "template": "tpl-lamp-samples",
-      "sizing": "fill"
+      "id": "artwork",
+      "tabLabel": "ARTWORK",
+      "title": "Static Artwork",
+      "hint": "Select the plate and toggle its background, markings and overlay in Layers.",
+      "template": "tpl-panel-artwork",
+      "aspect": "16 / 10"
     },
     {
-      "id": "selector_marks",
-      "type": "marks",
-      "role": "hero",
-      "title": "Selector markings",
-      "hint": "Tap or drag on the track or dial to select a position.",
-      "template": "tpl-marks-selectors",
-      "sizing": "fill"
-    },
-    {
-      "id": "screen_glass",
-      "type": "screen",
-      "role": "hero",
-      "title": "Display glass",
-      "hint": "Compare Normal and Screen to see the glass through black pixels.",
-      "template": "tpl-screen-glass",
-      "sizing": "fill",
-      "modes": ["media", "html", "hybrid"]
-    },
-    {
-      "id": "fixed_heading",
-      "type": "fixed_display",
-      "title": "Heading readout",
-      "tabLabel": "Heading",
-      "hint": "Edit the value or enter extra characters to test overflow.",
-      "template": "tpl-fixed-Heading",
-      "sizing": "fill"
-    },
-    {
-      "id": "fixed_altitude",
-      "type": "fixed_display",
-      "title": "Altitude readout",
-      "tabLabel": "Altitude",
-      "hint": "Edit the value or enter extra characters to test overflow.",
-      "template": "tpl-fixed-Altitude",
-      "sizing": "fill"
-    },
-    {
-      "id": "fixed_baro",
-      "type": "fixed_display",
-      "title": "Baro readout",
-      "tabLabel": "Baro",
-      "hint": "Edit the value or enter extra characters to test overflow.",
-      "template": "tpl-fixed-Baro",
-      "sizing": "fill"
-    },
-    {
-      "id": "fixed_radio",
-      "type": "fixed_display",
-      "title": "Radio readout",
-      "tabLabel": "Radio",
-      "hint": "The painted point stays on the center rib even when the digits go dark.",
-      "template": "tpl-fixed-Radio",
-      "sizing": "fill"
-    },
-    {
-      "id": "fixed_status",
-      "type": "fixed_display",
-      "title": "Status readout",
-      "tabLabel": "Status",
-      "hint": "Edit the value or enter extra characters to test overflow.",
-      "template": "tpl-fixed-Status",
-      "sizing": "fill"
+      "id": "mixed",
+      "tabLabel": "MIXED",
+      "title": "Mixed Cockpit Panel Demo",
+      "hint": "One fixed-aspect .gp-panel combining switch, readout, lamps, buttons, and rocker.",
+      "template": "tpl-panel-mixed",
+      "aspect": "16 / 10",
+      "downOverrides": {
+        "mixed_jett_btn": "tpl-btn-fa18-down",
+        "mixed_warn_btn": "tpl-btn-warn-down"
+      }
     }
   ]
 }

@@ -14,440 +14,1090 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=4" />
   <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png?v=3" />
   <link rel="manifest" href="/static/manifest.json" />
-  <link rel="stylesheet" href="/static/shared/base.css?v=1" />
-  <link rel="stylesheet" href="/static/shared/primitives.css?v=1" />
-  <link rel="stylesheet" href="/aircraft/c130j/static/styles.css?v=44" />
+  <link rel="stylesheet" href="/static/shared/base.css" />
+  <link rel="stylesheet" href="/static/shared/primitives.css" />
+  <link rel="stylesheet" href="/aircraft/c130j/static/skins/cockpit/flight.css" />
+  <link rel="stylesheet" href="/aircraft/c130j/static/skins/cockpit/keycaps.css" />
+  <link rel="stylesheet" href="/aircraft/c130j/static/skins/cockpit/indications.css" />
+  <link rel="stylesheet" href="/aircraft/c130j/static/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Static slim control bar (zero layout shift) -->
-    <header class="top-bar">
-      <div class="status-pill" id="conn-status">
-        <span class="status-dot" id="conn-dot"></span>
+  <div class="gp-shell">
+    <header class="gp-topbar">
+      <div class="gp-status-pill" id="conn-status">
+        <span class="gp-status-dot" id="conn-dot"></span>
         <span id="conn-label">CONNECTING</span>
       </div>
 
-      <div class="seat-tabs" role="tablist" aria-label="CNI-MU Seat">
-        <button class="seat-btn active" data-seat="pilot" type="button">PILOT</button>
-        <button class="seat-btn" data-seat="copilot" type="button">COPILOT</button>
+      <div class="gp-channel-tabs" role="tablist" aria-label="CNI-MU Seat">
+        <button class="gp-channel-btn active" data-seat="pilot" type="button">PILOT</button>
+        <button class="gp-channel-btn" data-seat="copilot" type="button">COPILOT</button>
       </div>
 
-      <div class="top-actions">
-        <button class="util-btn active-toggle" id="toggle-ap-btn" type="button" aria-pressed="true" title="Show or hide Autopilot and AFCS strip">AP</button>
-        <button class="util-btn" id="reset-page-btn" type="button" title="Reset manual toggle guesses on this page">RESET</button>
+      <div class="gp-top-actions">
+        <button class="gp-util-btn" id="reset-page-btn" type="button" title="Reset manual toggle guesses on this page">RESET</button>
+        <button class="gp-util-btn gp-icon-btn" id="reload-page-btn" type="button" title="Reload page" aria-label="Reload page">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9" />
+            <path d="M13.5 2.5v3h-3" />
+          </svg>
+        </button>
       </div>
     </header>
 
-    <!-- Shared-width vertical stack: Autopilot + AFCS strip above CNI-MU -->
-    <div class="cockpit-stack" id="cockpit-stack">
-      <section class="ap-strip" id="ap-strip" aria-label="Autopilot, Heading/Course, and AFCS Panel">
-        <!-- 1. REF Subpanel: Circular REF selector + REF SET / ALT SEL / BARO SET -->
-        <div class="ap-subpanel ap-ref">
-          <div class="ap-ref-body">
-            <!-- Vertical REF selector + Yoke AP Disconnect aligned with HIDE / SYNC / 29.92 -->
-            <div class="ap-wheel-col ap-ref-sel-col">
-              <div class="ref-vselect" data-gp-type="selector" data-gp-cancel-outside="true" data-gp-id="ref-select" data-gp-count="5" data-gp-variant="linear" role="group" aria-label="Reference Select">
-                <div class="ref-vopts">
-                  <button class="ref-vbtn" data-gp-index="0" type="button">HP</button>
-                  <button class="ref-vbtn" data-gp-index="1" type="button">RAD ALT</button>
-                  <button class="ref-vbtn" data-gp-index="2" type="button">IAS</button>
-                  <button class="ref-vbtn" data-gp-index="3" type="button">FPA</button>
-                  <button class="ref-vbtn" data-gp-index="4" type="button">MINS</button>
-                </div>
-                <div class="ref-vtrack" aria-hidden="true">
-                  <div class="ref-vknob" id="ap-ref-knob">
-                    <span class="ref-vknob-ptr"></span>
-                  </div>
-                </div>
+    <main class="gp-stage" id="cockpit-stage"></main>
+  </div>
+
+  <!-- Single-source-of-truth cockpit template stamped into #cockpit-stage at runtime
+       and loaded directly by Panel Studio via studio/pack.json. -->
+  <template id="avionics">
+    <div class="gp-panel c130-flight">
+      <!-- Top row: plain wrapper div so `--gp-unit` resolves from `.c130-flight`. -->
+      <div class="flight-top">
+        <section class="gp-panel gp-plate bank bank-ref" aria-label="Reference settings">
+          <div class="ref-col ref-select-col">
+            <div class="gp-assembly ref-guide">
+              <div class="gp-layered" data-gp-type="selector" data-gp-id="ref-select" data-gp-count="5" data-gp-variant="linear" data-gp-origin-x="88" data-gp-span="80" data-gp-selected="2" aria-label="Reference setting">
+                <img class="gp-svg-layer gp-layer-bg" src="/aircraft/c130j/static/skins/cockpit/track.svg" alt="" draggable="false">
+                <span class="gp-layer-dynamic gp-bevel gp-cast-shadow"><img class="gp-svg-layer " src="/aircraft/c130j/static/skins/cockpit/index.svg" alt="" draggable="false"></span>
               </div>
-              <button class="ap-wheel-btn ap-disc-btn" data-ap-btn="ap_disc" data-gp-type="button" data-gp-id="ap-btn-ap_disc" type="button" title="Yoke — Autopilot Disconnect">AP DISC</button>
+              <div class="gp-strip" data-gp-linked data-gp-align="right"><span><span>HP</span></span><span><span>RAD ALT</span></span><span><span>IAS</span></span><span><span>FPA</span></span><span><span>MINS</span></span></div>
             </div>
-
-            <!-- REF SET column (5 digits) -->
-            <div class="ap-wheel-col ap-ref-set-col">
-              <div class="ap-col-label">REF SET</div>
-              <div class="ap-readout ap-readout-green ap-readout-ref" id="ap-ref-value" data-gp-type="fixed_display" data-gp-id="ap-ref-value" data-gp-length="6">-----</div>
-              <div class="thumbwheel tw-vertical" id="tw-ref-set" data-gp-type="scroll_wheel" data-gp-id="ref_set" data-gp-period="10" data-gp-step="16" aria-label="Reference Set Wheel">
-                <div class="tw-drum"></div>
-              </div>
-              <button class="ap-wheel-btn" data-ap-btn="ref_push" data-gp-type="button" data-gp-id="ap-btn-ref_push" type="button">HIDE</button>
-            </div>
-
-            <div class="ap-ref-divider" aria-hidden="true"></div>
-
-            <!-- ALT SEL column (5 digits) -->
-            <div class="ap-wheel-col">
-              <div class="ap-col-label">ALT SEL</div>
-              <div class="ap-readout ap-readout-cyan" id="ap-alt-readout" data-gp-type="fixed_display" data-gp-id="ap-alt-readout" data-gp-length="5">-----</div>
-              <div class="thumbwheel tw-vertical" id="tw-alt-sel" data-gp-type="scroll_wheel" data-gp-id="alt_sel" data-gp-period="10" data-gp-step="14" aria-label="Altitude Select Wheel">
-                <div class="tw-drum"></div>
-              </div>
-              <button class="ap-wheel-btn" data-ap-btn="alt_sync" data-gp-type="button" data-gp-id="ap-btn-alt_sync" type="button">SYNC</button>
-            </div>
-
-            <!-- BARO column (4 digits, centered in identical 5-digit column width) -->
-            <div class="ap-wheel-col">
-              <div class="ap-col-label">BARO</div>
-              <div class="ap-readout ap-readout-cyan" id="ap-baro-readout" data-gp-type="fixed_display" data-gp-id="ap-baro-readout" data-gp-length="5">----</div>
-              <div class="thumbwheel tw-vertical" id="tw-baro" data-gp-type="scroll_wheel" data-gp-id="baro" data-gp-period="10" data-gp-step="16" aria-label="Barometer Set Wheel">
-                <div class="tw-drum"></div>
-              </div>
-              <button class="ap-wheel-btn" data-ap-btn="baro_std" data-gp-type="button" data-gp-id="ap-btn-baro_std" type="button">29.92</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. MODE Subpanel: Master Warn/Caut + 5x2 Split Square Mode Buttons + 12 AP Annunciators -->
-        <div class="ap-subpanel ap-mode">
-          <div class="ap-mode-switches" aria-label="Master Warning, Caution, and Autopilot Mode Switches">
-            <!-- Row 1: MASTER WARNING + ALT SEL HDG NAV APPR -->
-            <button class="ap-master-btn ap-warn" id="ap-btn-warn" data-ap-btn="warn" data-gp-type="button" data-gp-id="ap-btn-warn" type="button">
-              <span class="mw-lens">MASTER<br>WARNING</span>
+            <button type="button" class="gp-layered flight-key function small release" data-gp-type="button" data-gp-id="ap-btn-ap_disc" data-gp-state="up">
+              <span class="gp-layer-bg"></span>
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">AP DISC</span>
+              </span>
             </button>
-            <button class="ap-mode-btn" id="ap-mode-alt" data-ap-btn="alt" data-gp-type="button" data-gp-id="ap-btn-alt" type="button"><span class="m-top">ALT</span><span class="m-bot"><span class="m-on">ON</span></span></button>
-            <button class="ap-mode-btn" id="ap-mode-sel" data-ap-btn="sel" data-gp-type="button" data-gp-id="ap-btn-sel" type="button"><span class="m-top">SEL</span><span class="m-bot"><span class="m-on">ON</span></span></button>
-            <button class="ap-mode-btn" id="ap-mode-hdg" data-ap-btn="hdg" data-gp-type="button" data-gp-id="ap-btn-hdg" type="button"><span class="m-top">HDG</span><span class="m-bot"><span class="m-on">ON</span></span></button>
-            <button class="ap-mode-btn" id="ap-mode-nav" data-ap-btn="nav" data-gp-type="button" data-gp-id="ap-btn-nav" type="button"><span class="m-top">NAV</span><span class="m-bot"><span class="m-on">ON</span></span></button>
-            <button class="ap-mode-btn" id="ap-mode-appr" data-ap-btn="appr" data-gp-type="button" data-gp-id="ap-btn-appr" type="button"><span class="m-top">APPR</span><span class="m-bot"><span class="m-on">ON</span></span></button>
+          </div>
 
-            <!-- Row 2: MASTER CAUTION + VS IAS [blank] CAPS A/T -->
-            <button class="ap-master-btn ap-caut" id="ap-btn-caut" data-ap-btn="caut" data-gp-type="button" data-gp-id="ap-btn-caut" type="button">
-              <span class="mw-lens">MASTER<br>CAUTION</span>
+          <div class="ref-col">
+            <div class="gp-layered caption" data-gp-type="static_artwork" data-gp-id="ref-set-caption">
+              <span class="gp-layer-markings">REF SET</span>
+            </div>
+            <div class="gp-layered readout emerald" data-gp-type="fixed_display" data-gp-id="ap-ref-value" data-gp-format="number" data-gp-length="5" data-gp-pad="blank" data-gp-decimals="auto" data-gp-decimal-mode="between" data-gp-align="right" data-preview="12000" aria-label="REF SET"></div>
+            <div class="gp-layered alt-wheel" data-gp-type="encoder" data-gp-id="ref_set" data-gp-variant="linear" aria-label="Set reference">
+              <img class="gp-layer-bg gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/wheel-slot-v.svg" alt="" draggable="false">
+              <span class="gp-layer-dynamic gp-bevel gp-cast-shadow">
+                <span class="gp-drum-strip"></span>
+              </span>
+              <img class="gp-layer-overlay gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/wheel-curve-v.svg" alt="" draggable="false">
+            </div>
+            <button type="button" class="gp-layered flight-key function small" data-gp-type="button" data-gp-id="ap-btn-ref_push" data-gp-state="up">
+              <span class="gp-layer-bg"></span>
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">HIDE</span>
+              </span>
             </button>
-            <button class="ap-mode-btn" id="ap-mode-vs" data-ap-btn="vs" data-gp-type="button" data-gp-id="ap-btn-vs" type="button"><span class="m-top">VS</span><span class="m-bot"><span class="m-on">ON</span></span></button>
-            <button class="ap-mode-btn" id="ap-mode-ias" data-ap-btn="ias" data-gp-type="button" data-gp-id="ap-btn-ias" type="button"><span class="m-top">IAS</span><span class="m-bot"><span class="m-on">ON</span></span></button>
-            <button class="ap-mode-btn" id="ap-mode-blank" data-ap-btn="blank" data-gp-type="button" data-gp-id="ap-btn-blank" type="button" aria-label="Blank"><span class="m-top"></span><span class="m-bot"></span></button>
-            <button class="ap-mode-btn" id="ap-mode-caps" data-ap-btn="caps" data-gp-type="button" data-gp-id="ap-btn-caps" type="button"><span class="m-top">CAPS</span><span class="m-bot"><span class="m-on">ON</span></span></button>
-            <button class="ap-mode-btn" id="ap-mode-at" data-ap-btn="at" data-gp-type="button" data-gp-id="ap-btn-at" type="button"><span class="m-top">A/T</span><span class="m-bot"><span class="m-on">ON</span></span></button>
           </div>
 
-          <div class="ap-annun-grid" aria-label="Autopilot Mode Annunciators">
-            <div class="ap-annun" id="ap-annun-ap_on" data-gp-type="lamp" data-gp-id="ap-annun-ap_on">AP ON</div>
-            <div class="ap-annun" id="ap-annun-ap_dsng" data-gp-type="lamp" data-gp-id="ap-annun-ap_dsng">AP DSNG</div>
-            <div class="ap-annun" id="ap-annun-ptch_off" data-gp-type="lamp" data-gp-id="ap-annun-ptch_off">PTCH OFF</div>
-            <div class="ap-annun" id="ap-annun-lat_off" data-gp-type="lamp" data-gp-id="ap-annun-lat_off">LAT OFF</div>
-            <div class="ap-annun" id="ap-annun-nav_arm" data-gp-type="lamp" data-gp-id="ap-annun-nav_arm">NAV ARM</div>
-            <div class="ap-annun" id="ap-annun-nav_capt" data-gp-type="lamp" data-gp-id="ap-annun-nav_capt">NAV CAPT</div>
-            <div class="ap-annun" id="ap-annun-gs_arm" data-gp-type="lamp" data-gp-id="ap-annun-gs_arm">GS ARM</div>
-            <div class="ap-annun" id="ap-annun-gs_capt" data-gp-type="lamp" data-gp-id="ap-annun-gs_capt">GS CAPT</div>
-            <div class="ap-annun" id="ap-annun-go_arnd" data-gp-type="lamp" data-gp-id="ap-annun-go_arnd">GO ARND</div>
-            <div class="ap-annun" id="ap-annun-back_loc" data-gp-type="lamp" data-gp-id="ap-annun-back_loc">BACK LOC</div>
-            <div class="ap-annun" id="ap-annun-cat2_arm" data-gp-type="lamp" data-gp-id="ap-annun-cat2_arm">CAT2 ARM</div>
-            <div class="ap-annun" id="ap-annun-cat2" data-gp-type="lamp" data-gp-id="ap-annun-cat2">CAT2</div>
-          </div>
-        </div>
-
-        <!-- 3. Right Panel: HEADING/COURSE directly above AFCS (single unified panel) -->
-        <div class="ap-subpanel ap-right-stack" aria-label="Heading, Course, and AFCS Panel">
-          <!-- Top: Heading & Course Select (no panel label) -->
-          <div class="ap-hdgcrs" aria-label="Heading and Course Select">
-            <div class="ap-hwheel-group">
-              <div class="ap-hwheel-head">
-                <span class="ap-col-label ap-icon-lbl">
-                  <svg class="ap-sym-icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
-                    <path d="M6 1.6L10.4 9.8H1.6Z" />
-                  </svg>
-                  HEADING
-                </span>
-                <span class="ap-readout ap-readout-cyan ap-readout-sm" id="ap-hdg-readout" data-gp-type="fixed_display" data-gp-id="ap-hdg-readout" data-gp-length="3">---</span>
-                <button class="ap-wheel-btn ap-wheel-btn-inline" data-ap-btn="hdg_sync" data-gp-type="button" data-gp-id="ap-btn-hdg_sync" type="button">SYNC</button>
-              </div>
-              <div class="thumbwheel tw-horizontal" id="tw-hdg" data-gp-type="scroll_wheel" data-gp-id="hdg" data-gp-period="10" data-gp-step="12" data-gp-axis="horizontal" data-gp-flush="16" aria-label="Heading Select Wheel">
-                <div class="tw-drum"></div>
-              </div>
+          <div class="ref-col">
+            <div class="gp-layered caption" data-gp-type="static_artwork" data-gp-id="alt-sel-caption">
+              <span class="gp-layer-markings">ALT SEL</span>
             </div>
-
-            <div class="ap-hwheel-group" id="ap-crs-group">
-              <div class="ap-hwheel-head">
-                <span class="ap-col-label ap-icon-lbl">
-                  <svg class="ap-sym-icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
-                    <path d="M2 3H10M6 3V10" />
-                  </svg>
-                  <span id="ap-cdi-src">COURSE</span>
-                </span>
-                <span class="ap-readout ap-readout-cyan ap-readout-sm" id="ap-crs-readout" data-gp-type="fixed_display" data-gp-id="ap-crs-readout" data-gp-length="3">---</span>
-                <button class="ap-wheel-btn ap-wheel-btn-inline" data-ap-btn="crs_sync" data-gp-type="button" data-gp-id="ap-btn-crs_sync" type="button">SYNC</button>
-              </div>
-              <div class="thumbwheel tw-horizontal" id="tw-crs" data-gp-type="scroll_wheel" data-gp-id="crs" data-gp-period="10" data-gp-step="12" data-gp-axis="horizontal" data-gp-flush="16" aria-label="Course Select Wheel">
-                <div class="tw-drum"></div>
-              </div>
+            <div class="gp-layered readout" data-gp-type="fixed_display" data-gp-id="ap-alt-readout" data-gp-format="number" data-gp-length="5" data-gp-pad="blank" data-gp-decimals="0" data-gp-decimal-mode="none" data-gp-align="right" data-preview="25000" aria-label="ALT SEL"></div>
+            <div class="gp-layered alt-wheel" data-gp-type="encoder" data-gp-id="alt_sel" data-gp-variant="linear" aria-label="Select altitude">
+              <img class="gp-layer-bg gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/wheel-slot-v.svg" alt="" draggable="false">
+              <span class="gp-layer-dynamic gp-bevel gp-cast-shadow">
+                <span class="gp-drum-strip"></span>
+              </span>
+              <img class="gp-layer-overlay gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/wheel-curve-v.svg" alt="" draggable="false">
             </div>
+            <button type="button" class="gp-layered flight-key function small" data-gp-type="button" data-gp-id="ap-btn-alt_sync" data-gp-state="up">
+              <span class="gp-layer-bg"></span>
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">SYNC</span>
+              </span>
+            </button>
           </div>
 
-          <!-- Bottom: AFCS Control Panel matching cockpit layout -->
-          <div class="ap-afcs" aria-label="AFCS Control Panel">
-            <div class="afcs-vert-title" aria-hidden="true">
-              <span>A</span><span>F</span><span>C</span><span>S</span>
+          <div class="ref-col">
+            <div class="gp-layered caption" data-gp-type="static_artwork" data-gp-id="baro-caption">
+              <span class="gp-layer-markings">BARO</span>
             </div>
+            <div class="gp-layered readout readout-baro" data-gp-type="fixed_display" data-gp-id="ap-baro-readout" data-gp-format="number" data-gp-length="4" data-gp-pad="zero" data-gp-decimals="auto" data-gp-decimal-mode="between" data-gp-align="right" data-preview="29.92" aria-label="BARO"></div>
+            <div class="gp-layered alt-wheel" data-gp-type="encoder" data-gp-id="baro" data-gp-variant="linear" aria-label="Barometer">
+              <img class="gp-layer-bg gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/wheel-slot-v.svg" alt="" draggable="false">
+              <span class="gp-layer-dynamic gp-bevel gp-cast-shadow">
+                <span class="gp-drum-strip"></span>
+              </span>
+              <img class="gp-layer-overlay gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/wheel-curve-v.svg" alt="" draggable="false">
+            </div>
+            <button type="button" class="gp-layered flight-key function small" data-gp-type="button" data-gp-id="ap-btn-baro_std" data-gp-state="up">
+              <span class="gp-layer-bg"></span>
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">29.92</span>
+              </span>
+            </button>
+          </div>
+        </section>
 
-            <!-- Left side: Pitch vertical wheel + Turn horizontal wheel (no center detent) -->
-            <div class="afcs-wheels">
-              <div class="afcs-pitch-col">
-                <div class="afcs-pitch-legend" aria-hidden="true">
-                  <span class="ap-micro-lbl">DN</span>
-                  <svg class="afcs-pitch-arrow" viewBox="0 0 10 44" fill="none" stroke="currentColor" stroke-width="1.3">
-                    <path d="M5 2V42M2 6L5 2L8 6M2 38L5 42L8 38" />
-                  </svg>
-                  <span class="ap-micro-lbl">UP</span>
+        <section class="gp-panel gp-plate bank bank-modes" aria-label="Autopilot modes">
+          <div class="mode-keys">
+            <button type="button" class="gp-layered flight-key lens warn" data-gp-type="button" data-gp-id="ap-btn-warn" data-gp-state="up">
+              <span class="gp-layer-bg"></span>
+              <img class="gp-layer-face gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/face-master.svg" alt="" draggable="false">
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">MASTER<br>WARNING</span>
+                <span class="gp-layer-illuminated gp-lit">MASTER<br>WARNING</span>
+              </span>
+            </button>
+            <button type="button" class="gp-layered flight-key split" data-gp-type="button" data-gp-id="ap-btn-alt" data-gp-state="up" aria-label="ALT">
+              <span class="gp-layer-bg"></span>
+              <img class="gp-layer-face gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/face-split.svg" alt="" draggable="false">
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings"><span class="mode-title">ALT</span><span class="mode-light">ON</span></span>
+                <span class="gp-layer-illuminated gp-lit">ON</span>
+              </span>
+            </button>
+            <button type="button" class="gp-layered flight-key split" data-gp-type="button" data-gp-id="ap-btn-sel" data-gp-state="up" aria-label="SEL">
+              <span class="gp-layer-bg"></span>
+              <img class="gp-layer-face gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/face-split.svg" alt="" draggable="false">
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings"><span class="mode-title">SEL</span><span class="mode-light">ON</span></span>
+                <span class="gp-layer-illuminated gp-lit">ON</span>
+              </span>
+            </button>
+            <button type="button" class="gp-layered flight-key split" data-gp-type="button" data-gp-id="ap-btn-hdg" data-gp-state="up" aria-label="HDG">
+              <span class="gp-layer-bg"></span>
+              <img class="gp-layer-face gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/face-split.svg" alt="" draggable="false">
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings"><span class="mode-title">HDG</span><span class="mode-light">ON</span></span>
+                <span class="gp-layer-illuminated gp-lit">ON</span>
+              </span>
+            </button>
+            <button type="button" class="gp-layered flight-key split" data-gp-type="button" data-gp-id="ap-btn-nav" data-gp-state="up" aria-label="NAV">
+              <span class="gp-layer-bg"></span>
+              <img class="gp-layer-face gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/face-split.svg" alt="" draggable="false">
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings"><span class="mode-title">NAV</span><span class="mode-light">ON</span></span>
+                <span class="gp-layer-illuminated gp-lit">ON</span>
+              </span>
+            </button>
+            <button type="button" class="gp-layered flight-key split" data-gp-type="button" data-gp-id="ap-btn-appr" data-gp-state="up" aria-label="APPR">
+              <span class="gp-layer-bg"></span>
+              <img class="gp-layer-face gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/face-split.svg" alt="" draggable="false">
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings"><span class="mode-title">APPR</span><span class="mode-light">ON</span></span>
+                <span class="gp-layer-illuminated gp-lit">ON</span>
+              </span>
+            </button>
+            <button type="button" class="gp-layered flight-key lens caut" data-gp-type="button" data-gp-id="ap-btn-caut" data-gp-state="up">
+              <span class="gp-layer-bg"></span>
+              <img class="gp-layer-face gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/face-master.svg" alt="" draggable="false">
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">MASTER<br>CAUTION</span>
+                <span class="gp-layer-illuminated gp-lit">MASTER<br>CAUTION</span>
+              </span>
+            </button>
+            <button type="button" class="gp-layered flight-key split" data-gp-type="button" data-gp-id="ap-btn-vs" data-gp-state="up" aria-label="VS">
+              <span class="gp-layer-bg"></span>
+              <img class="gp-layer-face gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/face-split.svg" alt="" draggable="false">
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings"><span class="mode-title">VS</span><span class="mode-light">ON</span></span>
+                <span class="gp-layer-illuminated gp-lit">ON</span>
+              </span>
+            </button>
+            <button type="button" class="gp-layered flight-key split" data-gp-type="button" data-gp-id="ap-btn-ias" data-gp-state="up" aria-label="IAS">
+              <span class="gp-layer-bg"></span>
+              <img class="gp-layer-face gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/face-split.svg" alt="" draggable="false">
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings"><span class="mode-title">IAS</span><span class="mode-light">ON</span></span>
+                <span class="gp-layer-illuminated gp-lit">ON</span>
+              </span>
+            </button>
+            <button type="button" class="gp-layered flight-key split" data-gp-type="button" data-gp-id="ap-btn-blank" data-gp-state="up" aria-label="Blank">
+              <span class="gp-layer-bg"></span>
+              <img class="gp-layer-face gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/face-split.svg" alt="" draggable="false">
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings"><span class="mode-title"></span><span class="mode-light"></span></span>
+              </span>
+            </button>
+            <button type="button" class="gp-layered flight-key split" data-gp-type="button" data-gp-id="ap-btn-caps" data-gp-state="up" aria-label="CAPS">
+              <span class="gp-layer-bg"></span>
+              <img class="gp-layer-face gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/face-split.svg" alt="" draggable="false">
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings"><span class="mode-title">CAPS</span><span class="mode-light">ON</span></span>
+                <span class="gp-layer-illuminated gp-lit">ON</span>
+              </span>
+            </button>
+            <button type="button" class="gp-layered flight-key split" data-gp-type="button" data-gp-id="ap-btn-at" data-gp-state="up" aria-label="A/T">
+              <span class="gp-layer-bg"></span>
+              <img class="gp-layer-face gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/face-split.svg" alt="" draggable="false">
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings"><span class="mode-title">A/T</span><span class="mode-light">ON</span></span>
+                <span class="gp-layer-illuminated gp-lit">ON</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="mode-annuns">
+            <div class="gp-layered window mode-window" data-gp-type="lamp" data-gp-id="ap-annun-ap_on" aria-label="AP ON">
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">AP ON</span>
+                <span class="gp-layer-illuminated gp-lit">AP ON</span>
+              </span>
+            </div>
+            <div class="gp-layered window mode-window" data-gp-type="lamp" data-gp-id="ap-annun-ap_dsng" aria-label="AP DSNG">
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">AP DSNG</span>
+                <span class="gp-layer-illuminated gp-lit">AP DSNG</span>
+              </span>
+            </div>
+            <div class="gp-layered window mode-window" data-gp-type="lamp" data-gp-id="ap-annun-ptch_off" aria-label="PTCH OFF">
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">PTCH OFF</span>
+                <span class="gp-layer-illuminated gp-lit">PTCH OFF</span>
+              </span>
+            </div>
+            <div class="gp-layered window mode-window" data-gp-type="lamp" data-gp-id="ap-annun-lat_off" aria-label="LAT OFF">
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">LAT OFF</span>
+                <span class="gp-layer-illuminated gp-lit">LAT OFF</span>
+              </span>
+            </div>
+            <div class="gp-layered window mode-window" data-gp-type="lamp" data-gp-id="ap-annun-nav_arm" aria-label="NAV ARM">
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">NAV ARM</span>
+                <span class="gp-layer-illuminated gp-lit">NAV ARM</span>
+              </span>
+            </div>
+            <div class="gp-layered window mode-window" data-gp-type="lamp" data-gp-id="ap-annun-nav_capt" aria-label="NAV CAPT">
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">NAV CAPT</span>
+                <span class="gp-layer-illuminated gp-lit">NAV CAPT</span>
+              </span>
+            </div>
+            <div class="gp-layered window mode-window" data-gp-type="lamp" data-gp-id="ap-annun-gs_arm" aria-label="GS ARM">
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">GS ARM</span>
+                <span class="gp-layer-illuminated gp-lit">GS ARM</span>
+              </span>
+            </div>
+            <div class="gp-layered window mode-window" data-gp-type="lamp" data-gp-id="ap-annun-gs_capt" aria-label="GS CAPT">
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">GS CAPT</span>
+                <span class="gp-layer-illuminated gp-lit">GS CAPT</span>
+              </span>
+            </div>
+            <div class="gp-layered window mode-window" data-gp-type="lamp" data-gp-id="ap-annun-go_arnd" aria-label="GO ARND">
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">GO ARND</span>
+                <span class="gp-layer-illuminated gp-lit">GO ARND</span>
+              </span>
+            </div>
+            <div class="gp-layered window mode-window" data-gp-type="lamp" data-gp-id="ap-annun-back_loc" aria-label="BACK LOC">
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">BACK LOC</span>
+                <span class="gp-layer-illuminated gp-lit">BACK LOC</span>
+              </span>
+            </div>
+            <div class="gp-layered window mode-window" data-gp-type="lamp" data-gp-id="ap-annun-cat2_arm" aria-label="CAT2 ARM">
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">CAT2 ARM</span>
+                <span class="gp-layer-illuminated gp-lit">CAT2 ARM</span>
+              </span>
+            </div>
+            <div class="gp-layered window mode-window" data-gp-type="lamp" data-gp-id="ap-annun-cat2" aria-label="CAT2">
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">CAT2</span>
+                <span class="gp-layer-illuminated gp-lit">CAT2</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section class="gp-panel gp-plate bank bank-afcs" aria-label="Heading, course and AFCS">
+          <div class="afcs-nav">
+            <div class="nav-channel">
+              <div class="nav-head">
+                <div class="gp-layered caption" data-gp-type="static_artwork" data-gp-id="hdg-caption">
+                  <span class="gp-layer-markings"><img class="caption-icon" src="/aircraft/c130j/static/skins/cockpit/icon-hdg.svg" alt="" draggable="false"><span>HEADING</span></span>
                 </div>
-                <div class="thumbwheel tw-vertical" id="tw-afcs-pitch" data-gp-type="scroll_wheel" data-gp-id="afcs_pitch" data-gp-period="10" data-gp-step="14" data-gp-axis="vertical" data-gp-flush="16" data-gp-mode="float" data-gp-invert="true" data-gp-scale="0.05" aria-label="AFCS Pitch Wheel">
-                  <div class="tw-drum"></div>
-                </div>
-              </div>
-
-              <div class="afcs-turn-col">
-                <span class="ap-col-label">TURN</span>
-                <div class="afcs-turn-display" id="ap-turn-readout">
-                  <span class="turn-arrow" id="ap-turn-left" data-gp-type="lamp" data-gp-id="ap-turn-left" aria-hidden="true">
-                    <svg viewBox="0 0 10 12" fill="currentColor"><path d="M9 1.5L1.5 6L9 10.5Z" /></svg>
+                <div class="gp-layered readout" data-gp-type="fixed_display" data-gp-id="ap-hdg-readout" data-gp-format="number" data-gp-length="3" data-gp-pad="zero" data-gp-decimals="0" data-gp-decimal-mode="none" data-gp-align="right" data-preview="270" aria-label="Heading"></div>
+                <button type="button" class="gp-layered flight-key function small" data-gp-type="button" data-gp-id="ap-btn-hdg_sync" data-gp-state="up">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">SYNC</span>
                   </span>
-                  <span class="ap-readout ap-readout-green ap-turn-num" id="ap-turn-num" data-gp-type="fixed_display" data-gp-id="ap-turn-num" data-gp-length="2">0</span>
-                  <span class="turn-arrow" id="ap-turn-right" data-gp-type="lamp" data-gp-id="ap-turn-right" aria-hidden="true">
-                    <svg viewBox="0 0 10 12" fill="currentColor"><path d="M1 1.5L8.5 6L1 10.5Z" /></svg>
+                </button>
+              </div>
+              <div class="gp-layered alt-wheel" data-gp-type="encoder" data-gp-id="hdg" data-gp-variant="linear" data-gp-axis="horizontal" aria-label="Heading">
+                <img class="gp-layer-bg gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/wheel-slot-h.svg" alt="" draggable="false">
+                <span class="gp-layer-dynamic gp-bevel gp-cast-shadow">
+                  <span class="gp-drum-strip"></span>
+                </span>
+                <img class="gp-layer-overlay gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/wheel-curve-h.svg" alt="" draggable="false">
+              </div>
+            </div>
+
+            <div class="nav-channel">
+              <div class="nav-head">
+                <div class="gp-layered caption" data-gp-type="static_artwork" data-gp-id="crs-caption">
+                  <span class="gp-layer-markings"><img class="caption-icon" src="/aircraft/c130j/static/skins/cockpit/icon-crs.svg" alt="" draggable="false"><span>COURSE</span></span>
+                </div>
+                <div class="gp-layered readout" data-gp-type="fixed_display" data-gp-id="ap-crs-readout" data-gp-format="number" data-gp-length="3" data-gp-pad="zero" data-gp-decimals="0" data-gp-decimal-mode="none" data-gp-align="right" data-preview="145" aria-label="Course"></div>
+                <button type="button" class="gp-layered flight-key function small" data-gp-type="button" data-gp-id="ap-btn-crs_sync" data-gp-state="up">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">SYNC</span>
+                  </span>
+                </button>
+              </div>
+              <div class="gp-layered alt-wheel" data-gp-type="encoder" data-gp-id="crs" data-gp-variant="linear" data-gp-axis="horizontal" aria-label="Course">
+                <img class="gp-layer-bg gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/wheel-slot-h.svg" alt="" draggable="false">
+                <span class="gp-layer-dynamic gp-bevel gp-cast-shadow">
+                  <span class="gp-drum-strip"></span>
+                </span>
+                <img class="gp-layer-overlay gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/wheel-curve-h.svg" alt="" draggable="false">
+              </div>
+            </div>
+          </div>
+
+          <div class="afcs-lower">
+            <div class="afcs-pitch">
+              <div class="gp-layered caption stacked" data-gp-type="static_artwork" data-gp-id="afcs-caption">
+                <span class="gp-layer-markings">A<br>F<br>C<br>S</span>
+              </div>
+              <div class="gp-layered caption pitch-scale" data-gp-type="static_artwork" data-gp-id="pitch-caption">
+                <span class="gp-layer-markings"><span>DN</span><img class="pitch-arrow" src="/aircraft/c130j/static/skins/cockpit/icon-pitch-arrow.svg" alt="" draggable="false"><span>UP</span></span>
+              </div>
+              <div class="gp-layered pitch-dial" data-gp-type="dial" data-gp-id="afcs_pitch" data-gp-variant="linear" data-gp-mode="relative" data-gp-scale="-0.5" data-gp-notch="10" aria-label="Pitch">
+                <img class="gp-layer-bg gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/wheel-slot-v.svg" alt="" draggable="false">
+                <span class="gp-layer-dynamic gp-bevel gp-cast-shadow">
+                  <span class="gp-drum-strip"></span>
+                </span>
+                <img class="gp-layer-overlay gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/wheel-curve-v.svg" alt="" draggable="false">
+              </div>
+            </div>
+
+            <div class="afcs-turn">
+              <div class="gp-layered caption" data-gp-type="static_artwork" data-gp-id="turn-caption">
+                <span class="gp-layer-markings">TURN</span>
+              </div>
+              <div class="turn-readout">
+                <div class="gp-layered chevron" data-gp-type="lamp" data-gp-id="ap-turn-left" aria-label="Turn LEFT">
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/chevron-left-unlit.svg" alt="" draggable="false"></span>
+                    <span class="gp-layer-illuminated gp-lit"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/chevron-left-lit.svg" alt="" draggable="false"></span>
                   </span>
                 </div>
-                <div class="thumbwheel tw-horizontal tw-bounded" id="tw-afcs-turn" data-gp-type="scroll_wheel" data-gp-id="afcs_turn" data-gp-period="10" data-gp-step="7" data-gp-axis="horizontal" data-gp-flush="16" data-gp-mode="bounded" data-gp-travel="245" aria-label="AFCS Turn Knob">
-                  <div class="tw-drum"></div>
-                  <div class="tw-marker" aria-hidden="true"></div>
-                </div>
-                <button class="ap-wheel-btn afcs-ctr-btn" data-ap-btn="afcs_turn_ctr" data-gp-type="button" data-gp-id="ap-btn-afcs_turn_ctr" type="button">CENTER</button>
-              </div>
-            </div>
-
-            <!-- Right side: PILOT/COPILOT flat switch flaps above square PITCH/LAT OFF buttons -->
-            <div class="afcs-controls">
-              <div class="afcs-flap-group">
-                <div class="afcs-pair-labels">
-                  <span class="ap-col-label">PILOT</span>
-                  <span class="ap-col-label">COPILOT</span>
-                </div>
-                <!-- <div class="ap-micro-lbl afcs-eng-lbl">ENGAGE</div> -->
-                <div class="afcs-flaps-row">
-                  <button class="afcs-eng-btn" id="afcs-eng-p" data-afcs-eng="pilot" data-gp-type="switch" data-gp-id="eng-pilot" type="button" aria-label="Pilot AFCS Engage">
-                    <span class="flap-socket">
-                      <span class="flap-paddle"><span class="flap-edge"></span></span>
-                    </span>
-                  </button>
-                  <button class="afcs-eng-btn" id="afcs-eng-cp" data-afcs-eng="copilot" data-gp-type="switch" data-gp-id="eng-copilot" type="button" aria-label="Copilot AFCS Engage">
-                    <span class="flap-socket">
-                      <span class="flap-paddle"><span class="flap-edge"></span></span>
-                    </span>
-                  </button>
-                </div>
-                <!-- <div class="ap-micro-lbl afcs-eng-lbl">DISENGAGE</div> -->
-              </div>
-
-              <div class="afcs-axis-row">
-                <div class="afcs-axis-col">
-                  <span class="ap-col-label">PITCH</span>
-                  <button class="afcs-axis-btn" id="afcs-pitch-off" data-ap-btn="afcs_pitch_off" data-gp-type="button" data-gp-id="ap-btn-afcs_pitch_off" type="button" aria-label="AFCS Pitch Off">
-                    <span class="ax-cap"><span class="ax-off">OFF</span></span>
-                  </button>
-                </div>
-                <div class="afcs-axis-col">
-                  <span class="ap-col-label">LAT</span>
-                  <button class="afcs-axis-btn" id="afcs-lat-off" data-ap-btn="afcs_lat_off" data-gp-type="button" data-gp-id="ap-btn-afcs_lat_off" type="button" aria-label="AFCS Lateral Off">
-                    <span class="ax-cap"><span class="ax-off">OFF</span></span>
-                  </button>
+                <div class="gp-layered readout emerald" data-gp-type="fixed_display" data-gp-id="ap-turn-num" data-gp-format="number" data-gp-length="2" data-gp-pad="blank" data-gp-decimals="0" data-gp-decimal-mode="none" data-gp-align="right" data-preview="0" aria-label="Turn"></div>
+                <div class="gp-layered chevron" data-gp-type="lamp" data-gp-id="ap-turn-right" aria-label="Turn RIGHT">
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/chevron-right-unlit.svg" alt="" draggable="false"></span>
+                    <span class="gp-layer-illuminated gp-lit"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/chevron-right-lit.svg" alt="" draggable="false"></span>
+                  </span>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Flat split CNI-MU: Screen + LSKs + lights on left, 1-to-1 keypad on right -->
-      <main class="cni-workspace" id="cni-workspace">
-      <!-- LEFT PANEL: Display + LSK rails + horizontal annunciators below -->
-      <section class="panel-left" aria-label="CNI-MU Display">
-        <div class="display-row">
-          <div class="lsk-rail" aria-label="Left Line Select Keys">
-            <button class="swap-btn swap-btn-left" type="button" title="Swap display and keypad panels" aria-label="Swap display and keypad panels" aria-pressed="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M16 3l4 4-4 4"></path>
-                <path d="M20 7H4"></path>
-                <path d="M8 21l-4-4 4-4"></path>
-                <path d="M4 17h16"></path>
-              </svg>
-            </button>
-            <button class="lsk-btn" data-key="LSK_L1" data-gp-type="button" data-gp-id="key-LSK_L1" style="top: 19.2%" type="button" aria-label="L1"><span></span></button>
-            <button class="lsk-btn" data-key="LSK_L2" data-gp-type="button" data-gp-id="key-LSK_L2" style="top: 32.0%" type="button" aria-label="L2"><span></span></button>
-            <button class="lsk-btn" data-key="LSK_L3" data-gp-type="button" data-gp-id="key-LSK_L3" style="top: 45.0%" type="button" aria-label="L3"><span></span></button>
-            <button class="lsk-btn" data-key="LSK_L4" data-gp-type="button" data-gp-id="key-LSK_L4" style="top: 58.0%" type="button" aria-label="L4"><span></span></button>
-            <button class="lsk-btn" data-key="LSK_L5" data-gp-type="button" data-gp-id="key-LSK_L5" style="top: 71.1%" type="button" aria-label="L5"><span></span></button>
-            <button class="lsk-btn" data-key="LSK_L6" data-gp-type="button" data-gp-id="key-LSK_L6" style="top: 84.8%" type="button" aria-label="L6"><span></span></button>
-          </div>
-
-          <div class="screen" id="cni-screen" data-gp-type="screen" data-gp-id="cni-screen" aria-live="off">
-            <canvas class="live-feed-canvas hidden" id="live-feed-canvas" aria-label="Live CNI-MU Display"></canvas>
-            <div class="screen-placeholder" id="screen-placeholder">WAITING FOR DCS C-130J…</div>
-            <div class="hsi-overlay" data-gp-state="hidden" id="hsi-overlay" data-gp-type="screen" data-gp-id="hsi-overlay" aria-hidden="true">
-              <svg class="hsi-svg" id="hsi-svg" viewBox="0 0 400 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Heading and Course Compass">
-                <!-- Top-left cyan HDG readout -->
-                <g class="hsi-corner hsi-corner-left">
-                  <text class="hsi-corner-lbl" x="16" y="28">HDG</text>
-                  <text class="hsi-corner-val" id="hsi-hdg-text" x="16" y="58">---</text>
-                </g>
-                <!-- Top-right cyan CRS readout -->
-                <g class="hsi-corner hsi-corner-right">
-                  <text class="hsi-corner-lbl" x="384" y="28" text-anchor="end">CRS</text>
-                  <text class="hsi-corner-val" id="hsi-crs-text" x="384" y="58" text-anchor="end">---</text>
-                </g>
-                <!-- Top-center white boxed current magnetic heading + lubber line -->
-                <g class="hsi-cur-hdg">
-                  <rect class="hsi-hdg-box" x="164" y="10" width="72" height="34" rx="1" />
-                  <text class="hsi-hdg-box-text" id="hsi-cur-text" x="200" y="28" text-anchor="middle" dominant-baseline="central">---</text>
-                  <line class="hsi-lubber" x1="200" y1="44" x2="200" y2="75" />
-                </g>
-                <!-- Fixed white 45-degree outer reference ticks (45, 90, 135, 180, 225, 270, 315) -->
-                <g class="hsi-fixed-ticks" id="hsi-fixed-ticks"></g>
-                <!-- Rotating green 5/10-degree tick ring -->
-                <g class="hsi-rose-ticks" id="hsi-rose-ticks"></g>
-                <!-- Upright green cardinal/numeric labels (N, 3, 6, E, 12, 15, S, 21, 24, W, 30, 33) -->
-                <g class="hsi-rose-labels" id="hsi-rose-labels"></g>
-                <!-- Outer cyan notched M-shaped selected heading bug -->
-                <g class="hsi-hdg-bug hidden" id="hsi-hdg-bug">
-                  <polygon points="187,77 187,63 195,63 200,71 205,63 213,63 213,77" />
-                </g>
-                <!-- Inner white selected course arrow (continuous single shaft from tail to arrowhead) -->
-                <g class="hsi-crs-arrow hidden" id="hsi-crs-arrow">
-                  <polygon points="200,124 191,146 196,144 196,282 200,276 204,282 204,144 209,146" />
-                </g>
-              </svg>
-            </div>
-          </div>
-
-          <div class="lsk-rail" aria-label="Right Line Select Keys">
-            <button class="swap-btn swap-btn-right" type="button" title="Swap display and keypad panels" aria-label="Swap display and keypad panels" aria-pressed="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M16 3l4 4-4 4"></path>
-                <path d="M20 7H4"></path>
-                <path d="M8 21l-4-4 4-4"></path>
-                <path d="M4 17h16"></path>
-              </svg>
-            </button>
-            <button class="lsk-btn" data-key="LSK_R1" data-gp-type="button" data-gp-id="key-LSK_R1" style="top: 19.2%" type="button" aria-label="R1"><span></span></button>
-            <button class="lsk-btn" data-key="LSK_R2" data-gp-type="button" data-gp-id="key-LSK_R2" style="top: 32.0%" type="button" aria-label="R2"><span></span></button>
-            <button class="lsk-btn" data-key="LSK_R3" data-gp-type="button" data-gp-id="key-LSK_R3" style="top: 45.0%" type="button" aria-label="R3"><span></span></button>
-            <button class="lsk-btn" data-key="LSK_R4" data-gp-type="button" data-gp-id="key-LSK_R4" style="top: 58.0%" type="button" aria-label="R4"><span></span></button>
-            <button class="lsk-btn" data-key="LSK_R5" data-gp-type="button" data-gp-id="key-LSK_R5" style="top: 71.1%" type="button" aria-label="R5"><span></span></button>
-            <button class="lsk-btn" data-key="LSK_R6" data-gp-type="button" data-gp-id="key-LSK_R6" style="top: 84.8%" type="button" aria-label="R6"><span></span></button>
-          </div>
-        </div>
-
-        <!-- Four annunciator lights relocated horizontally below the display -->
-        <div class="annun-bar" aria-label="Annunciator Lights">
-          <div class="annun annun-green" id="led-dspy" data-gp-type="lamp" data-gp-id="led-dspy">DSPY</div>
-          <div class="annun annun-green" id="led-msg" data-gp-type="lamp" data-gp-id="led-msg">MSG</div>
-          <div class="annun annun-amber" id="led-fail" data-gp-type="lamp" data-gp-id="led-fail">FAIL</div>
-          <div class="annun annun-green" id="led-ofst" data-gp-type="lamp" data-gp-id="led-ofst">OFST</div>
-        </div>
-      </section>
-
-      <!-- RIGHT PANEL: 1-to-1 keypad matching manual photo (page 229) -->
-      <section class="panel-right" aria-label="CNI-MU Keypad">
-        <div class="keypad-grid">
-          <!-- Rows 1-2: Upper 5x2 of the L-shaped function keys + EXEC + BRT -->
-          <div class="keypad-top">
-            <button class="hw-key mode-key" data-key="COMM_TUNE" data-gp-type="button" data-gp-id="key-COMM_TUNE" type="button">COMM<br>TUNE</button>
-            <button class="hw-key mode-key" data-key="NAV_TUNE" data-gp-type="button" data-gp-id="key-NAV_TUNE" type="button">NAV<br>TUNE</button>
-            <button class="hw-key mode-key" data-key="IFF" data-gp-type="button" data-gp-id="key-IFF" type="button">IFF</button>
-            <button class="hw-key mode-key" data-key="NAV_CTRL" data-gp-type="button" data-gp-id="key-NAV_CTRL" type="button">NAV<br>CTRL</button>
-            <button class="hw-key mode-key" data-key="MSN" data-gp-type="button" data-gp-id="key-MSN" type="button">MSN</button>
-
-            <!-- Tall EXEC column (green horizontal LED bar above narrower vertical button) -->
-            <div class="exec-slot">
-              <div class="exec-led-window" aria-label="EXEC Light">
-                <span class="exec-led" id="led-exec" data-gp-type="lamp" data-gp-id="led-exec"></span>
+              <div class="gp-layered turn-dial" data-gp-type="dial" data-gp-variant="linear" data-gp-axis="horizontal" data-gp-id="afcs_turn" data-gp-min="-1" data-gp-max="1" data-gp-margin="3" aria-label="Turn">
+                <img class="gp-layer-bg gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/wheel-slot-h.svg" alt="" draggable="false">
+                <span class="gp-layer-dynamic gp-bevel gp-cast-shadow">
+                  <img class="gp-drum-surface gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/turn-strip.svg" alt="" draggable="false">
+                </span>
+                <img class="gp-layer-overlay gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/turn-curve.svg" alt="" draggable="false">
               </div>
-              <button class="hw-key exec-key" data-key="EXEC" data-gp-type="button" data-gp-id="key-EXEC" type="button" aria-label="EXEC">
-                <span>E</span><span>X</span><span>E</span><span>C</span>
+              <button type="button" class="gp-layered flight-key function small turn-center" data-gp-type="button" data-gp-id="ap-btn-afcs_turn_ctr" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">CENTER</span>
+                </span>
               </button>
             </div>
 
-            <!-- Tall BRT vertical rocker -->
-            <div class="brt-rocker" data-gp-type="rocker" data-gp-id="brt" aria-label="Brightness Rocker">
-              <button class="hw-key brt-half" data-key="BRT_UP" data-brt-side="up" type="button" aria-label="Brightness Up">▲</button>
-              <div class="brt-label">BRT</div>
-              <button class="hw-key brt-half" data-key="BRT_DN" data-brt-side="down" type="button" aria-label="Brightness Down">▼</button>
+            <div class="afcs-engage">
+              <div class="engage-top">
+                <div class="gp-layered caption" data-gp-type="static_artwork" data-gp-id="pilot-caption">
+                  <span class="gp-layer-markings">PILOT</span>
+                </div>
+                <div class="gp-layered caption" data-gp-type="static_artwork" data-gp-id="copilot-caption">
+                  <span class="gp-layer-markings">COPILOT</span>
+                </div>
+                <button type="button" class="gp-layered lever" data-gp-type="switch" data-gp-id="eng-pilot" data-gp-state="down" aria-label="Pilot engage">
+                  <img class="gp-svg-layer gp-layer-bg" src="/aircraft/c130j/static/skins/cockpit/socket.svg" alt="" draggable="false">
+                  <span class="gp-layer-dynamic">
+                    <img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/lever-up.svg" alt="" draggable="false" data-gp-position="up">
+                    <img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/lever-down.svg" alt="" draggable="false" data-gp-position="down">
+                  </span>
+                </button>
+                <button type="button" class="gp-layered lever" data-gp-type="switch" data-gp-id="eng-copilot" data-gp-state="down" aria-label="Copilot engage">
+                  <img class="gp-svg-layer gp-layer-bg" src="/aircraft/c130j/static/skins/cockpit/socket.svg" alt="" draggable="false">
+                  <span class="gp-layer-dynamic">
+                    <img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/lever-up.svg" alt="" draggable="false" data-gp-position="up">
+                    <img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/lever-down.svg" alt="" draggable="false" data-gp-position="down">
+                  </span>
+                </button>
+              </div>
+              <div class="engage-bottom">
+                <div class="gp-layered caption" data-gp-type="static_artwork" data-gp-id="pitch-off-caption">
+                  <span class="gp-layer-markings">PITCH</span>
+                </div>
+                <div class="gp-layered caption" data-gp-type="static_artwork" data-gp-id="lat-off-caption">
+                  <span class="gp-layer-markings">LAT</span>
+                </div>
+                <button type="button" class="gp-layered flight-key lens inhibit" data-gp-type="button" data-gp-id="ap-btn-afcs_pitch_off" data-gp-state="up" aria-label="Pitch off">
+                  <span class="gp-layer-bg"></span>
+                  <img class="gp-layer-face gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/face-inhibit.svg" alt="" draggable="false">
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">OFF</span>
+                    <span class="gp-layer-illuminated gp-lit">OFF</span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key lens inhibit" data-gp-type="button" data-gp-id="ap-btn-afcs_lat_off" data-gp-state="up" aria-label="Lateral off">
+                  <span class="gp-layer-bg"></span>
+                  <img class="gp-layer-face gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/face-inhibit.svg" alt="" draggable="false">
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">OFF</span>
+                    <span class="gp-layer-illuminated gp-lit">OFF</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bottom row: plain wrapper div so `--gp-unit` resolves from `.c130-flight`. -->
+      <div class="flight-bottom">
+        <section class="gp-panel gp-plate bank bank-display" aria-label="CNI-MU display">
+          <div class="cdu-main">
+            <div class="lsk-col">
+              <button type="button" class="gp-layered flight-key swap swap-left" data-gp-type="button" data-gp-id="swap-left" data-gp-state="up" aria-label="Swap display and keypad">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings"><img class="gp-svg-layer " src="/aircraft/c130j/static/skins/cockpit/exchange.svg" alt="" draggable="false"></span>
+                </span>
+              </button>
+              <div class="lsk-list">
+                <button type="button" class="gp-layered flight-key side-key" data-gp-type="button" data-gp-id="key-LSK_L1" data-gp-state="up" aria-label="LSK L1">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/lsk-line.svg" alt="" draggable="false"></span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key side-key" data-gp-type="button" data-gp-id="key-LSK_L2" data-gp-state="up" aria-label="LSK L2">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/lsk-line.svg" alt="" draggable="false"></span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key side-key" data-gp-type="button" data-gp-id="key-LSK_L3" data-gp-state="up" aria-label="LSK L3">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/lsk-line.svg" alt="" draggable="false"></span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key side-key" data-gp-type="button" data-gp-id="key-LSK_L4" data-gp-state="up" aria-label="LSK L4">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/lsk-line.svg" alt="" draggable="false"></span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key side-key" data-gp-type="button" data-gp-id="key-LSK_L5" data-gp-state="up" aria-label="LSK L5">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/lsk-line.svg" alt="" draggable="false"></span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key side-key" data-gp-type="button" data-gp-id="key-LSK_L6" data-gp-state="up" aria-label="LSK L6">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/lsk-line.svg" alt="" draggable="false"></span>
+                  </span>
+                </button>
+              </div>
             </div>
 
-            <button class="hw-key mode-key" data-key="DIR" data-gp-type="button" data-gp-id="key-DIR" type="button">DIR<br>INTC</button>
-            <button class="hw-key mode-key" data-key="TOLD" data-gp-type="button" data-gp-id="key-TOLD" type="button">TOLD</button>
-            <button class="hw-key mode-key" data-key="INDEX" data-gp-type="button" data-gp-id="key-INDEX" type="button">INDX</button>
-            <button class="hw-key mode-key" data-key="MC_INDX" data-gp-type="button" data-gp-id="key-MC_INDX" type="button">MC<br>INDX</button>
-            <button class="hw-key mode-key" data-key="CAPS" data-gp-type="button" data-gp-id="key-CAPS" type="button">CAPS</button>
+            <div class="gp-layered monitor" data-gp-type="screen" data-gp-id="cni-screen">
+              <span class="gp-layer-bg" id="screen-placeholder">WAITING FOR DCS C-130J…</span>
+              <canvas class="gp-layer-media live-feed-canvas hidden" id="live-feed-canvas" aria-label="Live CNI-MU display"></canvas>
+              <span class="gp-layer-content" id="cni-content"></span>
+              <div class="hsi-overlay" id="hsi-overlay" data-hsi-state="hidden" aria-hidden="true">
+                <svg class="hsi-svg" id="hsi-svg" viewBox="0 0 400 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Heading and Course Compass">
+                  <!-- Top-left cyan HDG readout -->
+                  <g class="hsi-corner hsi-corner-left">
+                    <text class="hsi-corner-lbl" x="16" y="28">HDG</text>
+                    <text class="hsi-corner-val" id="hsi-hdg-text" x="16" y="58">---</text>
+                  </g>
+                  <!-- Top-right cyan CRS readout -->
+                  <g class="hsi-corner hsi-corner-right">
+                    <text class="hsi-corner-lbl" x="384" y="28" text-anchor="end">CRS</text>
+                    <text class="hsi-corner-val" id="hsi-crs-text" x="384" y="58" text-anchor="end">---</text>
+                  </g>
+                  <!-- Top-center white boxed current magnetic heading + lubber line -->
+                  <g class="hsi-cur-hdg">
+                    <rect class="hsi-hdg-box" x="164" y="10" width="72" height="34" rx="1" />
+                    <text class="hsi-hdg-box-text" id="hsi-cur-text" x="200" y="28" text-anchor="middle" dominant-baseline="central">---</text>
+                    <line class="hsi-lubber" x1="200" y1="44" x2="200" y2="75" />
+                  </g>
+                  <!-- Fixed white 45-degree outer reference ticks (45, 90, 135, 180, 225, 270, 315) -->
+                  <g class="hsi-fixed-ticks" id="hsi-fixed-ticks"></g>
+                  <!-- Rotating green 5/10-degree tick ring -->
+                  <g class="hsi-rose-ticks" id="hsi-rose-ticks"></g>
+                  <!-- Upright green cardinal/numeric labels (N, 3, 6, E, 12, 15, S, 21, 24, W, 30, 33) -->
+                  <g class="hsi-rose-labels" id="hsi-rose-labels"></g>
+                  <!-- Outer cyan notched M-shaped selected heading bug -->
+                  <g class="hsi-hdg-bug hidden" id="hsi-hdg-bug">
+                    <polygon points="187,77 187,63 195,63 200,71 205,63 213,63 213,77" />
+                  </g>
+                  <!-- Inner white selected course arrow (continuous single shaft from tail to arrowhead) -->
+                  <g class="hsi-crs-arrow hidden" id="hsi-crs-arrow">
+                    <polygon points="200,124 191,146 196,144 196,282 200,276 204,282 204,144 209,146" />
+                  </g>
+                </svg>
+              </div>
+              <span class="gp-layer-overlay"></span>
+            </div>
+
+            <div class="lsk-col">
+              <button type="button" class="gp-layered flight-key swap swap-right" data-gp-type="button" data-gp-id="swap-right" data-gp-state="up" aria-label="Swap display and keypad">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings"><img class="gp-svg-layer " src="/aircraft/c130j/static/skins/cockpit/exchange.svg" alt="" draggable="false"></span>
+                </span>
+              </button>
+              <div class="lsk-list">
+                <button type="button" class="gp-layered flight-key side-key" data-gp-type="button" data-gp-id="key-LSK_R1" data-gp-state="up" aria-label="LSK R1">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/lsk-line.svg" alt="" draggable="false"></span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key side-key" data-gp-type="button" data-gp-id="key-LSK_R2" data-gp-state="up" aria-label="LSK R2">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/lsk-line.svg" alt="" draggable="false"></span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key side-key" data-gp-type="button" data-gp-id="key-LSK_R3" data-gp-state="up" aria-label="LSK R3">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/lsk-line.svg" alt="" draggable="false"></span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key side-key" data-gp-type="button" data-gp-id="key-LSK_R4" data-gp-state="up" aria-label="LSK R4">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/lsk-line.svg" alt="" draggable="false"></span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key side-key" data-gp-type="button" data-gp-id="key-LSK_R5" data-gp-state="up" aria-label="LSK R5">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/lsk-line.svg" alt="" draggable="false"></span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key side-key" data-gp-type="button" data-gp-id="key-LSK_R6" data-gp-state="up" aria-label="LSK R6">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/lsk-line.svg" alt="" draggable="false"></span>
+                  </span>
+                </button>
+              </div>
+            </div>
           </div>
 
-          <!-- Rows 3-4: Lower 2x2 stem of the L-shaped function keys -->
-          <div class="keypad-fn-lower">
-            <button class="hw-key mode-key" data-key="LEGS" data-gp-type="button" data-gp-id="key-LEGS" type="button">LEGS</button>
-            <button class="hw-key mode-key" data-key="MARK" data-gp-type="button" data-gp-id="key-MARK" type="button">MARK</button>
-            <button class="hw-key mode-key" data-key="PREV" data-gp-type="button" data-gp-id="key-PREV" type="button">PREV<br>PAGE</button>
-            <button class="hw-key mode-key" data-key="NEXT" data-gp-type="button" data-gp-id="key-NEXT" type="button">NEXT<br>PAGE</button>
+          <div class="cdu-status">
+            <div class="gp-layered window status" data-gp-type="lamp" data-gp-id="led-dspy" aria-label="DSPY">
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">DSPY</span>
+                <span class="gp-layer-illuminated gp-lit">DSPY</span>
+              </span>
+            </div>
+            <div class="gp-layered window status" data-gp-type="lamp" data-gp-id="led-msg" aria-label="MSG">
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">MSG</span>
+                <span class="gp-layer-illuminated gp-lit">MSG</span>
+              </span>
+            </div>
+            <div class="gp-layered window status amber" data-gp-type="lamp" data-gp-id="led-fail" aria-label="FAIL">
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">FAIL</span>
+                <span class="gp-layer-illuminated gp-lit">FAIL</span>
+              </span>
+            </div>
+            <div class="gp-layered window status" data-gp-type="lamp" data-gp-id="led-ofst" aria-label="OFST">
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content">
+                <span class="gp-layer-markings">OFST</span>
+                <span class="gp-layer-illuminated gp-lit">OFST</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section class="gp-panel gp-plate bank bank-keypad" aria-label="CNI-MU keypad">
+          <div class="kbd-top">
+            <div class="kbd-fn-grid">
+              <button type="button" class="gp-layered flight-key function" data-gp-type="button" data-gp-id="key-COMM_TUNE" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">COMM<br>TUNE</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key function" data-gp-type="button" data-gp-id="key-NAV_TUNE" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">NAV<br>TUNE</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key function" data-gp-type="button" data-gp-id="key-IFF" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">IFF</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key function" data-gp-type="button" data-gp-id="key-NAV_CTRL" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">NAV<br>CTRL</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key function" data-gp-type="button" data-gp-id="key-MSN" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">MSN</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key function" data-gp-type="button" data-gp-id="key-DIR" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">DIR<br>INTC</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key function" data-gp-type="button" data-gp-id="key-TOLD" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">TOLD</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key function" data-gp-type="button" data-gp-id="key-INDEX" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">INDX</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key function" data-gp-type="button" data-gp-id="key-MC_INDX" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">MC<br>INDX</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key function" data-gp-type="button" data-gp-id="key-CAPS" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">CAPS</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="kbd-exec-col">
+              <div class="gp-layered lens-strip" data-gp-type="lamp" data-gp-id="led-exec" aria-label="Execute indicator">
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content"><span class="gp-layer-illuminated gp-lit"></span></span>
+              </div>
+              <button type="button" class="gp-layered flight-key exec" data-gp-type="button" data-gp-id="key-EXEC" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">E<br>X<br>E<br>C</span>
+                </span>
+              </button>
+            </div>
+
+            <button type="button" class="gp-layered flat-rocker" data-gp-type="rocker" data-gp-id="brt" data-gp-axis="vertical" data-gp-state="center" aria-label="Brightness">
+              <span class="gp-layer-bg"></span>
+              <span class="gp-layer-face"></span>
+              <span class="gp-layer-content"><span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/brt-arrows.svg" alt="" draggable="false"><span>BRT</span></span></span>
+            </button>
           </div>
 
-          <!-- Rows 5-8: 3x4 round numeric pad flush with left edge -->
-          <div class="num-pad" aria-label="Numeric Keypad">
-            <button class="hw-key num-key" data-key="KBD_1" data-gp-type="button" data-gp-id="key-KBD_1" type="button">1</button>
-            <button class="hw-key num-key" data-key="KBD_2" data-gp-type="button" data-gp-id="key-KBD_2" type="button">2</button>
-            <button class="hw-key num-key" data-key="KBD_3" data-gp-type="button" data-gp-id="key-KBD_3" type="button">3</button>
-            <button class="hw-key num-key" data-key="KBD_4" data-gp-type="button" data-gp-id="key-KBD_4" type="button">4</button>
-            <button class="hw-key num-key" data-key="KBD_5" data-gp-type="button" data-gp-id="key-KBD_5" type="button">5</button>
-            <button class="hw-key num-key" data-key="KBD_6" data-gp-type="button" data-gp-id="key-KBD_6" type="button">6</button>
-            <button class="hw-key num-key" data-key="KBD_7" data-gp-type="button" data-gp-id="key-KBD_7" type="button">7</button>
-            <button class="hw-key num-key" data-key="KBD_8" data-gp-type="button" data-gp-id="key-KBD_8" type="button">8</button>
-            <button class="hw-key num-key" data-key="KBD_9" data-gp-type="button" data-gp-id="key-KBD_9" type="button">9</button>
-            <button class="hw-key num-key dot-key" data-key="KBD_DOT" data-gp-type="button" data-gp-id="key-KBD_DOT" type="button" aria-label="Decimal"><span class="dot-mark" aria-hidden="true"></span></button>
-            <button class="hw-key num-key" data-key="KBD_0" data-gp-type="button" data-gp-id="key-KBD_0" type="button">0</button>
-            <button class="hw-key num-key pm-key" data-key="KBD_PLUSMINUS" data-gp-type="button" data-gp-id="key-KBD_PLUSMINUS" type="button" aria-label="Plus Minus"><span class="pm-wrap" aria-hidden="true"><span class="pm-plus">+</span><span class="pm-slash">/</span><span class="pm-minus">−</span></span></button>
+          <div class="kbd-bottom">
+            <div class="kbd-left">
+              <div class="kbd-page-keys">
+                <button type="button" class="gp-layered flight-key function" data-gp-type="button" data-gp-id="key-LEGS" data-gp-state="up">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">LEGS</span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key function" data-gp-type="button" data-gp-id="key-MARK" data-gp-state="up">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">MARK</span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key function" data-gp-type="button" data-gp-id="key-PREV" data-gp-state="up">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">PREV<br>PAGE</span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key function" data-gp-type="button" data-gp-id="key-NEXT" data-gp-state="up">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">NEXT<br>PAGE</span>
+                  </span>
+                </button>
+              </div>
+
+              <div class="kbd-numpad">
+                <button type="button" class="gp-layered flight-key round" data-gp-type="button" data-gp-id="key-KBD_1" data-gp-state="up">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">1</span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key round" data-gp-type="button" data-gp-id="key-KBD_2" data-gp-state="up">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">2</span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key round" data-gp-type="button" data-gp-id="key-KBD_3" data-gp-state="up">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">3</span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key round" data-gp-type="button" data-gp-id="key-KBD_4" data-gp-state="up">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">4</span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key round" data-gp-type="button" data-gp-id="key-KBD_5" data-gp-state="up">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">5</span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key round" data-gp-type="button" data-gp-id="key-KBD_6" data-gp-state="up">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">6</span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key round" data-gp-type="button" data-gp-id="key-KBD_7" data-gp-state="up">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">7</span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key round" data-gp-type="button" data-gp-id="key-KBD_8" data-gp-state="up">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">8</span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key round" data-gp-type="button" data-gp-id="key-KBD_9" data-gp-state="up">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">9</span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key round" data-gp-type="button" data-gp-id="key-KBD_DOT" data-gp-state="up" aria-label="Decimal point">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/key-dot.svg" alt="" draggable="false"></span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key round" data-gp-type="button" data-gp-id="key-KBD_0" data-gp-state="up">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings">0</span>
+                  </span>
+                </button>
+                <button type="button" class="gp-layered flight-key round" data-gp-type="button" data-gp-id="key-KBD_PLUSMINUS" data-gp-state="up" aria-label="Plus or minus">
+                  <span class="gp-layer-bg"></span>
+                  <span class="gp-layer-face"></span>
+                  <span class="gp-layer-content">
+                    <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/key-plusminus.svg" alt="" draggable="false"></span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="kbd-alpha">
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_A" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">A</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_B" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">B</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_C" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">C</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_D" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">D</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_E" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/key-box.svg" alt="" draggable="false"><span>E</span></span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_F" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">F</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_G" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">G</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_H" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">H</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_I" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">I</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_J" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">J</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_K" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">K</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_L" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">L</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_M" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">M</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_N" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/key-box.svg" alt="" draggable="false"><span>N</span></span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_O" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">O</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_P" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">P</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_Q" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">Q</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_R" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">R</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_S" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/key-box.svg" alt="" draggable="false"><span>S</span></span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_T" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">T</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_U" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">U</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_V" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">V</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_W" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings"><img class="gp-svg-layer" src="/aircraft/c130j/static/skins/cockpit/key-box.svg" alt="" draggable="false"><span>W</span></span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_X" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">X</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_Y" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">Y</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_Z" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">Z</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_SPACE" data-gp-state="up" aria-label="Space">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings"></span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key edit" data-gp-type="button" data-gp-id="key-DEL" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">DEL</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key alpha" data-gp-type="button" data-gp-id="key-KBD_SLASH" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">/</span>
+                </span>
+              </button>
+              <button type="button" class="gp-layered flight-key edit" data-gp-type="button" data-gp-id="key-CLR" data-gp-state="up">
+                <span class="gp-layer-bg"></span>
+                <span class="gp-layer-face"></span>
+                <span class="gp-layer-content">
+                  <span class="gp-layer-markings">CLR</span>
+                </span>
+              </button>
+            </div>
           </div>
-
-          <!-- Rows 3-8: 5x6 square alpha & edit pad flush with right edge -->
-          <div class="alpha-pad" aria-label="Alpha Keypad">
-            <button class="hw-key alpha-key" data-key="KBD_A" data-gp-type="button" data-gp-id="key-KBD_A" type="button">A</button>
-            <button class="hw-key alpha-key" data-key="KBD_B" data-gp-type="button" data-gp-id="key-KBD_B" type="button">B</button>
-            <button class="hw-key alpha-key" data-key="KBD_C" data-gp-type="button" data-gp-id="key-KBD_C" type="button">C</button>
-            <button class="hw-key alpha-key" data-key="KBD_D" data-gp-type="button" data-gp-id="key-KBD_D" type="button">D</button>
-            <button class="hw-key alpha-key" data-key="KBD_E" data-gp-type="button" data-gp-id="key-KBD_E" type="button"><span class="compass-box">E</span></button>
-
-            <button class="hw-key alpha-key" data-key="KBD_F" data-gp-type="button" data-gp-id="key-KBD_F" type="button">F</button>
-            <button class="hw-key alpha-key" data-key="KBD_G" data-gp-type="button" data-gp-id="key-KBD_G" type="button">G</button>
-            <button class="hw-key alpha-key" data-key="KBD_H" data-gp-type="button" data-gp-id="key-KBD_H" type="button">H</button>
-            <button class="hw-key alpha-key" data-key="KBD_I" data-gp-type="button" data-gp-id="key-KBD_I" type="button">I</button>
-            <button class="hw-key alpha-key" data-key="KBD_J" data-gp-type="button" data-gp-id="key-KBD_J" type="button">J</button>
-
-            <button class="hw-key alpha-key" data-key="KBD_K" data-gp-type="button" data-gp-id="key-KBD_K" type="button">K</button>
-            <button class="hw-key alpha-key" data-key="KBD_L" data-gp-type="button" data-gp-id="key-KBD_L" type="button">L</button>
-            <button class="hw-key alpha-key" data-key="KBD_M" data-gp-type="button" data-gp-id="key-KBD_M" type="button">M</button>
-            <button class="hw-key alpha-key" data-key="KBD_N" data-gp-type="button" data-gp-id="key-KBD_N" type="button"><span class="compass-box">N</span></button>
-            <button class="hw-key alpha-key" data-key="KBD_O" data-gp-type="button" data-gp-id="key-KBD_O" type="button">O</button>
-
-            <button class="hw-key alpha-key" data-key="KBD_P" data-gp-type="button" data-gp-id="key-KBD_P" type="button">P</button>
-            <button class="hw-key alpha-key" data-key="KBD_Q" data-gp-type="button" data-gp-id="key-KBD_Q" type="button">Q</button>
-            <button class="hw-key alpha-key" data-key="KBD_R" data-gp-type="button" data-gp-id="key-KBD_R" type="button">R</button>
-            <button class="hw-key alpha-key" data-key="KBD_S" data-gp-type="button" data-gp-id="key-KBD_S" type="button"><span class="compass-box">S</span></button>
-            <button class="hw-key alpha-key" data-key="KBD_T" data-gp-type="button" data-gp-id="key-KBD_T" type="button">T</button>
-
-            <button class="hw-key alpha-key" data-key="KBD_U" data-gp-type="button" data-gp-id="key-KBD_U" type="button">U</button>
-            <button class="hw-key alpha-key" data-key="KBD_V" data-gp-type="button" data-gp-id="key-KBD_V" type="button">V</button>
-            <button class="hw-key alpha-key" data-key="KBD_W" data-gp-type="button" data-gp-id="key-KBD_W" type="button"><span class="compass-box">W</span></button>
-            <button class="hw-key alpha-key" data-key="KBD_X" data-gp-type="button" data-gp-id="key-KBD_X" type="button">X</button>
-            <button class="hw-key alpha-key" data-key="KBD_Y" data-gp-type="button" data-gp-id="key-KBD_Y" type="button">Y</button>
-
-            <button class="hw-key alpha-key" data-key="KBD_Z" data-gp-type="button" data-gp-id="key-KBD_Z" type="button">Z</button>
-            <button class="hw-key alpha-key blank-key" data-key="KBD_SPACE" data-gp-type="button" data-gp-id="key-KBD_SPACE" type="button" aria-label="Space"></button>
-            <button class="hw-key alpha-key edit-key" data-key="DEL" data-gp-type="button" data-gp-id="key-DEL" type="button">DEL</button>
-            <button class="hw-key alpha-key slash-key" data-key="KBD_SLASH" data-gp-type="button" data-gp-id="key-KBD_SLASH" type="button">/</button>
-            <button class="hw-key alpha-key edit-key" data-key="CLR" data-gp-type="button" data-gp-id="key-CLR" type="button">CLR</button>
-          </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </div>
     </div>
-  </div>
+  </template>
 
-  <script src="/static/shared/client.js?v=1"></script>
-  <script type="module" src="/aircraft/c130j/static/app.js?v=14"></script>
+  <script src="/static/shared/client.js"></script>
+  <script type="module" src="/aircraft/c130j/static/app.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 import {fixedDisplay} from "./fixed_display.js";
-import {selectorDisplay} from "./selector.js";
+import {bindSelector} from "./selector.js";
 
 /**
  * @param {number} n Input fraction.
@@ -11,14 +11,15 @@ const unit = n => Math.max(0, Math.min(1, n));
  * Create a silent visual updater for a stationary primitive.
  * @param {HTMLElement} el Root holding the skin and its state attributes.
  * @param {ReturnType<typeof import("./markings.js").layoutMarks>} geometry Pivot and stops.
+ * @param {PrimitiveHandlers} handlers Selector input and feedback configuration.
  * @returns A handle for updating the displayed fields.
  */
-export function display(el, geometry) {
+export function display(el, geometry, handlers) {
   const d = el.dataset;
   const type = d.gpType;
   const start = Number(d.gpStart ?? 0);
   const sweep = Number(d.gpSweep ?? 360);
-  const select = type === "selector" ? selectorDisplay(el, geometry) : null;
+  const select = type === "selector" ? bindSelector(el, geometry, handlers) : null;
   const writeText = type === "fixed_display" ? fixedDisplay(el) : null;
   /** @type {number | undefined} */
   let lastBrightness;
