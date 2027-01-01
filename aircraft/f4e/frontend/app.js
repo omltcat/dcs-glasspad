@@ -3,7 +3,7 @@
  *
  * Rewritten on the shared GlassPad primitives library (master):
  *  - rotation knobs        -> encoder (Wheel engine, onDelta steps)
- *  - drum digit wheels     -> scroll_wheel (Wheel engine, float steps)
+ *  - drum digit wheels     -> dial, relative (Wheel engine, float steps)
  *  - function selector     -> selector (circular stops + hit testing)
  *  - position update       -> switch (three-position, spring-loaded FIX)
  *  - SET / FIX legend keys -> button (shared press/release contact)
@@ -123,7 +123,7 @@ import {mount, sync} from "/static/shared/primitives.js";
      vertical scale of cos(d/R), which gives the rolling-counter look. */
   const ROLLER_R_EM = (10 * PITCH_EM) / (2 * Math.PI);
 
-  /** Drum drag sensitivity in em per detent step (legacy data-gp-step hint). */
+  /** Drum drag sensitivity in em per detent step. */
   const DRUM_SENS_EM = 1.55;
   /** Hold time (ms) without dragging before a knob press opens direct entry. */
   const LONG_PRESS_MS = 550;
@@ -225,7 +225,7 @@ import {mount, sync} from "/static/shared/primitives.js";
    * @property {number} place Drum place (0 = least significant).
    * @property {number} radix Digit modulus at this place.
    * @property {number} stripBase Strip index that sits at digit position 0.
-   * @property {HTMLDivElement} el Drum element (scroll_wheel root).
+   * @property {HTMLDivElement} el Drum element (relative dial root).
    * @property {HTMLDivElement} strip Digit strip.
    * @property {HTMLElement[]} digits Strip digit elements.
    * @property {number} shown Digit position currently painted.
@@ -243,7 +243,7 @@ import {mount, sync} from "/static/shared/primitives.js";
    * @property {number} sent Whole steps already sent in this gesture.
    * @property {number} carry Last carried overflow applied to higher drums.
    * @property {number[]} startDigits Snapshot of all wheel digits at gesture start.
-   * @property {MountedWheel | null} handle Shared scroll_wheel handle.
+   * @property {MountedWheel | null} handle Shared relative-dial handle.
    */
 
   /**
@@ -530,12 +530,10 @@ import {mount, sync} from "/static/shared/primitives.js";
         el.className = "drum";
         el.dataset.wheel = wheel;
         el.dataset.place = String(place);
-        el.dataset.gpType = "scroll_wheel";
+        el.dataset.gpType = "dial";
         el.dataset.gpId = `drum_${wheel}_${place}`;
         el.dataset.gpAxis = "vertical";
-        el.dataset.gpMode = "float";
-        el.dataset.gpStep = String(DRUM_SENS_EM * 10);
-        el.dataset.gpScale = "1";
+        el.dataset.gpMode = "relative";
         el.dataset.gpFlush = "16";
         const strip = document.createElement("div");
         strip.className = "drum-strip";
@@ -599,6 +597,17 @@ import {mount, sync} from "/static/shared/primitives.js";
    */
   function beginDrumGesture(d) {
     if (d.dragging) return;
+    // A relative dial reports movement as a fraction of its travel, and a
+    // mouse-wheel notch as a fixed fraction of the range.  Scale both so
+    // the drag keeps the fixed em-per-detent feel of the drum and one
+    // desktop wheel notch still moves exactly one digit.
+    const handle = d.handle;
+    const span = d.el.getBoundingClientRect().height || (handle ? handle.fullTravelPx : 0);
+    if (handle && span > 0) {
+      const pxPerDigit = DRUM_SENS_EM * 10;
+      handle.stepScale = span / pxPerDigit;
+      handle.notchFraction = pxPerDigit / (span * span);
+    }
     const baseDigit = Math.round(d.stateDigit + d.overlay);
     cancelDrumRaf(d);
     d.dragging = true;

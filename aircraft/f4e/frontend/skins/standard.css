@@ -10,7 +10,7 @@
  *    measured hardware spacing); every control and its printed legends sit
  *    in a .gp-assembly sized in cqw, and every legend / degree mark is a
  *    .gp-strip child positioned relative to its assembly (percentages).
- *  - Planned primitives without a shared skin yet (selector, scroll_wheel,
+ *  - Planned primitives without a shared skin yet (selector,
  *    continuous_dial) reuse the same conventions: one SVG layer per vector
  *    piece, container-relative units (cqw/cqh/%/em where the script writes
  *    em transforms) and flat solid surfaces.
@@ -306,6 +306,18 @@ button {
   cursor: ns-resize;
   touch-action: none;
   outline: none;
+}
+
+/* Shared linear encoder calibration: one click per 1.15 panel em of drag,
+   preserving the hardware feel on the 8.2em channel knobs and 9.4em mode
+   selector.  Percentages are of each knob's own travel. */
+.knob[data-tknob="tens"],
+.knob[data-tknob="ones"] {
+  --gp-click-travel: 14.02;
+}
+
+.knob[data-tknob="mode"] {
+  --gp-click-travel: 12.23;
 }
 
 .knob-body {

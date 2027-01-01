@@ -17,6 +17,8 @@
  * f4e_tacan_button); the telemetry then paints the controls.
  */
 
+import {mount} from "/static/shared/primitives.js";
+
 (() => {
   "use strict";
 
@@ -130,7 +132,10 @@
   }
 
   /**
-   * Mount one `[data-tknob]` detented knob (vertical drag, wheel, keys, tap).
+   * Mount one `[data-tknob]` detented knob on the shared linear encoder.
+   * Drags and mouse-wheel notches arrive as signed click counts; a tap
+   * without travel advances one detent, and the arrow / Home / End keys
+   * keep their keyboard detents.
    * @param {string} name Control name ("tens" | "ones" | "mode").
    * @param {number} count Number of detents.
    */
@@ -141,51 +146,25 @@
     rotCtls[name] = ctl;
     paintRot(ctl, 0);
 
-    /** @type {number | null} */
-    let downId = null;
-    let startY = 0;
-    let startIndex = 0;
-    let dragged = false;
-
-    knob.addEventListener("pointerdown", (ev) => {
-      if (ev.button !== 0) return;
-      ev.preventDefault();
-      downId = ev.pointerId;
-      startY = ev.clientY;
-      startIndex = ctl.index;
-      dragged = false;
-      knob.setPointerCapture(ev.pointerId);
-      knob.classList.add("dragging");
-    });
-    knob.addEventListener("pointermove", (ev) => {
-      if (downId !== ev.pointerId) return;
-      const dy = startY - ev.clientY;
-      const em = panelEm();
-      if (!dragged && Math.abs(dy) > 0.55 * em) dragged = true;
-      if (!dragged) return;
-      const delta = Math.round(dy / (1.15 * em));
-      setRot(ctl, startIndex + delta);
-    });
-    /** @param {PointerEvent} ev Pointer event. */
-    const finish = (ev) => {
-      if (downId !== ev.pointerId) return;
-      downId = null;
-      knob.classList.remove("dragging");
-      if (knob.hasPointerCapture(ev.pointerId)) knob.releasePointerCapture(ev.pointerId);
-      if (dragged || ev.type === "pointercancel") return;
-      // Tap without a drag: advance one detent (wraps at the end).
-      setRot(ctl, (ctl.index + 1) % ctl.count);
-    };
-    knob.addEventListener("pointerup", finish);
-    knob.addEventListener("pointercancel", finish);
-    knob.addEventListener(
-      "wheel",
-      (ev) => {
-        ev.preventDefault();
-        setRot(ctl, ctl.index + (ev.deltaY < 0 ? 1 : -1));
+    /** True once the shared encoder reported travel during this contact. */
+    let moved = false;
+    mount(knob, {
+      onInteractStart: () => {
+        moved = false;
+        knob.classList.add("dragging");
       },
-      {passive: false}
-    );
+      onInteractStop: () => {
+        knob.classList.remove("dragging");
+        // A tap without travel advances one detent (wraps at the end).
+        if (!moved) setRot(ctl, (ctl.index + 1) % ctl.count);
+      },
+      onDelta: (motion) => {
+        if (!("count" in motion) || !motion.count) return;
+        moved = true;
+        setRot(ctl, ctl.index + motion.count);
+      },
+    });
+
     knob.addEventListener("keydown", (ev) => {
       if (ev.key === "ArrowUp" || ev.key === "ArrowRight") {
         ev.preventDefault();
@@ -204,7 +183,6 @@
         setRot(ctl, (ctl.index + 1) % ctl.count);
       }
     });
-    knob.addEventListener("contextmenu", (ev) => ev.preventDefault());
   }
 
   /* ------------------------------------------------------------------ */
