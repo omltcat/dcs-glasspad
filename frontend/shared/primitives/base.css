@@ -5,8 +5,7 @@
 
 /* Input surfaces own their gestures. Screens can still host interactive overlays. */
 :is([data-gp-type="button"], [data-gp-type="rocker"], [data-gp-type="switch"],
-    [data-gp-type="selector"],
-    [data-gp-type="scroll_wheel"], [data-gp-type="encoder"], [data-gp-type="dial"]) {
+    [data-gp-type="selector"], [data-gp-type="encoder"], [data-gp-type="dial"]) {
   touch-action: none;
   /* The control supplies its own feedback. Suppress Safari's dark tap overlay. */
   -webkit-tap-highlight-color: transparent;

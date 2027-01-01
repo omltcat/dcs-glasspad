@@ -4,19 +4,16 @@ import {refreshBevel} from "./lighting.js";
 
 // Exponential decay rate for coasting thumbwheel inertia (higher stops sooner).
 const INERTIA_FRICTION = 5.2;
-const MIN_FLICK_VEL_PX_S = 90;
-const STOP_VEL_PX_S = 18;
 // Continuous dials send at most about 60 batches per second during a drag.
 const DIAL_FLUSH_MS = 16;
-const LEGACY_WHEEL_FLUSH_MS = 40;
 // At 60 Hz, two 12-degree clicks per frame keep the cross visibly moving
 // forward. Only limit free motion, never discard steps during a drag.
 const MAX_ENCODER_CLICKS_S = 120;
 
-/** Shared displacement integrator for drums and rotary dials. */
+/** Shared drag-and-inertia engine for discrete encoders and continuous dials. */
 export class Wheel {
   /**
-   * @param {HTMLElement} el Wheel surface with declarative calibration.
+   * @param {HTMLElement} el Encoder or dial root element with declarative calibration.
    * @param {PrimitiveHandlers} opts Input callbacks.
    */
   constructor(el, opts) {
@@ -24,38 +21,36 @@ export class Wheel {
     const d = el.dataset;
     this.encoder = d.gpType === "encoder";
     this.dial = d.gpType === "dial";
-    this.rotary = (this.encoder || this.dial) && d.gpVariant !== "linear";
-    this.vectors = this.rotary ? rotorVectors(el) : [];
+    this.rotary = d.gpVariant !== "linear";
     this.orientation = this.rotary ? "horizontal" : d.gpAxis || "vertical";
+    this.vectors = this.rotary ? rotorVectors(el) : [];
     this.relativeDial = this.dial && d.gpMode === "relative";
-    this.mode = this.relativeDial ? "float" : this.dial ? "bounded" : this.encoder ? "discrete" : d.gpMode || "discrete";
+    this.mode = this.relativeDial ? "float" : this.dial ? "bounded" : "discrete";
     this.clicks = 0;
     this.direction = 0;
     this.reverseTravel = 0;
     this.hasTravel = false;
     this.startPos = 0;
-    this.invertDrag = !this.encoder && !this.dial && d.gpInvert === "true";
-    this.pxPerStep = Number(d.gpStep ?? 18);
-    this.stepScale = Number(d.gpScale ?? 0.1);
-    this.minVal = Number(d.gpMin ?? (this.dial ? 0 : -1));
+    this.pxPerStep = 18;
+    this.stepScale = Number(d.gpScale ?? 1);
+    this.minVal = Number(d.gpMin ?? 0);
     this.maxVal = Number(d.gpMax ?? 1);
-    this.centerDetent = Number(d.gpDetent ?? 0);
-    this.flushIntervalMs = Number(d.gpFlush ?? (this.dial ? DIAL_FLUSH_MS : LEGACY_WHEEL_FLUSH_MS));
-    this.fullTravelPx = Number(d.gpTravel ?? 0);
+    this.flushIntervalMs = Number(d.gpFlush ?? DIAL_FLUSH_MS);
+    this.fullTravelPx = 0;
     this.settleMs = Number(d.gpSettle ?? 300);
-    this.period = Number(d.gpPeriod ?? 0);
     this.degrees = this.rotary && this.encoder ? this._clickAngle() : 1;
     this.startAngle = -135;
     this.sweep = 270;
     this.margin = 0;
     this.surfaceTravel = 1;
-    this.notchFraction = .02;
+    this.notchFraction = 0.02;
     this.stripTravel = 1;
     this.drumSpan = 1;
     this.drumTurns = 0;
-    if (this.dial && !Number.isFinite(this.maxVal - this.minVal)) throw new RangeError("Invalid dial endpoints");
-    if (!["discrete", "float", "bounded"].includes(this.mode) ||
-        !(this.pxPerStep > 0 && this.maxVal > this.minVal && Number.isFinite(this.degrees) && this.degrees !== 0)) {
+    if (this.dial && !Number.isFinite(this.maxVal - this.minVal)) {
+      throw new RangeError("Invalid dial endpoints");
+    }
+    if (!(this.maxVal > this.minVal && Number.isFinite(this.degrees) && this.degrees !== 0)) {
       throw new RangeError("Invalid wheel calibration");
     }
     this.onDelta = opts.onDelta;
@@ -64,12 +59,9 @@ export class Wheel {
     this.onInteractStart = opts.onInteractStart || null;
     this.onInteractStop = opts.onInteractStop || null;
 
-    this.visualOffsetPx = 0;
     this.accumPx = 0;
-    this.pendingTicks = 0;
     this.pendingFloat = 0;
     this.boundedValue = Math.max(this.minVal, Math.min(this.maxVal, 0));
-    this.unsnapped = this.boundedValue;
     this.boundedDirty = false;
 
     this.dragging = false;
@@ -78,17 +70,18 @@ export class Wheel {
     this.lastMoveTime = 0;
     this.velocityPxS = 0;
     this.rafId = 0;
+    this.paintRafId = 0;
     this.lastFrameTime = 0;
     this.lastFlushTime = 0;
     this.flushTimer = 0;
     this.settleUntil = 0;
-    this.cachedSpanPx = 0;
 
-    // Let the shared policy retain the latest correction until motion settles.
+    // Buffer incoming bounded-dial readings until local motion and settling finish.
     this.dialFeedback = this.dial && !this.relativeDial ? sync({
-      mode: "while-active", initial: this.boundedValue,
+      mode: "while-active",
+      initial: this.boundedValue,
       isActive: () => this.isUserActive(),
-      render: value => this._applyState({value}),
+      render: value => this._applyState({ value }),
     }) : null;
     this._bindEvents();
     if (this.dial) this.refreshDialSkin();
@@ -101,7 +94,7 @@ export class Wheel {
   }
 
   /**
-   * Return true while the user holds, coasts, flushes, or settles this wheel.
+   * Return true while the user holds, coasts, flushes, or settles this control.
    * During this window, browser-local input owns the visual wheel and readout.
    * @param {number} [nowMs] Optional ``performance.now()`` timestamp.
    * @returns {boolean} True while the control is busy or settling.
@@ -115,36 +108,37 @@ export class Wheel {
   }
 
   /**
-   * Apply visual corrections without emitting motion or interrupting a gesture.
-   * @param {{value?:number, offset?:number}} patch Absolute bounded value, or pixel offset.
+   * Supply a simulator reading for a bounded dial without interrupting a gesture.
+   * Relative dials and encoders ignore ``setState``.
+   * @param {{ value?: number }} patch Absolute bounded value from telemetry.
    */
   setState(patch) {
-    if (this.relativeDial) return;
-    if (this.dialFeedback) {
-      const value = patch.value;
-      if (value !== undefined && Number.isFinite(value)) this.dialFeedback.receive(value);
-      return;
+    if (!this.dialFeedback) return;
+    const value = patch.value;
+    if (value !== undefined && Number.isFinite(value)) {
+      this.dialFeedback.receive(value);
     }
-    this._applyState(patch);
   }
 
   /**
-   * Apply an accepted correction without echoing it to the simulator.
-   * @param {{value?:number, offset?:number}} patch Wheel position.
+   * Apply an accepted correction without echoing it back to the simulator.
+   * Fires ``onLocalValue`` so paired readouts stay synced when buffered values settle.
+   * @param {{ value?: number }} patch Bounded dial position.
    */
   _applyState(patch) {
-    const {value, offset} = patch;
+    const { value } = patch;
     if (value !== undefined && this.mode === "bounded") {
-      if (this.dial && (!Number.isFinite(value) || value === this.boundedValue)) return;
+      if (!Number.isFinite(value) || value === this.boundedValue) return;
       this.boundedValue = Math.max(this.minVal, Math.min(this.maxVal, value));
-      this.unsnapped = this.boundedValue;
+      this._paintDrum();
+      this.onLocalValue?.(this.boundedValue);
+      return;
     }
-    if (offset !== undefined) this.visualOffsetPx = offset;
     this._paintDrum();
   }
 
   /**
-   * Immediately snap a bounded wheel to a local value (e.g. pressing CENTER)
+   * Immediately snap a bounded dial to a local value (e.g. pressing CENTER)
    * and hold that value until telemetry finishes applying the command.
    * @param {number} val Target value in ``[minVal, maxVal]``.
    * @param {number} [nowMs] Optional ``performance.now()`` timestamp.
@@ -154,15 +148,14 @@ export class Wheel {
     this._stopInertia();
     const clamped = Math.max(this.minVal, Math.min(this.maxVal, Number(val) || 0));
     this.boundedValue = clamped;
-    this.unsnapped = clamped;
     this.boundedDirty = false;
     this.settleUntil = nowMs + this.settleMs;
-    if (this.onLocalValue) this.onLocalValue(this.boundedValue);
+    this.onLocalValue?.(this.boundedValue);
     this._paintDrum();
   }
 
   /**
-   * Attach pointer-drag and mouse-wheel listeners to the wheel track.
+   * Attach pointer-drag and mouse-wheel listeners to the control surface.
    */
   _bindEvents() {
     this.el.addEventListener("contextmenu", ev => ev.preventDefault());
@@ -170,12 +163,11 @@ export class Wheel {
       ev.preventDefault();
       if (this.dragging || ev.button !== 0) return;
       this.hasTravel = false;
-      if (this.encoder || this.dial) this._measureTravel();
+      this._measureTravel();
       // Touch-to-brake: stop any coasting motion immediately without triggering pushes.
       this._stopInertia();
       this.dragging = true;
       this.activePointerId = ev.pointerId;
-      this.cachedSpanPx = Math.max(80, this.el.getBoundingClientRect().width || 120);
       this.lastPos = this._axisCoord(ev);
       this.startPos = this.lastPos;
       this.lastMoveTime = performance.now();
@@ -184,7 +176,7 @@ export class Wheel {
       if (this.el.setPointerCapture) {
         this.el.setPointerCapture(ev.pointerId);
       }
-      if (this.onInteractStart) this.onInteractStart();
+      this.onInteractStart?.();
     });
 
     this.el.addEventListener("pointermove", (ev) => {
@@ -224,17 +216,18 @@ export class Wheel {
         return;
       }
       // Short event intervals can inflate release velocity. Ignore finger
-      // jitter and scale encoder flick thresholds with the gesture distance.
-      if (this.encoder || this.dial) {
-        const limit = MAX_ENCODER_CLICKS_S * this.pxPerStep;
-        this.velocityPxS = Math.max(-limit, Math.min(limit, this.velocityPxS));
-        if (Math.abs(this.lastPos - this.startPos) < this.pxPerStep * .25) this.velocityPxS = 0;
+      // jitter and scale flick thresholds with the gesture distance.
+      const limit = MAX_ENCODER_CLICKS_S * this.pxPerStep;
+      this.velocityPxS = Math.max(-limit, Math.min(limit, this.velocityPxS));
+      if (Math.abs(this.lastPos - this.startPos) < this.pxPerStep * 0.25) {
+        this.velocityPxS = 0;
       }
-      const flickSpeed = this.encoder || this.dial ? 7.5 * this.pxPerStep : MIN_FLICK_VEL_PX_S;
+      const flickSpeed = 7.5 * this.pxPerStep;
       if (ev.type !== "pointerup" || idleMs > 60 || Math.abs(this.velocityPxS) < flickSpeed) {
         this.velocityPxS = 0;
+        if (this.paintRafId) this._paintDrum();
         this._flushFinal(now);
-        if (this.onInteractStop) this.onInteractStop();
+        this.onInteractStop?.();
         return;
       }
       this._flushPending(true, now);
@@ -246,47 +239,44 @@ export class Wheel {
     this.el.addEventListener("pointercancel", endDrag);
     this.el.addEventListener("lostpointercapture", endDrag);
 
-    // Desktop mouse-wheel support: one notch emits one crisp logical detent.
+    // Desktop mouse-wheel support: one notch emits one crisp click or percentage step.
     this.el.addEventListener(
       "wheel",
       (ev) => {
         ev.preventDefault();
         if (this.dragging) return;
         this._stopInertia();
-        if (this.onInteractStart) this.onInteractStart();
+        this.onInteractStart?.();
         const mag = Math.abs(ev.deltaY) >= Math.abs(ev.deltaX) ? ev.deltaY : ev.deltaX;
         if (!mag) {
-          if (this.onInteractStop) this.onInteractStop();
-          return;
-        }
-        if (this.encoder || this.dial) {
-          const direction = Math.sign(Math.abs(ev.deltaY) >= Math.abs(ev.deltaX) ? -ev.deltaY : ev.deltaX);
-          this._measureTravel();
-          if (this.encoder) this._encoderTicks(direction);
-          else {
-            // Express a notch as a fraction of the range, independent of artwork size.
-            this._applyVisualDelta(direction * this.fullTravelPx * this.notchFraction * (this.orientation === "vertical" ? -1 : 1), performance.now());
-          }
-          this._flushFinal();
           this.onInteractStop?.();
           return;
         }
-        const notchDir = mag < 0 ? -1 : 1;
-        const stepPx = notchDir * this.pxPerStep;
-        const now = performance.now();
-        this.cachedSpanPx = Math.max(80, this.el.getBoundingClientRect().width || 120);
-        this._applyVisualDelta(stepPx, now);
-        this._flushFinal(now);
-        if (this.onInteractStop) this.onInteractStop();
+        const direction = Math.sign(
+          Math.abs(ev.deltaY) >= Math.abs(ev.deltaX) ? -ev.deltaY : ev.deltaX
+        );
+        this._measureTravel();
+        if (this.encoder) {
+          this._encoderTicks(direction);
+        } else {
+          // Express a notch as a fraction of the range, independent of artwork size.
+          const axisSign = this.orientation === "vertical" ? -1 : 1;
+          this._applyVisualDelta(
+            direction * this.fullTravelPx * this.notchFraction * axisSign,
+            performance.now()
+          );
+        }
+        this._flushFinal();
+        this.onInteractStop?.();
       },
       { passive: false }
     );
   }
 
-  /** Measure once per gesture in the same screen coordinates as the pointer. */
+  /** Measure travel once per gesture in the same screen coordinates as the pointer. */
   _measureTravel() {
     const root = this.el.ownerDocument.documentElement;
-    this.pxPerStep = .75 * parseFloat(getComputedStyle(root).fontSize);
+    this.pxPerStep = 0.75 * parseFloat(getComputedStyle(root).fontSize);
     if (this.rotary) {
       this.fullTravelPx = 20 * this.pxPerStep;
       return;
@@ -297,7 +287,7 @@ export class Wheel {
     this.drumSpan = span || 20 * this.pxPerStep;
     if (this.encoder) {
       const percent = parseFloat(getComputedStyle(this.el).getPropertyValue("--gp-click-travel"));
-      this.pxPerStep = this.drumSpan * (Number.isFinite(percent) && percent > 0 ? percent / 100 : .05);
+      this.pxPerStep = this.drumSpan * (Number.isFinite(percent) && percent > 0 ? percent / 100 : 0.05);
     } else if (this.relativeDial) {
       this.fullTravelPx = this.drumSpan;
     } else {
@@ -318,18 +308,14 @@ export class Wheel {
   }
 
   /**
-   * Convert raw pixel drag motion into logical steps / float deltas / bounded positions.
+   * Convert raw pixel drag motion into encoder clicks, relative deltas, or bounded values.
    * @param {number} rawDeltaPx Signed pixel delta along the track axis.
    * @param {number} nowMs Current ``performance.now()`` timestamp.
    */
   _applyVisualDelta(rawDeltaPx, nowMs) {
     if (!rawDeltaPx) return;
-    // For vertical wheels, swiping UP (negative clientY) defaults to INCREASING value
-    // unless invertDrag is enabled.
-    let logicalPx = this.orientation === "vertical" ? -rawDeltaPx : rawDeltaPx;
-    if (this.invertDrag) {
-      logicalPx = -logicalPx;
-    }
+    // For vertical drums, swiping UP (negative clientY) increases the value.
+    const logicalPx = this.orientation === "vertical" ? -rawDeltaPx : rawDeltaPx;
 
     if (this.isAtSoftLimit?.(Math.sign(logicalPx))) {
       this.velocityPxS = 0;
@@ -338,26 +324,21 @@ export class Wheel {
     }
 
     if (this.mode === "bounded") {
-      // Keep sub-detent travel so slow motion can cross a sticky center.
-      const spanPx = this.cachedSpanPx || 120;
-      const travelPx = this.fullTravelPx || Math.max(220, spanPx * 2.0);
-      const rawNext = this.unsnapped + (logicalPx / travelPx) * (this.maxVal - this.minVal);
-      this.unsnapped = Math.max(this.minVal, Math.min(this.maxVal, rawNext));
-      let next = this.unsnapped;
-      if (this.minVal <= 0 && this.maxVal >= 0 && this.centerDetent > 0 && Math.abs(next) <= this.centerDetent) {
-        next = 0;
+      const rawNext = this.boundedValue + (logicalPx / this.fullTravelPx) * (this.maxVal - this.minVal);
+      const next = Math.max(this.minVal, Math.min(this.maxVal, rawNext));
+      if (next === this.minVal || next === this.maxVal) {
+        this.velocityPxS = 0;
       }
-      if (this.dial && (next === this.minVal || next === this.maxVal)) this.velocityPxS = 0;
-      if (this.dial ? next !== this.boundedValue : Math.abs(next - this.boundedValue) > 1e-5) {
+      if (next !== this.boundedValue) {
         this.boundedValue = next;
         this.boundedDirty = true;
-        if (!this.dial) this.visualOffsetPx += rawDeltaPx;
-        if (this.onLocalValue) this.onLocalValue(this.boundedValue);
+        this.onLocalValue?.(this.boundedValue);
       } else {
         // Stop coasting immediately at hard end stops.
         this.velocityPxS = 0;
       }
-      this._paintDrum();
+      if (this.dragging) this._schedulePaint();
+      else this._paintDrum();
       this._flushPending(false, nowMs);
       return;
     }
@@ -366,31 +347,13 @@ export class Wheel {
       this._encoderTravel(logicalPx);
       return;
     }
-    if (this.relativeDial) {
-      // Scale only the command. The tread always follows the pointer.
-      const turns = logicalPx / this.fullTravelPx;
-      this.drumTurns += turns;
-      this.pendingFloat += turns * this.stepScale;
-      this._paintDrum();
-      this._flushPending(false, nowMs);
-      return;
-    }
-    this.visualOffsetPx += rawDeltaPx;
-    this.accumPx += logicalPx;
 
-    if (this.mode === "discrete") {
-      const ticks = Math.trunc(this.accumPx / this.pxPerStep);
-      if (ticks !== 0) {
-        this.accumPx -= ticks * this.pxPerStep;
-        this.pendingTicks += ticks;
-      }
-    } else if (this.mode === "float") {
-      const delta = (logicalPx / this.pxPerStep) * this.stepScale;
-      this.pendingFloat += delta;
-      this.accumPx = 0;
-    }
-
-    this._paintDrum();
+    // Relative dial: scale only the emitted command; the tread always tracks the pointer.
+    const turns = logicalPx / this.fullTravelPx;
+    this.drumTurns += turns;
+    this.pendingFloat += turns * this.stepScale;
+    if (this.dragging) this._schedulePaint();
+    else this._paintDrum();
     this._flushPending(false, nowMs);
   }
 
@@ -403,18 +366,17 @@ export class Wheel {
     this.lastFrameTime = nowMs;
 
     const decay = Math.exp(-INERTIA_FRICTION * dtSec);
-    // Integrate the decay over the frame so identical encoder flicks travel
+    // Integrate the decay over the frame so identical flicks travel
     // the same distance on displays with different refresh rates.
-    const deltaPx = this.velocityPxS * (this.encoder || this.dial ? (1 - decay) / INERTIA_FRICTION : dtSec);
+    const deltaPx = (this.velocityPxS * (1 - decay)) / INERTIA_FRICTION;
     this.velocityPxS *= decay;
     this._applyVisualDelta(deltaPx, nowMs);
 
-    const stopSpeed = this.encoder || this.dial ? 1.5 * this.pxPerStep : STOP_VEL_PX_S;
-    if (Math.abs(this.velocityPxS) < stopSpeed) {
+    if (Math.abs(this.velocityPxS) < 1.5 * this.pxPerStep) {
       this.velocityPxS = 0;
       this.rafId = 0;
       this._flushFinal(nowMs);
-      if (this.onInteractStop) this.onInteractStop();
+      this.onInteractStop?.();
       return;
     }
     this.rafId = requestAnimationFrame((t) => this._stepInertia(t));
@@ -427,15 +389,10 @@ export class Wheel {
   _flushFinal(nowMs = performance.now()) {
     if (this.encoder) this._clearTravel();
     this.settleUntil = nowMs + this.settleMs;
-    if (this.mode === "bounded" && !this.dial) {
-      this.boundedDirty = true;
-    }
     this._flushPending(true, nowMs);
   }
 
-  /**
-   * Cancel active coasting inertia and flush any pending motion immediately.
-   */
+  /** Cancel active coasting inertia and flush any pending motion immediately. */
   _stopInertia() {
     if (this.encoder) this._clearTravel();
     if (this.rafId) {
@@ -446,22 +403,22 @@ export class Wheel {
       clearTimeout(this.flushTimer);
       this.flushTimer = 0;
     }
+    if (this.paintRafId) {
+      this._paintDrum();
+    }
     this.velocityPxS = 0;
     this._flushPending(true);
   }
 
   /**
-   * Report accumulated wheel motion at a steady cadence (or immediately when forced).
+   * Report accumulated dial motion at a steady cadence (or immediately when forced).
    * Schedules a trailing flush when throttled so final finger positions never get dropped.
    * @param {boolean} force Send even if ``flushIntervalMs`` has not elapsed.
    * @param {number} [nowMs] Optional timestamp avoiding extra ``performance.now()`` calls.
    */
   _flushPending(force, nowMs = performance.now()) {
-    // Relative dials must preserve fine adjustments through the final flush.
-    const hasFloat = this.relativeDial ? this.pendingFloat !== 0 : Math.abs(this.pendingFloat) >= 1e-4;
     const hasPending =
-      (this.mode === "discrete" && this.pendingTicks !== 0) ||
-      (this.mode === "float" && hasFloat) ||
+      (this.mode === "float" && this.pendingFloat !== 0) ||
       (this.mode === "bounded" && this.boundedDirty);
 
     if (!force) {
@@ -482,29 +439,35 @@ export class Wheel {
       this.flushTimer = 0;
     }
 
-    if (this.mode === "discrete") {
-      if (this.pendingTicks === 0) return;
-      const count = this.pendingTicks;
-      this.pendingTicks = 0;
-      this.onDelta?.({ count });
-      this.lastFlushTime = nowMs;
-    } else if (this.mode === "float") {
-      if (!hasFloat) return;
+    if (this.mode === "float") {
+      if (this.pendingFloat === 0) return;
       const val = this.pendingFloat;
       this.pendingFloat = 0;
-      this.onDelta?.({ delta: this.relativeDial ? val : Number(val.toFixed(4)) });
+      this.onDelta?.({ delta: val });
       this.lastFlushTime = nowMs;
     } else if (this.mode === "bounded") {
       if (!this.boundedDirty) return;
       this.boundedDirty = false;
-      this.onDelta?.({ value: this.dial ? this.boundedValue : Number(this.boundedValue.toFixed(4)) });
+      this.onDelta?.({ value: this.boundedValue });
       this.lastFlushTime = nowMs;
     }
   }
 
+  /** Queue at most one CSS/DOM repaint per animation frame during touch drags. */
+  _schedulePaint() {
+    if (this.paintRafId) return;
+    this.paintRafId = requestAnimationFrame(() => {
+      this.paintRafId = 0;
+      this._paintDrum();
+    });
+  }
 
-  /** Publish physical movement separately from the bounded position marker. */
+  /** Publish CSS variables and SVG transforms for the current encoder or dial position. */
   _paintDrum() {
+    if (this.paintRafId) {
+      cancelAnimationFrame(this.paintRafId);
+      this.paintRafId = 0;
+    }
     if (this.relativeDial) {
       if (this.rotary) {
         const angle = (this.drumTurns % 1) * 360;
@@ -516,7 +479,7 @@ export class Wheel {
       return;
     }
     if (this.dial) {
-      // Input, coasting and simulated state all use this same absolute mapping.
+      // Input, coasting, and simulator feedback all share this absolute mapping.
       const fraction = (this.boundedValue - this.minVal) / (this.maxVal - this.minVal);
       const style = this.el.style;
       style.setProperty("--gp-value", String(this.boundedValue));
@@ -532,26 +495,17 @@ export class Wheel {
       }
       return;
     }
-    if (this.encoder) {
-      if (!this.rotary) this.el.style.setProperty("--gp-drum-offset", String(this.drumTurns));
-      const angle = (this.clicks * this.degrees) % 360;
-      this.el.style.setProperty("--gp-clicks", String(this.clicks));
-      if (this.rotary) {
-        this.el.style.setProperty("--gp-angle", angle + "deg");
-        for (const part of this.vectors) part.setAttribute("transform", `rotate(${angle} 50 50)`);
-      }
-      return;
+    if (!this.rotary) {
+      this.el.style.setProperty("--gp-drum-offset", String(this.drumTurns));
     }
-    const px = this.visualOffsetPx;
-    const p = this.period;
-    const offset = p ? ((px % p) + p) % p : px;
-    this.el.style.setProperty("--gp-offset", offset.toFixed(2) + "px");
-    if (this.mode === "bounded") {
-      const fraction = (this.boundedValue - this.minVal) / (this.maxVal - this.minVal);
-      this.el.style.setProperty("--gp-pos", (fraction * 100).toFixed(2) + "%");
-      this.el.style.setProperty("--gp-value", String(this.boundedValue));
+    const angle = (this.clicks * this.degrees) % 360;
+    this.el.style.setProperty("--gp-clicks", String(this.clicks));
+    if (this.rotary) {
+      this.el.style.setProperty("--gp-angle", angle + "deg");
+      for (const part of this.vectors) part.setAttribute("transform", `rotate(${angle} 50 50)`);
     }
   }
+
   /** Drop fractional travel when a gesture and any resulting coast finish. */
   _clearTravel() {
     this.direction = this.reverseTravel = this.accumPx = 0;
@@ -563,7 +517,7 @@ export class Wheel {
     if (this.direction && direction !== this.direction) {
       // Measure reversal from the turning point, ignoring tiny back-and-forth jitter.
       this.reverseTravel += Math.abs(delta);
-      if (this.reverseTravel < this.pxPerStep * .1) return;
+      if (this.reverseTravel < this.pxPerStep * 0.1) return;
       this.accumPx = 0;
       delta = direction * this.reverseTravel;
       if (this.orientation === "vertical" ? this.velocityPxS * delta > 0 : this.velocityPxS * delta < 0) {
@@ -588,9 +542,10 @@ export class Wheel {
   _encoderTicks(ticks) {
     this.clicks += ticks;
     // Each visible jump covers exactly the pointer travel that earned it.
-    if (!this.rotary) this.drumTurns += ticks * this.pxPerStep / this.drumSpan;
-    this._paintDrum();
-    this.onDelta?.({count: ticks});
+    if (!this.rotary) this.drumTurns += (ticks * this.pxPerStep) / this.drumSpan;
+    if (this.dragging) this._schedulePaint();
+    else this._paintDrum();
+    this.onDelta?.({ count: ticks });
   }
 
   /** @returns {number} Rotary artwork displacement, independent of finger travel. */
@@ -621,13 +576,13 @@ export class Wheel {
     if (this.relativeDial) {
       this.stepScale = read("--gp-dial-scale", d.gpScale, 1);
       const notch = read("--gp-dial-notch", d.gpNotch, 2);
-      this.notchFraction = notch > 0 ? notch / 100 : .02;
+      this.notchFraction = notch > 0 ? notch / 100 : 0.02;
       this._paintDrum();
       return;
     }
     this.startAngle = read("--gp-dial-start", d.gpStart, -135);
     this.sweep = read("--gp-dial-sweep", d.gpSweep, 270);
-    this.margin = Math.max(0, Math.min(.5, read("--gp-dial-margin", d.gpMargin, 0) / 100));
+    this.margin = Math.max(0, Math.min(0.5, read("--gp-dial-margin", d.gpMargin, 0) / 100));
     const travel = read("--gp-surface-travel", d.gpSurfaceTravel, 100) / 100;
     this.surfaceTravel = travel > 0 ? travel : 1;
     // Impossible margins must never leave a moving input with a frozen strip.
@@ -640,6 +595,10 @@ export class Wheel {
 
   /** Release pending feedback and motion when removing the dial. */
   disposeDial() {
+    if (this.paintRafId) {
+      cancelAnimationFrame(this.paintRafId);
+      this.paintRafId = 0;
+    }
     this.dialFeedback?.dispose();
     this.stopDial();
   }

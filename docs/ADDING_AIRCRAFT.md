@@ -456,6 +456,7 @@ def get_module() -> MyAircraftModule:
 - `GlassPad.getWsUrl(path)` — Converts a relative route path to `ws://` / `wss://` matching the page origin.
 - `GlassPad.createSocket(path, { onOpen, onMessage, onClose, reconnectMs })` — Returns `{ connect, send, close, isOpen }` with auto-reconnect.
 - `GlassPad.createLiveStream(path, canvasEl, { getChannel, onStatus, onFrameDrawn, onClose, reconnectMs })` — Returns `{ start, stop, selectChannel }` with binary PNG decoding (`createImageBitmap` + `Image` fallback) and frame backpressure.
+- `GlassPad.reloadPage()` / `GlassPad.mountReloadButton(target?)` — Reloads the page with a cache-busting timestamp parameter (stripped on load to keep URLs clean) for tablet Home Screen PWAs. Loading `/static/shared/client.js` automatically inserts this circular-arrow button into `[data-gp-reload-slot]`, `.gp-topbar > .gp-top-actions` (creating `.gp-top-actions` if missing), or floating top-right inside `.gp-shell` when there is no top bar. It skips nested iframes and pages with `data-gp-no-reload` on `<body>`.
 - For a primitive button use [`mountDefault`](UI_PRIMITIVES.md#connect-the-controls-to-an-aircraft). It reports `"down"` and `"up"`. The separate `GlassPad.bindMomentaryButtons` helper reports `"press"` and `"release"` for plain buttons. Using both on the same element can send duplicate commands.
 
 ### Panel Layout: Shared Layer-3 Stage, Grid/Flexbox & GP Units (Required)

@@ -47,24 +47,20 @@ import {mount, sync} from "/static/shared/primitives.js";
     },
   });
 
-  /** @param {number} value Bounded position shown beside the wheel. */
+  /** @param {number} value Bounded position shown inside the dial box. */
   function readout(value) {
     if (track) track.textContent = value.toFixed(2);
   }
-  // Keep motion and batched sends in the wheel. Only incoming corrections need a gate.
+  // Bounded dials buffer simulator corrections internally until motion settles.
   const wheel = mount(track, {
     onLocalValue: readout,
     onDelta(motion) {
-      if ("value" in motion) setTimeout(() => correction.receive(Math.round(motion.value * 4) / 4), 500);
+      if ("value" in motion) {
+        const rounded = Math.round(motion.value * 4) / 4;
+        setTimeout(() => wheel.setState({ value: rounded }), 500);
+      }
     },
   });
-  if (!("isMoving" in wheel)) throw new Error("Expected a wheel");
-  const correction = sync({
-    mode: "while-active", initial: 0,
-    isActive: () => wheel.isUserActive(),
-    render(value) {
-      wheel.setState({value});
-      readout(value);
-    },
-  });
+  if (!("isMoving" in wheel)) throw new Error("Expected a dial");
+  readout(0);
 })();

@@ -46,7 +46,6 @@ import {c130AutopilotPanel} from "./ap_panel.js";
   const connDot = requiredElement("#conn-dot");
   const connLabel = requiredElement("#conn-label");
   const resetPageBtn = requiredElement("#reset-page-btn");
-  const reloadPageBtn = document.getElementById("reload-page-btn");
   const seatButtons = Array.from(document.querySelectorAll(".gp-channel-btn"));
   const swapButtons = Array.from(document.querySelectorAll('[data-gp-id="swap-left"], [data-gp-id="swap-right"]'))
     .filter((el) => el instanceof HTMLElement);
@@ -471,11 +470,6 @@ import {c130AutopilotPanel} from "./ap_panel.js";
       page_id: latestState.page_id,
     });
   });
-
-  // One-tap full reload for iPadOS Home Screen PWAs that lack a browser refresh button.
-  if (reloadPageBtn) {
-    reloadPageBtn.addEventListener("click", () => window.location.reload());
-  }
 
   // Restore saved panel orientation before connecting.
   try {

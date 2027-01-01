@@ -111,3 +111,42 @@
 .hidden {
   display: none !important;
 }
+
+/* Shared top-bar utility buttons (used by both aircraft pages and Panel Studio). */
+:where(.gp-util-btn) {
+  border: 1px solid var(--key-border, #343c48);
+  background: var(--key-bg, #20252d);
+  color: var(--key-text, #e4e9f0);
+  font-family: var(--font-key-cond);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 5px 11px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+:where(.gp-util-btn:active) {
+  background: var(--key-press, #171b22);
+}
+
+:where(.gp-util-btn.gp-icon-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 7px;
+}
+
+:where(.gp-util-btn svg) {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+/* Fallback corner placement for .gp-shell pages without a .gp-topbar. */
+:where(.gp-util-btn.gp-reload-floating) {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  right: max(8px, env(safe-area-inset-right, 8px));
+  z-index: 1000;
+}

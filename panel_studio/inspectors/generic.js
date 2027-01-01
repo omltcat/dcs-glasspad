@@ -1,8 +1,7 @@
 /*
  * Panel Studio — Fallback inspector for primitive types without a dedicated
- * sidebar panel yet (e.g. scroll_wheel, gauge_*,
- * static_artwork). Automatically gets universal Layer Tree, Dynamic Lighting,
- * and Panel Markings from workbench.js.
+ * sidebar panel yet (e.g. gauge_*, static_artwork). Automatically gets
+ * universal Layer Tree, Dynamic Lighting, and Panel Markings from workbench.js.
  */
 
 import {clearOverrides, formatOverrides, listen, requireEl} from "./helpers.js";

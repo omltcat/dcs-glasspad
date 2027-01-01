@@ -10,15 +10,17 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import re
 import socket
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Callable
+from urllib.parse import parse_qs
 
 import uvicorn
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from backend.config import FRONTEND_DIR, RuntimeSettings, load_runtime_settings
@@ -28,6 +30,78 @@ from backend.viewport_stream import ViewportStreamer
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger(__name__)
+
+_SAFE_VERSION_RE = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
+_HTML_ASSET_RE = re.compile(
+    r'(?P<attr>href|src)="(?P<url>(?:/|\./)[^"?#]+\.(?:css|js|html))(?:\?[^"]*)?"'
+)
+_JS_IMPORT_RE = re.compile(
+    r'(?P<prefix>(?:^\s*import\s+|\bfrom\s+))(?P<quote>["\'])(?P<url>(?:\./|\.\./|/)[^"\'?#]+\.js)(?:\?[^"\']*)?(?P=quote)',
+    re.MULTILINE,
+)
+_CSS_IMPORT_RE = re.compile(
+    r'(?P<prefix>@import\s+(?:url\(\s*)?)(?P<quote>["\'])(?P<url>(?:\./|\.\./|/)[^"\'?#]+\.css)(?:\?[^"\']*)?(?P=quote)',
+    re.IGNORECASE,
+)
+_NO_STORE_EXTS = (".js", ".css", ".html", ".json", ".svg")
+_VERSION_SCAN_EXTS = (".js", ".css", ".html")
+
+
+def _safe_version(value: str | None) -> str | None:
+    """Return ``value`` only when it matches the safe cache-busting token format."""
+    if value and _SAFE_VERSION_RE.match(value):
+        return value
+    return None
+
+
+def _extract_version_param(query_bytes: bytes, key: str = "v") -> str | None:
+    """Extract and validate a safe cache-busting query token from raw ASGI query bytes."""
+    if not query_bytes:
+        return None
+    values = parse_qs(query_bytes.decode("latin1"), keep_blank_values=False).get(key)
+    if not values:
+        return None
+    return _safe_version(values[0])
+
+
+def _max_tree_mtime_ms(*dirs: Path) -> str:
+    """Return the latest millisecond mtime across editable web files under ``dirs``."""
+    latest_ns = 0
+    for root_dir in dirs:
+        if not root_dir.is_dir():
+            continue
+        for path in root_dir.rglob("*"):
+            if not path.is_file() or path.suffix.lower() not in _VERSION_SCAN_EXTS:
+                continue
+            try:
+                mtime_ns = path.stat().st_mtime_ns
+            except OSError:
+                continue
+            if mtime_ns > latest_ns:
+                latest_ns = mtime_ns
+    return str(latest_ns // 1_000_000)
+
+
+def _stamp_html_assets(html_path: Path, version: str) -> str:
+    """Append or replace ``?v=<version>`` on local CSS, JS, and HTML references."""
+    html = html_path.read_text(encoding="utf-8")
+    return _HTML_ASSET_RE.sub(lambda m: f'{m.group("attr")}="{m.group("url")}?v={version}"', html)
+
+
+def _stamp_js_imports(text: str, version: str) -> str:
+    """Append or replace ``?v=<version>`` on static local ES module imports/re-exports."""
+    return _JS_IMPORT_RE.sub(
+        lambda m: f'{m.group("prefix")}{m.group("quote")}{m.group("url")}?v={version}{m.group("quote")}',
+        text,
+    )
+
+
+def _stamp_css_imports(text: str, version: str) -> str:
+    """Append or replace ``?v=<version>`` on local CSS ``@import`` statements."""
+    return _CSS_IMPORT_RE.sub(
+        lambda m: f'{m.group("prefix")}{m.group("quote")}{m.group("url")}?v={version}{m.group("quote")}',
+        text,
+    )
 
 
 class ClientRegistry:
@@ -326,22 +400,58 @@ def create_app(
         await _handle_stream_ws(ws, target_id)
 
     class RevalidatingStaticFiles(StaticFiles):
-        """StaticFiles subclass that forces browser revalidation on editable assets.
+        """StaticFiles subclass tuned for tablet/PWA cache reliability.
 
         Bundled ``.woff2`` fonts never change at runtime and stay cached long-term.
-        CSS, JS, SVG, and image files use ``no-cache, must-revalidate`` so iPadOS
-        Safari and Home Screen PWAs always check ``ETag``/``Last-Modified`` and
-        pick up edits immediately (returning lightweight 304s when unchanged).
+        Editable code and vector assets use ``no-store``; when a valid ``?v=<token>``
+        query parameter is present on GET requests for ``.js`` or ``.css``, the token
+        is propagated recursively into static ES imports and CSS ``@import`` rules so
+        iPadOS WebKit invalidates the entire module graph together. Remaining static
+        files (raster images/icons) use ``no-cache, must-revalidate``.
         """
 
         async def get_response(self, path: str, scope) -> Response:
-            """Attach appropriate ``Cache-Control`` headers to static responses."""
+            """Attach cache headers and propagate ``?v=`` into JS/CSS imports."""
+            lower = path.lower()
+            version = (
+                _extract_version_param(scope.get("query_string", b""), "v")
+                if scope.get("method", "GET") == "GET" and lower.endswith((".js", ".css"))
+                else None
+            )
+            if version is not None:
+                full_path, stat_result = self.lookup_path(path)
+                if stat_result is not None and full_path:
+                    raw = Path(full_path).read_text(encoding="utf-8")
+                    if lower.endswith(".js"):
+                        return Response(
+                            content=_stamp_js_imports(raw, version),
+                            media_type="text/javascript; charset=utf-8",
+                            headers={"Cache-Control": "no-store"},
+                        )
+                    return Response(
+                        content=_stamp_css_imports(raw, version),
+                        media_type="text/css; charset=utf-8",
+                        headers={"Cache-Control": "no-store"},
+                    )
+
             response = await super().get_response(path, scope)
-            if path.lower().endswith(".woff2"):
+            if lower.endswith(".woff2"):
                 response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+            elif lower.endswith(_NO_STORE_EXTS):
+                response.headers["Cache-Control"] = "no-store"
             else:
                 response.headers["Cache-Control"] = "no-cache, must-revalidate"
             return response
+
+    def _render_entry_html(request: Request, entry: Path, aircraft_frontend_dir: Path) -> HTMLResponse:
+        """Render an aircraft entry HTML file with a propagated cache-busting token."""
+        version = _safe_version(request.query_params.get("_r")) or _max_tree_mtime_ms(
+            FRONTEND_DIR, aircraft_frontend_dir
+        )
+        return HTMLResponse(
+            _stamp_html_assets(entry, version),
+            headers={"Cache-Control": "no-store"},
+        )
 
     # Mount per-aircraft static folders before shared root routes.
     for aid, mod in modules.items():
@@ -374,7 +484,7 @@ def create_app(
 
     @app.get("/aircraft/{aircraft_id}")
     @app.get("/aircraft/{aircraft_id}/")
-    async def aircraft_index(aircraft_id: str) -> Response:
+    async def aircraft_index(request: Request, aircraft_id: str) -> Response:
         """Serve the frontend entry page for a specific registered aircraft."""
         mod = modules.get(aircraft_id.strip().lower())
         if mod is None:
@@ -382,15 +492,16 @@ def create_app(
         entry = mod.metadata.frontend_dir / mod.metadata.frontend_entry
         if not entry.is_file():
             return JSONResponse({"error": "frontend entry not found"}, status_code=404)
-        return FileResponse(entry, headers={"Cache-Control": "no-store"})
+        return _render_entry_html(request, entry, mod.metadata.frontend_dir)
 
     @app.get("/")
-    async def index() -> FileResponse:
+    async def index(request: Request) -> HTMLResponse:
         """Serve the web interface for the currently active default aircraft."""
         mod = modules[app.state.active_aircraft]
-        return FileResponse(
+        return _render_entry_html(
+            request,
             mod.metadata.frontend_dir / mod.metadata.frontend_entry,
-            headers={"Cache-Control": "no-store"},
+            mod.metadata.frontend_dir,
         )
 
     return app

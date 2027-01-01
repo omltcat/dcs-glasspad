@@ -316,11 +316,127 @@ const glassPadClient = (() => {
     }
   }
 
+  /**
+   * Reload the current page with a fresh timestamp query parameter so stubborn
+   * tablet Home Screen PWAs bypass stale HTML caches while keeping all other
+   * query parameters intact.
+   */
+  function reloadPage() {
+    const url = new URL(window.location.href);
+    url.searchParams.set("_r", String(Date.now()));
+    window.location.replace(url.toString());
+  }
+
+  /**
+   * Insert the shared circular-arrow reload button into ``target`` or the page's
+   * default top-right slot. Safe to call multiple times; skips iframes and pages
+   * opting out with ``data-gp-no-reload`` on ``<body>``.
+   * @param {HTMLElement} [target] Optional explicit container element.
+   * @returns {HTMLButtonElement | null} Existing or newly mounted button, or null if skipped.
+   */
+  function mountReloadButton(target) {
+    if (!target) {
+      let isTop = true;
+      try {
+        isTop = window === window.top;
+      } catch (_err) {
+        isTop = false;
+      }
+      if (!isTop || document.body?.hasAttribute("data-gp-no-reload")) return null;
+    }
+
+    const existing = document.querySelector("button[data-gp-reload]");
+    if (existing instanceof HTMLButtonElement) return existing;
+
+    /** @type {HTMLElement | null} */
+    let host = target ?? null;
+    let floating = false;
+    if (!host) {
+      const slot = document.querySelector("[data-gp-reload-slot]");
+      if (slot instanceof HTMLElement) {
+        host = slot;
+      } else {
+        const topbar = document.querySelector(".gp-topbar");
+        if (topbar instanceof HTMLElement) {
+          const actions = topbar.querySelector(":scope > .gp-top-actions");
+          if (actions instanceof HTMLElement) {
+            host = actions;
+          } else {
+            const created = document.createElement("div");
+            created.className = "gp-top-actions";
+            topbar.append(created);
+            host = created;
+          }
+        } else {
+          const shell = document.querySelector(".gp-shell");
+          if (shell instanceof HTMLElement) {
+            host = shell;
+            floating = true;
+          }
+        }
+      }
+    }
+    if (!host) return null;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = floating
+      ? "gp-util-btn gp-icon-btn gp-reload-floating"
+      : "gp-util-btn gp-icon-btn";
+    btn.setAttribute("data-gp-reload", "");
+    btn.title = "Reload page";
+    btn.setAttribute("aria-label", "Reload page");
+
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("width", "14");
+    svg.setAttribute("height", "14");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.6");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+
+    const arc = document.createElementNS(ns, "path");
+    arc.setAttribute("d", "M13.5 8a5.5 5.5 0 1 1-1.6-3.9");
+    const tip = document.createElementNS(ns, "path");
+    tip.setAttribute("d", "M13.5 2.5v3h-3");
+    svg.append(arc, tip);
+
+    btn.append(svg);
+    btn.addEventListener("click", () => reloadPage());
+    host.append(btn);
+    return btn;
+  }
+
+  // Strip any cache-busting reload parameter so bookmarked/shared URLs stay clean.
+  try {
+    const cleanUrl = new URL(window.location.href);
+    if (cleanUrl.searchParams.has("_r")) {
+      cleanUrl.searchParams.delete("_r");
+      window.history.replaceState(null, "", `${cleanUrl.pathname}${cleanUrl.search}${cleanUrl.hash}`);
+    }
+  } catch (_err) {
+    // Ignore history API restrictions in non-HTTP contexts.
+  }
+
   return {
     getWsUrl,
     createSocket,
     createLiveStream,
     bindMomentaryButtons,
+    reloadPage,
+    mountReloadButton,
   };
 })();
 window.GlassPad = glassPadClient;
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    glassPadClient.mountReloadButton();
+  }, { once: true });
+} else {
+  glassPadClient.mountReloadButton();
+}

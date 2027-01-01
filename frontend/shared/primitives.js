@@ -19,13 +19,13 @@ const outputs = new Set(["lamp", "fixed_display", "screen", "gauge_linear", "gau
  * Mount once after the skin and any explicit hit targets are in the DOM.
  * @param {HTMLElement} el Control root.
  * @param {PrimitiveHandlers} [handlers] Aircraft input callbacks.
- * @returns A wheel or visual control. Dial feedback waits for local motion to settle.
+ * @returns {Wheel | ReturnType<typeof display>} A wheel or visual control. Dial feedback waits for local motion to settle.
  */
 export function mount(el, handlers = {}) {
   const d = el.dataset;
   const type = d.gpType;
   if (!type || !d.gpId) throw new Error("Missing primitive type or ID");
-  const wheel = type === "scroll_wheel" || type === "encoder" || type === "dial";
+  const wheel = type === "encoder" || type === "dial";
   if (!wheel && !contacts.has(type) && !outputs.has(type)) throw new Error("Unknown primitive type " + type);
 
   const count = Number(d.gpCount);

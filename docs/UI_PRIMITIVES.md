@@ -152,7 +152,7 @@ For `optimistic`, a matching report normally ends the wait early. If you flip a 
 
 Set `timeoutMs` to change the 200 ms default in a custom binding. Values must match exactly by default. For rounded readings you can supply `equals: (target, sample) => Math.abs(target - sample) < 0.01`.
 
-A bounded `dial` already binds `while-active` internally. A relative dial ignores `setState`. Pass every reading to `dial.setState({value})`. For a legacy bounded `scroll_wheel`, use `isActive: () => wheel.isUserActive()`. The library checks every 32 ms while a reading is waiting. Keep sending movement through `onDelta` and showing the local value through `onLocalValue`. Feed DCS readings to `receive()`. Start [Panel Studio](../panel_studio/README.md) to view the [working examples](http://localhost:8130/feedback.html) and [complete script](../panel_studio/feedback.js).
+A bounded `dial` already binds `while-active` internally and fires `onLocalValue` when a buffered reading settles. A relative dial ignores `setState`. Pass every reading to `dial.setState({value})`. Start [Panel Studio](../panel_studio/README.md) to view the [working examples](http://localhost:8130/feedback.html) and [complete script](../panel_studio/feedback.js).
 
 ### Disconnecting and cleaning up
 
@@ -175,7 +175,6 @@ Use this table with the handle from `mount`. The simpler `mountDefault` handle e
 | `switch` | `state` up/down or left/right, `center` with `data-gp-center="true"`, or all five (`center`, `up`, `down`, `left`, `right`) with `data-gp-axis="4way"` | Contact |
 | `selector` | Integer `index` from 0 through count − 1, or −1 to clear | Selection, position and angle |
 | [`encoder`](#mounting-an-encoder) | No position feedback. Send signed `onDelta` counts and update the associated display. | `--gp-clicks` and either `--gp-angle` or `--gp-drum-offset` |
-| `scroll_wheel` (legacy) | `offset` in pixels, plus `value` when bounded | `--gp-offset` in px |
 | `dial` | Pass `{value}` for bounded feedback. Relative mode sends signed deltas. | Bounded position or relative movement. See [Mounting a dial](#mounting-a-dial). |
 | `lamp` | `lit` as a Boolean or brightness from 0 to 1 | [Passive lens with shared button lighting](UI_PRIMITIVE_VISUALS.md#primitive-4-lamp) |
 | `fixed_display` | `text` string or number, optional `lit` for layered digits and points | [Fixed character cells](#fixed-length-readouts) or plain text |
@@ -220,6 +219,7 @@ frequency.setState({text: "------"}); // No frequency available.
 | Attribute | Default | What it does |
 | --- | --- | --- |
 | `data-gp-length` | Required | Positive integer number of cells, including spaces and signs. |
+| `data-gp-overprint` | Off | Three characters specify a marker and two glyphs to print together in that cell. For example, `#■Z` renders each `#` as a full 5×7 block in Matrix Mono Screen. Both glyphs share brightness and occupy one position. |
 | `data-gp-format` | `text` | Use `text` for literal characters or `number` for numeric formatting. Dashes pass through unchanged. |
 | `data-gp-align` | `left` for text, `right` for numbers | `left`, `center` or `right` positions the reading within the available cells. |
 | `data-gp-pad` | `blank` | `zero` fills unused numeric positions with zeros after the sign. |
@@ -237,7 +237,7 @@ Without `gp-layered`, the readout keeps a single text node and displays the firs
 
 ## Selector, encoder and dial design
 
-Selectors, encoders and dials use the interactions below. For existing `scroll_wheel` controls only, see the [legacy API](#legacy-wheel-api).
+Selectors, encoders and dials use the interactions below.
 
 Each primitive has one standard interaction across aircraft. Aircraft authors choose the physical layout, define positions or limits, supply [artwork](UI_PRIMITIVE_VISUALS.md#selectors-encoders-and-dials) and map commands and feedback to the simulator. The library handles gestures, immediate visual feedback and reconciliation with reported state.
 
@@ -362,7 +362,7 @@ function bindDial(root, sendValue) {
 }
 ```
 
-The dial uses shared `while-active` synchronization. During a drag, coast, pending send or settling period (`data-gp-settle`, default 300 ms), it retains the latest valid reading. Once idle it applies that reading without waiting for another packet or sending a command. Call `dial.disposeDial()` when removing the control to cancel pending corrections. Use `onLocalValue` for immediate local feedback.
+The dial uses shared `while-active` synchronization. During a drag, coast, pending send or settling period (`data-gp-settle`, default 300 ms), it retains the latest valid reading. Once idle it applies that reading without waiting for another packet or sending a command, and calls `onLocalValue(value)` so any paired readout stays in sync without manually checking `isUserActive()`. Call `dial.disposeDial()` when removing the control to cancel pending corrections.
 
 #### Endless relative dials
 
@@ -507,32 +507,4 @@ leverHandle.setState({state: aircraft.testLever});
 For a two-ended momentary switch, release either direction. Use the aircraft command handler to translate these gestures into DCS commands. Avoid also sending a release from `onRelease`, which runs even for a tap.
 
 Keyboard activation of a native button used as a `switch` calls `onSelect(null, clickEvent, false)`. The aircraft chooses its keyboard action and owns latching, spring return and simulator synchronization. For a switch wired with `mount`, call `setState` to display the new position. The default switch binding handles keyboard cycling itself.
-
-## Legacy wheel API
-
-> **Legacy:** `scroll_wheel` is retained only for backwards compatibility. For all new panels, use [`encoder`](#mounting-an-encoder) for discrete clicks or [`dial`](#mounting-a-dial) for continuous bounded or relative movement.
-
-Dragging up or right increases the logical value. A wheel event uses the dominant delta axis, one step per event, with positive delta equivalent to dragging down or right. Touching a moving control brakes it. Capture continues outside the track. Cancellation ends motion without launching a flick.
-
-| Attribute | Default | Meaning |
-|---|---|---|
-| `data-gp-axis` | vertical | vertical or horizontal |
-| `data-gp-mode` | discrete | discrete, float or bounded |
-| `data-gp-invert` | false | Reverse logical direction |
-| `data-gp-step` | 18 | Positive CSS pixels per step |
-| `data-gp-scale` | 0.1 | Float delta per step |
-| `data-gp-min`, `data-gp-max` | −1, 1 | Increasing bounded limits |
-| `data-gp-travel` | 0 | Pixels across bounded range, zero uses max(220, twice the width) |
-| `data-gp-detent` | 0 | Bounded snap radius around zero in value units |
-| `data-gp-period` | 0 | Drum texture repeat in pixels, zero leaves offset unwrapped |
-| `data-gp-flush` | 40 | Minimum milliseconds between batches during motion. Stopping flushes any remaining change immediately. |
-| `data-gp-settle` | 300 | Milliseconds to remain busy after motion ends |
-
-Physical displacement increases down or right independently of logical inversion. Bounded controls also publish the raw `--gp-value` and normalized `--gp-pos` percentage. The bounded drum texture follows physical movement while its marker follows the value.
-
-- `onDelta(payload)` receives `{count}` for discrete signed whole steps, `{delta}` for relative float movement or `{value}` for an absolute bounded position. Float and bounded reports use four decimal places of precision. Final motion flushes immediately. Bounded mode also reports the final position on lift or coast end.
-- `isAtSoftLimit(direction)` returns true to block a logical direction (+1 or −1) and brake. The module derives this from its own limits or telemetry.
-- `onLocalValue(value)` reports bounded changes immediately for linked displays. `onInteractStart()` signals contact or a mouse notch. `onInteractStop()` signals the end of interaction including coasting.
-- `handle.isMoving()` covers drag and inertia. `handle.isUserActive()` also covers pending flushes and settling. Dials use this automatically through `while-active`. Legacy wheel handles apply `setState` immediately.
-- `handle.setLocalBoundedValue(value)` brakes, flushes prior movement, limits the requested position to the allowed range, displays it, calls `onLocalValue` and starts settling. The module sends any corresponding reset command.
 

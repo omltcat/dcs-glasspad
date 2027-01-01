@@ -483,11 +483,9 @@ export const c130AutopilotPanel = (() => {
     illuminate("ap-btn-afcs_pitch_off", afcs.pitch_off);
     illuminate("ap-btn-afcs_lat_off", afcs.lat_off);
 
-    const turnVal = Number(afcs.turn) || 0;
-    if (wheels.afcs_turn && !wheels.afcs_turn.isUserActive()) {
-      wheels.afcs_turn.setState({ value: turnVal });
-      updateTurnReadout(turnVal, connected);
-    }
+    const turnVal = connected ? (Number(afcs.turn) || 0) : 0;
+    wheels.afcs_turn?.setState({ value: turnVal });
+    if (!connected) updateTurnReadout(0, false);
 
     renderHsiOverlay(ap, lastConnected);
   }

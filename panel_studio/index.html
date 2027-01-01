@@ -22,12 +22,11 @@
       <div class="top-left">
         <div class="status-pill"><span class="status-dot connected"></span><span class="brand-text">PANEL STUDIO</span></div>
         <select id="pack-select" class="pack-select" aria-label="Studio pack"></select>
-        <button class="util-btn icon-btn" type="button" id="reload-pack-btn" title="Reload Panel Studio" aria-label="Reload Panel Studio">↻</button>
       </div>
 
       <nav class="seat-tabs" id="panel-tabs" aria-label="Panels"></nav>
 
-      <div class="top-actions">
+      <div class="top-actions" data-gp-reload-slot>
         <select id="viewport-select" class="viewport-select" aria-label="Simulated screen aspect">
           <option value="fit">Fit</option>
           <option value="ipad_4_3">iPad 4:3</option>
@@ -426,6 +425,7 @@
     </main>
   </div>
 
+  <script src="/static/shared/client.js"></script>
   <script type="module" src="./workbench.js"></script>
 </body>
 </html>

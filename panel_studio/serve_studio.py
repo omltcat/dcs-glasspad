@@ -17,13 +17,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs
 
 import uvicorn
 from starlette.applications import Starlette
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse, Response
+from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
@@ -52,6 +54,76 @@ ALLOWED_ASSET_EXTS = {
 ALLOWED_STUDIO_EXTS = {".html", ".js", ".css", ".webmanifest"}
 
 NO_CACHE_HEADERS = {"Cache-Control": "no-store"}
+_SAFE_VERSION_RE = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
+_HTML_ASSET_RE = re.compile(
+    r'(?P<attr>href|src)="(?P<url>(?:/|\./)[^"?#]+\.(?:css|js|html))(?:\?[^"]*)?"'
+)
+_JS_IMPORT_RE = re.compile(
+    r'(?P<prefix>(?:^\s*import\s+|\bfrom\s+))(?P<quote>["\'])(?P<url>(?:\./|\.\./|/)[^"\'?#]+\.js)(?:\?[^"\']*)?(?P=quote)',
+    re.MULTILINE,
+)
+_CSS_IMPORT_RE = re.compile(
+    r'(?P<prefix>@import\s+(?:url\(\s*)?)(?P<quote>["\'])(?P<url>(?:\./|\.\./|/)[^"\'?#]+\.css)(?:\?[^"\']*)?(?P=quote)',
+    re.IGNORECASE,
+)
+_VERSION_SCAN_EXTS = (".js", ".css", ".html")
+
+
+def _safe_version(value: str | None) -> str | None:
+    """Return ``value`` only when it matches the safe cache-busting token format."""
+    if value and _SAFE_VERSION_RE.match(value):
+        return value
+    return None
+
+
+def _extract_version_param(query_bytes: bytes, key: str = "v") -> str | None:
+    """Extract and validate a safe cache-busting query token from raw ASGI query bytes."""
+    if not query_bytes:
+        return None
+    values = parse_qs(query_bytes.decode("latin1"), keep_blank_values=False).get(key)
+    if not values:
+        return None
+    return _safe_version(values[0])
+
+
+def _max_tree_mtime_ms(*dirs: Path) -> str:
+    """Return the latest millisecond mtime across editable web files under ``dirs``."""
+    latest_ns = 0
+    for root_dir in dirs:
+        if not root_dir.is_dir():
+            continue
+        for path in root_dir.rglob("*"):
+            if not path.is_file() or path.suffix.lower() not in _VERSION_SCAN_EXTS:
+                continue
+            try:
+                mtime_ns = path.stat().st_mtime_ns
+            except OSError:
+                continue
+            if mtime_ns > latest_ns:
+                latest_ns = mtime_ns
+    return str(latest_ns // 1_000_000)
+
+
+def _stamp_html_assets(html_path: Path, version: str) -> str:
+    """Append or replace ``?v=<version>`` on local CSS, JS, and HTML references."""
+    html = html_path.read_text(encoding="utf-8")
+    return _HTML_ASSET_RE.sub(lambda m: f'{m.group("attr")}="{m.group("url")}?v={version}"', html)
+
+
+def _stamp_js_imports(text: str, version: str) -> str:
+    """Append or replace ``?v=<version>`` on static local ES module imports/re-exports."""
+    return _JS_IMPORT_RE.sub(
+        lambda m: f'{m.group("prefix")}{m.group("quote")}{m.group("url")}?v={version}{m.group("quote")}',
+        text,
+    )
+
+
+def _stamp_css_imports(text: str, version: str) -> str:
+    """Append or replace ``?v=<version>`` on local CSS ``@import`` statements."""
+    return _CSS_IMPORT_RE.sub(
+        lambda m: f'{m.group("prefix")}{m.group("quote")}{m.group("url")}?v={version}{m.group("quote")}',
+        text,
+    )
 
 
 def _is_valid_aircraft_id(aircraft_id: str) -> bool:
@@ -63,16 +135,24 @@ def _is_valid_aircraft_id(aircraft_id: str) -> bool:
     return bool(aircraft_id) and aircraft_id.isidentifier() and not aircraft_id.startswith("__")
 
 
-def _safe_file_response(base_dir: Path, rel_path: str, allowed_exts: set[str] = ALLOWED_ASSET_EXTS) -> Response:
+def _safe_file_response(
+    base_dir: Path,
+    rel_path: str,
+    allowed_exts: set[str] = ALLOWED_ASSET_EXTS,
+    *,
+    version: str | None = None,
+) -> Response:
     """Serve a file strictly contained inside ``base_dir`` with an allowed extension.
 
     Args:
         base_dir: Root directory the requested file must live beneath.
         rel_path: Relative URL path supplied by the route handler.
         allowed_exts: Permitted lowercase file suffixes including the leading dot.
+        version: Optional validated cache-busting token propagated into JS/CSS imports.
 
     Returns:
-        A ``FileResponse`` with ``Cache-Control: no-store``, or a ``404`` JSON response.
+        A ``FileResponse`` (or stamped ``Response``) with ``Cache-Control: no-store``,
+        or a ``404`` JSON response.
     """
     if not base_dir.is_dir():
         return JSONResponse({"error": "Not found"}, status_code=404, headers=NO_CACHE_HEADERS)
@@ -90,8 +170,23 @@ def _safe_file_response(base_dir: Path, rel_path: str, allowed_exts: set[str] = 
     # Reject path traversal outside the allowed directory and non-allowlisted extensions.
     if not target.is_relative_to(resolved_base):
         return JSONResponse({"error": "Not found"}, status_code=404, headers=NO_CACHE_HEADERS)
-    if not target.is_file() or target.suffix.lower() not in allowed_exts:
+    suffix = target.suffix.lower()
+    if not target.is_file() or suffix not in allowed_exts:
         return JSONResponse({"error": "Not found"}, status_code=404, headers=NO_CACHE_HEADERS)
+
+    if version is not None and suffix in (".js", ".css"):
+        raw = target.read_text(encoding="utf-8")
+        if suffix == ".js":
+            return Response(
+                content=_stamp_js_imports(raw, version),
+                media_type="text/javascript; charset=utf-8",
+                headers=NO_CACHE_HEADERS,
+            )
+        return Response(
+            content=_stamp_css_imports(raw, version),
+            media_type="text/css; charset=utf-8",
+            headers=NO_CACHE_HEADERS,
+        )
 
     return FileResponse(target, headers=NO_CACHE_HEADERS)
 
@@ -176,10 +271,36 @@ def discover_packs(aircraft_root: Path = AIRCRAFT_ROOT) -> list[dict[str, Any]]:
 
 
 class NoCacheStaticFiles(StaticFiles):
-    """StaticFiles wrapper that disables browser caching during skin iteration."""
+    """StaticFiles wrapper that disables browser caching during skin iteration.
+
+    When ``?v=<token>`` is present on a GET request for ``.js`` or ``.css``, the
+    token is propagated recursively into static ES imports and CSS ``@import``s.
+    """
 
     async def get_response(self, path: str, scope) -> Response:
-        """Attach ``Cache-Control: no-store`` to served static responses."""
+        """Attach ``Cache-Control: no-store`` and propagate ``?v=`` into JS/CSS."""
+        lower = path.lower()
+        version = (
+            _extract_version_param(scope.get("query_string", b""), "v")
+            if scope.get("method", "GET") == "GET" and lower.endswith((".js", ".css"))
+            else None
+        )
+        if version is not None:
+            full_path, stat_result = self.lookup_path(path)
+            if stat_result is not None and full_path:
+                raw = Path(full_path).read_text(encoding="utf-8")
+                if lower.endswith(".js"):
+                    return Response(
+                        content=_stamp_js_imports(raw, version),
+                        media_type="text/javascript; charset=utf-8",
+                        headers=NO_CACHE_HEADERS,
+                    )
+                return Response(
+                    content=_stamp_css_imports(raw, version),
+                    media_type="text/css; charset=utf-8",
+                    headers=NO_CACHE_HEADERS,
+                )
+
         response = await super().get_response(path, scope)
         response.headers["Cache-Control"] = "no-store"
         return response
@@ -187,6 +308,13 @@ class NoCacheStaticFiles(StaticFiles):
 
 class StudioFiles(NoCacheStaticFiles):
     """Serve browser files from ``panel_studio/`` without exposing Python, docs, or types."""
+
+    def __init__(self, *, directory: str, frontend_dir: Path, aircraft_root: Path) -> None:
+        """Initialize with asset roots used for automatic HTML cache-busting."""
+        super().__init__(directory=directory)
+        self._studio_dir = Path(directory)
+        self._frontend_dir = frontend_dir
+        self._aircraft_root = aircraft_root
 
     def lookup_path(self, path: str):
         """Resolve a requested path within the studio directory.
@@ -202,6 +330,25 @@ class StudioFiles(NoCacheStaticFiles):
         if Path(path).suffix.lower() not in ALLOWED_STUDIO_EXTS:
             return "", None
         return super().lookup_path(path)
+
+    async def get_response(self, path: str, scope) -> Response:
+        """Stamp HTML asset and iframe links on GET requests so iPad caches break together."""
+        method = scope.get("method", "GET")
+        resolved_path, stat_result = self.lookup_path(path)
+        if (
+            method == "GET"
+            and stat_result is not None
+            and resolved_path
+            and resolved_path.lower().endswith(".html")
+        ):
+            qs = scope.get("query_string", b"")
+            version = (
+                _extract_version_param(qs, "_r")
+                or _extract_version_param(qs, "v")
+                or _max_tree_mtime_ms(self._studio_dir, self._frontend_dir)
+            )
+            return HTMLResponse(_stamp_html_assets(Path(resolved_path), version), headers=NO_CACHE_HEADERS)
+        return await super().get_response(path, scope)
 
 
 def create_studio_app(
@@ -236,7 +383,8 @@ def create_studio_app(
         rel_path = request.path_params["rel_path"]
         if not _is_valid_aircraft_id(aid):
             return JSONResponse({"error": "Invalid aircraft id"}, status_code=404, headers=NO_CACHE_HEADERS)
-        return _safe_file_response(aircraft_root / aid / "frontend", rel_path)
+        version = _safe_version(request.query_params.get("v"))
+        return _safe_file_response(aircraft_root / aid / "frontend", rel_path, version=version)
 
     async def serve_aircraft_studio(request: Request) -> Response:
         """Serve developer-only Studio Pack files at ``/aircraft/<id>/studio/...``."""
@@ -244,14 +392,23 @@ def create_studio_app(
         rel_path = request.path_params["rel_path"]
         if not _is_valid_aircraft_id(aid):
             return JSONResponse({"error": "Invalid aircraft id"}, status_code=404, headers=NO_CACHE_HEADERS)
-        return _safe_file_response(aircraft_root / aid / "studio", rel_path)
+        version = _safe_version(request.query_params.get("v"))
+        return _safe_file_response(aircraft_root / aid / "studio", rel_path, version=version)
 
     routes = [
         Route("/api/packs", api_packs, methods=["GET"]),
         Route("/aircraft/{aid}/static/{rel_path:path}", serve_aircraft_static, methods=["GET"]),
         Route("/aircraft/{aid}/studio/{rel_path:path}", serve_aircraft_studio, methods=["GET"]),
         Mount("/static", app=NoCacheStaticFiles(directory=str(frontend_dir)), name="static"),
-        Mount("/", app=StudioFiles(directory=str(studio_dir)), name="studio"),
+        Mount(
+            "/",
+            app=StudioFiles(
+                directory=str(studio_dir),
+                frontend_dir=frontend_dir,
+                aircraft_root=aircraft_root,
+            ),
+            name="studio",
+        ),
     ]
     return Starlette(routes=routes)
 

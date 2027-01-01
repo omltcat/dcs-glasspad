@@ -18,7 +18,7 @@
 <button type="button" id="lever" data-gp-type="switch" data-gp-id="lever">Switch </button>
 <label><input type="checkbox" id="reject">Reject move</label>
 <p>Drag up or down. The game rounds the wheel to the nearest quarter step.</p>
-<div id="wheel" data-gp-type="scroll_wheel" data-gp-id="wheel" data-gp-mode="bounded" data-gp-travel="240" data-gp-settle="600"></div>
+<div id="wheel" data-gp-type="dial" data-gp-variant="linear" data-gp-id="wheel" data-gp-min="-1" data-gp-max="1" data-gp-settle="600"></div>
 <script src="/static/shared/client.js"></script>
 <script type="module" src="feedback.js"></script>
 </html>

@@ -38,7 +38,6 @@ import {createGenericInspector} from "./inspectors/generic.js";
 
   const appShell = requireEl("app-shell", HTMLElement);
   const packSelect = requireEl("pack-select", HTMLSelectElement);
-  const reloadBtn = requireEl("reload-pack-btn", HTMLButtonElement);
   const panelTabsEl = requireEl("panel-tabs", HTMLElement);
   const viewportSelect = requireEl("viewport-select", HTMLSelectElement);
   const controlsBtn = requireEl("controls-btn", HTMLButtonElement);
@@ -91,7 +90,7 @@ import {createGenericInspector} from "./inspectors/generic.js";
   /** @type {Array<() => void>} */
   let sharedCleanups = [];
   /** @type {number} */
-  let cacheKey = 1;
+  let cacheKey = Date.now();
   /** @type {string} */
   let loadedEnvKey = "";
 
@@ -561,10 +560,6 @@ import {createGenericInspector} from "./inspectors/generic.js";
   // Wire global UI events.
   packSelect.addEventListener("change", () => {
     void refreshPacksAndLoad(packSelect.value, "", "");
-  });
-
-  reloadBtn.addEventListener("click", () => {
-    window.location.reload();
   });
 
   viewportSelect.addEventListener("change", applyViewport);

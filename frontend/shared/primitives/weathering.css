@@ -170,17 +170,22 @@
   --gp-wear-travel-y: 0px;
 }
 
-/* Linear painted-surface wheels (e.g. TURN): slide the overlay 1:1 with .gp-drum-surface. */
+/* Linear painted-surface wheels (e.g. TURN): slide the overlay 1:1 with .gp-drum-surface
+   on the compositor thread to avoid layout thrashing during touch drags. */
 :where([data-gp-variant="linear"] > .gp-layer-dynamic > .gp-wear-drum-surface) {
-  --excess: calc(100% * var(--gp-strip-travel, 1));
+  --excess: calc(100cqh * var(--gp-strip-travel, 1));
   --displacement: calc((var(--gp-along, 0) - 1) * var(--excess));
   height: calc(100% + var(--excess));
-  top: var(--displacement);
-  bottom: auto;
+  inset: 0 0 auto 0;
+  transform: translate3d(0, var(--displacement), 0);
+  will-change: transform;
 }
 
 :where([data-gp-variant="linear"][data-gp-axis="horizontal"] > .gp-layer-dynamic > .gp-wear-drum-surface) {
+  --excess: calc(100cqw * var(--gp-strip-travel, 1));
+  --displacement: calc((var(--gp-along, 0) - 1) * var(--excess));
   width: calc(100% + var(--excess));
   height: 100%;
-  inset: 0 auto 0 var(--displacement);
+  inset: 0 auto 0 0;
+  transform: translate3d(var(--displacement), 0, 0);
 }
