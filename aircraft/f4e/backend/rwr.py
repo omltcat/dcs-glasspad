@@ -63,22 +63,7 @@ def inspect(image: Any) -> tuple[bool, bool]:
     return not wide, False
 
 
-class RwrCapture:
-    """One shared subscription to the WSO RWR symbol target, full frame."""
-
-    def __init__(self, service: Any | None = None) -> None:
-        if service is None:
-            from backend.reshade import capture as service
-        self._selector = dscg._Selector(candidates=candidates, classify=inspect)
-        self._subscription = service.subscribe(self._selector, self._selector.validate)
-
-    def latest(self) -> tuple[str, Any | None]:
-        """Return ``(status, Image | None)`` for the newest accepted frame."""
-        status, image = self._subscription.latest()
-        if status == "offline":
-            self._selector.reset()
-        return status, image
-
-    def close(self) -> None:
-        """Release the capture slot and stop the producer when idle."""
-        self._subscription.close()
+def validate(image: Any) -> bool:
+    """Accept an RWR symbol frame or a blank frame; reject wide radar pages."""
+    narrow, blank = inspect(image)
+    return narrow or blank

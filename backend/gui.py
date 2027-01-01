@@ -780,7 +780,7 @@ class GlassPadLauncherApp:
     def _native_capture(self) -> bool:
         """True when the selected aircraft reads cockpit textures via ReShade."""
         meta = get_aircraft(self._selected_aircraft_id).metadata
-        return bool(getattr(meta, "native_capture", False))
+        return bool(getattr(meta, "reshade", None))
 
     def _effective_live_feed(self) -> bool:
         """True when Live Feed is requested and its capture source is usable.

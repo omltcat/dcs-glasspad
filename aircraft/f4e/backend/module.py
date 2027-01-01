@@ -17,9 +17,11 @@ from backend.aircraft_base import (
     AircraftBackend,
     AircraftMetadata,
     AircraftModule,
+    ReShadeChannel,
     SendDcsCommandFn,
 )
 from backend.config import RuntimeSettings
+from aircraft.f4e.backend import dscg, rwr
 
 AIRCRAFT_ID = "f4e"
 _AIRCRAFT_ROOT = Path(__file__).resolve().parent.parent
@@ -421,7 +423,10 @@ F4E_METADATA = AircraftMetadata(
     channels=(CHANNEL, RWR_CHANNEL),
     default_channel=CHANNEL,
     supported_modes=("none",),
-    native_capture=True,
+    reshade={
+        CHANNEL: ReShadeChannel(dscg.candidates, dscg.validate),
+        RWR_CHANNEL: ReShadeChannel(rwr.candidates, rwr.validate),
+    },
     frontend_dir=_AIRCRAFT_ROOT / "frontend",
     frontend_entry="index.html",
     data_dir=_AIRCRAFT_ROOT / "data",
@@ -896,10 +901,6 @@ class F4EBackend(AircraftBackend):
 class F4EAircraftModule(AircraftModule):
     """Plugin definition registering the F-4E WSO panel with DCS GlassPad."""
 
-    def __init__(self) -> None:
-        #: Channel -> ReShade capture provider, opened while the live feed runs.
-        self._displays: dict[str, Any] = {}
-
     @property
     def metadata(self) -> AircraftMetadata:
         return F4E_METADATA
@@ -909,32 +910,6 @@ class F4EAircraftModule(AircraftModule):
 
     def create_backend(self, settings: RuntimeSettings, send_cmd: SendDcsCommandFn) -> AircraftBackend:
         return F4EBackend(settings, send_cmd)
-
-    def open_display(self, channel: str) -> Any | None:
-        """Open the ReShade subscription that copies one real cockpit display.
-
-        ``wso`` is the DSCG radar page; ``rwr`` is the ALR-46 scope.
-        """
-        if channel not in (CHANNEL, RWR_CHANNEL):
-            return None
-        provider = self._displays.get(channel)
-        if provider is None:
-            if channel == RWR_CHANNEL:
-                from aircraft.f4e.backend.rwr import RwrCapture
-
-                provider = RwrCapture()
-            else:
-                from aircraft.f4e.backend.dscg import DscgCapture
-
-                provider = DscgCapture()
-            self._displays[channel] = provider
-        return provider
-
-    def close_display(self, channel: str) -> None:
-        """Close the ReShade subscription opened for ``channel``."""
-        provider = self._displays.pop(channel, None)
-        if provider is not None:
-            provider.close()
 
 
 def get_module() -> F4EAircraftModule:
