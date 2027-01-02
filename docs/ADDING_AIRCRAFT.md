@@ -238,6 +238,8 @@ return {
 3. **Data File Loading:**
    Always load JSON/static data files via `backend.config.resolve_aircraft_data_file("<id>", "my_file.json")`. This works in both source checkouts and PyInstaller `--onefile` executables, and lets users override files next to the exe.
 
+For direct DX11 texture capture, see the [ReShade developer guide](RESHADE.md). It explains how to identify instrument textures and what still needs to be connected to the stream. The viewport rules below apply to the existing MonitorSetup path.
+
 ### MonitorSetup Rules (`DisplayExportSpec`)
 
 `backend/dcs_manager.py` wraps **every** aircraft's viewport exports inside one shared outer envelope in `Config\MonitorSetup\<ActiveProfile>.lua`:

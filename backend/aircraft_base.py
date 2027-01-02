@@ -9,9 +9,10 @@ directly.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from backend.config import RuntimeSettings
@@ -127,6 +128,17 @@ class GamePatchSpec:
 
 
 @dataclass(frozen=True)
+class ReShadeChannel:
+    """Bind an aircraft channel to ordered candidates and an image validator.
+
+    Set stale_ms to None for instruments that only repaint on input.
+    """
+    candidates: Callable
+    validate: Callable
+    stale_ms: int | None = 350
+
+
+@dataclass(frozen=True)
 class AircraftMetadata:
     """Static metadata describing a registered DCS GlassPad aircraft module.
 
@@ -145,6 +157,7 @@ class AircraftMetadata:
             confirming this aircraft module is installed.
         display_export: Optional MonitorSetup viewport export specification.
         game_patch: Optional reversible DCS game-file patch specification.
+        reshade: Optional channel-to-ReShadeChannel bindings for direct capture.
         mode_info: Optional per-language localized copy overriding generic GUI
             strings (e.g. ``{"en": {"info_patch": "..."}, "zh": {...}}``).
     """
@@ -162,6 +175,7 @@ class AircraftMetadata:
     display_export: DisplayExportSpec | None = None
     game_patch: GamePatchSpec | None = None
     mode_info: dict[str, dict[str, str]] = field(default_factory=dict)
+    reshade: dict[str, ReShadeChannel] = field(default_factory=dict)
 
 
 class AircraftBackend(ABC):
