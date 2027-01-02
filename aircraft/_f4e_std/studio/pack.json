@@ -1,0 +1,31 @@
+{
+  "name": "F-4E Phantom II · Standard Skin (shared skeleton)",
+  "kind": "aircraft",
+  "description": "Independent F-4E WSO / NAV board that keeps the original standard skin look (materials, artwork, drums, labels) while every interactive control is mounted on the shared GlassPad primitives (selectors, switches, encoders, dials, lamps, screens, sync). The live entry point is /aircraft/f4e/static/v2/index.html and reuses the existing f4e backend unchanged.",
+  "stylesheets": [
+    "/aircraft/f4e/static/v2/f4e.css"
+  ],
+  "templates": "/aircraft/f4e/static/v2/index.html",
+  "backdrop": {
+    "color": "#0b0d10",
+    "texture": false
+  },
+  "panels": [
+    {
+      "id": "wso",
+      "title": "F-4E • WSO Panels (standard skin)",
+      "tabLabel": "WSO STANDARD",
+      "template": "wso",
+      "aspect": "1440 / 900",
+      "hint": "Radar set control, DSCG/RWR screens, weapon delivery, WRCS and antenna hand control — standard skin with shared primitive controls."
+    },
+    {
+      "id": "nav",
+      "title": "F-4E • NAV Computer (standard skin)",
+      "tabLabel": "NAV STANDARD",
+      "template": "nav",
+      "aspect": "1440 / 900",
+      "hint": "AN/ARN-118 TACAN control head and AN/ASN-46A navigation computer — standard skin with shared primitive controls."
+    }
+  ]
+}
