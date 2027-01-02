@@ -10,6 +10,7 @@ panel mirror the real cockpit instead of keeping a private local state.
 
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
 from typing import Any, Callable
 
@@ -615,6 +616,9 @@ def empty_state(*, connected: bool = False, dcs_aircraft: str = "") -> dict[str,
 class F4EBackend(AircraftBackend):
     """Runtime telemetry and command handler for the WSO navigation panel."""
 
+    #: Ignore browser commands unless DCS is live in an F-4E cockpit.
+    require_match = True
+
     def __init__(self, settings: RuntimeSettings, send_cmd: SendDcsCommandFn) -> None:
         self._settings = settings
         self._send_cmd = send_cmd
@@ -622,6 +626,8 @@ class F4EBackend(AircraftBackend):
         self._latest_state: dict[str, dict[str, Any]] = {}
         self._connected = False
         self._dcs_aircraft = ""
+        #: Momentary controls still held by each WebSocket task.
+        self._held: dict[asyncio.Task[Any], set[tuple[str, str]]] = {}
 
     def subscribe(self, callback: Callable[[str, dict[str, Any]], Any]) -> None:
         self._subscribers.add(callback)
@@ -844,6 +850,46 @@ class F4EBackend(AircraftBackend):
             return False
         return self._send_cmd(TACAN_DEVICE_ID, cmd, 1.0 if down else 0.0, 1)
 
+    def _remember_hold(self, kind: str, name: str, active: bool) -> None:
+        """Track or clear one momentary control held by this WebSocket task."""
+        task = asyncio.current_task()
+        if task is None:
+            return
+        held = self._held.get(task)
+        if active:
+            if held is None:
+                held = set()
+                self._held[task] = held
+                task.add_done_callback(lambda done: self._held.pop(done, None))
+            held.add((kind, name))
+        elif held is not None:
+            held.discard((kind, name))
+
+    def release_client(self, connected: bool) -> None:
+        """Release momentary controls still held when this WebSocket closes.
+
+        The browser sends explicit release frames while the socket lives; a
+        dropped transport would otherwise leave a trigger, stick, thumbwheel,
+        collar or push button depressed in DCS.
+        """
+        task = asyncio.current_task()
+        held = self._held.pop(task, None) if task is not None else None
+        if not connected or not held:
+            return
+        for kind, name in sorted(held):
+            if kind == "radar_hold":
+                self.send_radar_hold(name, 0)
+            elif kind == "slew":
+                self.send_radar_slew(0, 0)
+            elif kind == "press":
+                self.send_press(name, False)
+            elif kind == "cursor_button":
+                self.send_cursor_button(name, False)
+            elif kind == "cursor_wheel":
+                self.send_cursor_wheel(name, 0)
+            elif kind == "tacan_button":
+                self.send_tacan_button(name, False)
+
     async def handle_ws_message(
         self,
         channel: str,
@@ -872,13 +918,22 @@ class F4EBackend(AircraftBackend):
         elif msg_type == "f4e_switch":
             self.send_switch(str(msg.get("control", "")), msg.get("value"))
         elif msg_type == "f4e_press":
-            self.send_press(str(msg.get("control", "")), bool(msg.get("down", True)))
+            control = str(msg.get("control", ""))
+            down = bool(msg.get("down", True))
+            if self.send_press(control, down):
+                self._remember_hold("press", control, down)
         elif msg_type == "f4e_wrcs":
             self.send_wrcs(str(msg.get("wheel", "")), msg.get("counts"))
         elif msg_type == "f4e_cursor_button":
-            self.send_cursor_button(str(msg.get("control", "")), bool(msg.get("down", True)))
+            control = str(msg.get("control", ""))
+            down = bool(msg.get("down", True))
+            if self.send_cursor_button(control, down):
+                self._remember_hold("cursor_button", control, down)
         elif msg_type == "f4e_cursor_wheel":
-            self.send_cursor_wheel(str(msg.get("control", "")), msg.get("value"))
+            control = str(msg.get("control", ""))
+            value = msg.get("value")
+            if self.send_cursor_wheel(control, value):
+                self._remember_hold("cursor_wheel", control, _safe_float(value, 0.0) != 0.0)
         elif msg_type == "f4e_deliv_toggle":
             self.send_deliv_toggle(str(msg.get("control", "")))
         elif msg_type == "f4e_radar_sel":
@@ -886,15 +941,24 @@ class F4EBackend(AircraftBackend):
         elif msg_type == "f4e_radar_axis":
             self.send_radar_axis(str(msg.get("control", "")), msg.get("value"))
         elif msg_type == "f4e_radar_hold":
-            self.send_radar_hold(str(msg.get("control", "")), msg.get("value"))
+            control = str(msg.get("control", ""))
+            value = msg.get("value")
+            if self.send_radar_hold(control, value):
+                self._remember_hold("radar_hold", control, _safe_float(value, 0.0) != 0.0)
         elif msg_type == "f4e_radar_slew":
-            self.send_radar_slew(msg.get("x"), msg.get("y"))
+            x, y = msg.get("x"), msg.get("y")
+            if self.send_radar_slew(x, y):
+                active = _safe_float(x, 0.0) != 0.0 or _safe_float(y, 0.0) != 0.0
+                self._remember_hold("slew", "stick", active)
         elif msg_type == "f4e_tacan_sel":
             self.send_tacan_sel(str(msg.get("control", "")), msg.get("index"))
         elif msg_type == "f4e_tacan_axis":
             self.send_tacan_axis(str(msg.get("control", "")), msg.get("value"))
         elif msg_type == "f4e_tacan_button":
-            self.send_tacan_button(str(msg.get("control", "")), bool(msg.get("down", True)))
+            control = str(msg.get("control", ""))
+            down = bool(msg.get("down", True))
+            if self.send_tacan_button(control, down):
+                self._remember_hold("tacan_button", control, down)
         return channel, None
 
 

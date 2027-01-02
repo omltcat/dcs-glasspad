@@ -229,6 +229,7 @@ return {
    - `async handle_ws_message(channel, msg) -> tuple[str, dict | None]` — Handles browser commands; returns `(updated_channel, optional_direct_state_reply)`.
    - `refresh_saved_games(saved_games_dir)` — Called when the user changes their Saved Games folder or applies a mode.
    - `get_health_info() -> dict` — Extra diagnostics merged into `/api/health`.
+   - Optional transport hooks: set `require_match = True` to ignore browser commands while DCS is offline or flying another aircraft; implement `release_client(connected: bool)` to release momentary cockpit controls still held by a closing WebSocket task; implement `set_selected(selected: bool)` to follow the launcher's active aircraft; implement `async stream_window(ws, connected)` to replace the default viewport stream with a custom window-capture feed.
 
    To send clickable cockpit actions back to DCS, invoke the injected callback:
    ```python
