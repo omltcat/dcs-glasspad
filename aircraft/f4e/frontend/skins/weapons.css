@@ -1,0 +1,2478 @@
+/*
+ * DCS GlassPad — F-4E WSO station: main board (index.html) + nav page.
+ *
+ * Loaded after skins/standard.css, whose panel plate (.panel), assembly/strip
+ * layout (.gp-assembly/.gp-strip), knob and drum rules are reused unchanged.
+ *
+ * Main board (fixed-ratio, uniform scaling, no page chrome), matching the
+ * F-16C GlassPad reference look: dark slate plates with a thin rim, no
+ * mounting screws, amber accent for readouts / active controls.
+ *
+ *   +----------+-----------------------------------------+
+ *   | RADAR    | DSCG RADAR DISPLAY                      |
+ *   | SET CTRL | (spans columns 2-3)                     |
+ *   +----------+-------------------+---------------------+
+ *   | WEAPON   | WRCS              | ANTENNA             |
+ *   | DELIVERY |                   | HAND CONTROL        |
+ *   +----------+-------------------+---------------------+
+ *
+ *   column tracks 21.7fr / 41.3fr / 37.0fr.  Column 1 is staggered: RADAR
+ *   SET CONTROL fills the top 72% and the compressed WEAPON DELIVERY cell
+ *   the bottom 28%.  Columns 2-3 split 55% / 45% for DSCG above WRCS + HCU;
+ *   their fr sum is unchanged (78.3), so the DSCG plate is untouched — only
+ *   the WRCS / hand-control split moves: the 62.6-em WRCS grid was flush
+ *   with its old 35.4fr cell while the 46-em hand control sat in a much
+ *   wider one.  Rebalancing to 41.3 / 37.0 equalises the clear plate on
+ *   both sides of each bottom panel (both remain height-bound, so no dial
+ *   or readout resizes).
+ *
+ * nav.html hosts the AN/ASN-46A Navigation Computer panel full-screen, with
+ * the same top bar so the two pages switch with one tap.
+ */
+
+/* ============================== console board ============================== */
+
+/* Realistic F-4E WSO console finish: matte charcoal magnesium panels with a
+   painted-white legend, chrome toggle switches, black knurled knobs and a
+   green-phosphor CRT.  The amber accent (same as the rest of the app) marks live
+   readouts and active controls. */
+.page.wso,
+.page.navpage,
+.wso-stage,
+.nav-stage {
+  --gp-stage-pad: 0;
+  --amber: #f2b84b;
+  --accent: #f2b84b;
+  --plate:
+    radial-gradient(130% 80% at 28% 0%, rgba(255, 255, 255, 0.07), transparent 58%),
+    radial-gradient(130% 110% at 84% 100%, rgba(0, 0, 0, 0.5), transparent 62%),
+    linear-gradient(164deg, #2d3135 0%, #23272b 46%, #191c1f 100%);
+  --rim: #41474d;
+  --panel-grain: url("/aircraft/f4e/static/assets/textures/knob_paint_grain.jpg?v=1");
+}
+
+.page.wso {
+  /* Fixed-ratio board, uniform scaling (docs/ADDING_AIRCRAFT.md, Step 4).
+     The board keeps a 16:10 aspect ratio at every viewport: --board-h is
+     the single min() scale variable, --board-w derives from it, and --u is
+     one design pixel (1px at the 1440 x 900 reference frame).  Where the
+     screen is not 16:10 the board is letterboxed inside the page.  Every
+     length in the board below comes from --u; the panel type sizes read the
+     stage's container units (cqw). */
+  --ar: 1.6;
+  --board-h: min(100dvh, calc(100vw / var(--ar)));
+  --board-w: calc(var(--board-h) * var(--ar));
+  --u: calc(var(--board-w) / 1440);
+  --board-u: var(--u);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #0d1218 0%, #06090c 62%, #040608 100%);
+}
+
+/* Main board: uneven column tracks (21.7fr / 41.3fr / 37.0fr) and a
+   staggered row split.  Columns 2-3 hold DSCG on top (55%) over WRCS + HCU
+   (45%); column 1 holds RADAR SET CONTROL on the top 72% over the compressed
+   WEAPON DELIVERY cell (28%).  The three row tracks (55% / 17% / 28% of the
+   available height, minus one gap between the inner pair) let radar span
+   tracks 1-2 and WRCS/HCU span tracks 2-3 while DSCG and WD sit in tracks
+   1 and 3.  Each panel plate fills its cell; .pin keeps the panel design
+   grid (--pw x --ph em) centred and scaled as large as the cell allows.
+
+   The stage is the fixed-ratio board from .page.wso (16:10, 1440 x 900 at
+   --u = 1) and a size container: its content box is 1422 design units wide
+   (1440 less the 2 x 9 side padding), so 1cqw = 14.22 design units and the
+   1404 x 843 interior is 98.7342cqw x 59.2827cqw.  The track variables
+   below are container-relative so the panels inherit one uniform scale;
+   the stage's own tracks and padding use --u because a container cannot
+   resolve its own cqw. */
+.stage.wso-stage {
+  /* Layer-2 board: 1440 x 900 design units; direct child of the shared
+     .gp-stage, which fits it at this aspect with zero viewport math. */
+  --gp-aspect: 1440 / 900;
+  --gp-units: 1440;
+  --u: var(--board-u, calc(100vw / 1440));
+  --gp-stage-pad: 0;
+  --avail-w: 98.7342cqw;   /* 1404 / 14.22 */
+  --avail-h: 59.2827cqw;   /* 843 / 14.22 */
+  --col-1: calc(var(--avail-w) * 0.217);
+  --col-2: calc(var(--avail-w) * 0.413);
+  --col-3: calc(var(--avail-w) * 0.370);
+  --col-23: calc(var(--avail-w) * 0.783 + 0.6329cqw);
+  --row-1: calc(var(--avail-h) * 0.55);
+  --row-2: calc(var(--avail-h) * 0.45);
+  --row-l1: calc(var(--avail-h) * 0.72);
+  --row-l2: calc(var(--avail-h) * 0.28);
+  position: relative;
+  display: grid;
+  grid-template-columns: 21.7fr 41.3fr 37.0fr;
+  grid-template-rows:
+    calc(var(--u) * 463.65)
+    calc(var(--u) * 134.31)
+    calc(var(--u) * 236.04);
+  gap: calc(var(--u) * 9);
+  padding: calc(var(--u) * 39) calc(var(--u) * 9) calc(var(--u) * 9);
+  box-sizing: border-box;
+  max-width: none;
+  flex: 0 0 auto;
+  container-type: size;
+}
+
+.wso-stage > .panel {
+  --pw: 46;
+  --ph: 38;
+  font-size: min(calc(var(--col-1) / var(--pw)), calc(var(--row-2) / var(--ph)));
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.wso-stage #radar-panel {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  /* enlarged controls: 6.8 em dials, 4.1 x 8.2 em toggles, 5.2 em knobs;
+     1.55 em left margin keeps the dial rims off the panel edge */
+  --pw: 28.25;
+  --ph: 54.45;
+  font-size: min(calc(var(--col-1) / 28.25), calc(var(--row-l1) / 54.45));
+}
+
+.wso-stage #dscg-panel {
+  grid-column: 2 / span 2;
+  grid-row: 1;
+  /* 118 units wide: the DSCG cell is 2.39:1 while the design grid is 2.36:1,
+     so the plate is fully used (the em stays height-bound at 50 units). */
+  --pw: 118;
+  --ph: 50;
+  font-size: min(calc(var(--col-23) / 118), calc(var(--row-1) / 50));
+}
+
+.wso-stage #wd-panel {
+  grid-column: 1;
+  grid-row: 3;
+  --pw: 46;
+  --ph: 35;
+  font-size: min(calc(var(--col-1) / 46), calc(var(--row-l2) / 35));
+}
+
+.wso-stage #wrcs-panel {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  /* enlarged readouts: 17.5 x 4.1 em windows, 11.5 em knobs.  Height-bound:
+     the 41.3fr track is wider than the 62.6 em grid, so the extra width is
+     clear plate around the controls (old 35.4fr cell was flush). */
+  --pw: 62.6;
+  --ph: 47.8;
+  font-size: min(calc(var(--col-2) / 62.6), calc(var(--row-2) / 47.8));
+}
+
+/* WRCS: CSS Grid in panel em.  Two three-row groups side by side; each row
+   holds a 17.5 em readout window and its 11.5 em knob, vertically centred
+   on the same axis.  Tracks reproduce the design grid exactly: 0.7 em outer
+   insets, 1.0 em window-to-knob gap, 1.2 em between the two groups, 3.2 em
+   head band, 4.75 em row gaps and a 0.6 em foot.  Windows and knobs are
+   placed by named grid-area (win_<field> / knob_<field>) from the generator. */
+.wso-stage #wrcs-panel .pin {
+  display: grid;
+  grid-template-columns: 0.7em 17.5em 1em 11.5em 1.2em 17.5em 1em 11.5em 0.7em;
+  grid-template-rows: 3.2em 11.5em 4.75em 11.5em 4.75em 11.5em 0.6em;
+  grid-template-areas:
+    ". . . . . . . . ."
+    ". win_ns . knob_ns . win_adv . knob_adv ."
+    ". . . . . . . . ."
+    ". win_ew . knob_ew . win_rng . knob_rng ."
+    ". . . . . . . . ."
+    ". win_alt . knob_alt . win_drag . knob_drag ."
+    ". . . . . . . . .";
+}
+
+/* the window keeps its 17.5 x 4.1 em glass box, centred in the 11.5 em row;
+   the knob fills its 11.5 em square.  --em (100cqh / --h) still resolves the
+   strip font sizes against the real assembly height. */
+.wso-stage #wrcs-panel .win.wrcs-win {
+  --h: 4.1;
+  align-self: center;
+  height: 4.1em;
+}
+
+.wso-stage #wrcs-panel .asm:not(.win) {
+  --h: 11.5;
+}
+
+.wso-stage #hcu-panel {
+  grid-column: 3;
+  grid-row: 2 / span 2;
+  /* height-bound as well: the 37.0fr track trims the empty side margins the
+     old 42.9fr cell left around the 46 em hcu grid, down to the WRCS padding */
+  --pw: 46;
+  --ph: 38;
+  font-size: min(calc(var(--col-3) / 46), calc(var(--row-2) / 38));
+}
+
+/* panel plate: matte charcoal paint over magnesium, bevelled edge, soft
+   drop shadow; the spray-paint grain tile adds a faint tooth to the finish */
+.wso-stage > .panel,
+.nav-stage .panel {
+  /* Shared visual tokens drive the plate bevel, drop shadow and grain wear. */
+  --gp-bevel: 1;
+  --gp-elevation: 1;
+  --gp-wear: 0.18;
+  background: var(--plate);
+  border-radius: clamp(8px, 1.3vmin, 14px);
+  box-shadow:
+    inset 0 0 0 calc(1px * var(--gp-bevel)) var(--rim),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.6),
+    inset 0 0 2.4em rgba(0, 0, 0, 0.28),
+    0 calc(7px * var(--gp-elevation)) calc(18px * var(--gp-elevation)) rgba(0, 0, 0, 0.6);
+}
+
+.wso-stage > .panel::before,
+.nav-stage .panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--panel-grain) 0 0 / calc(var(--u) * 150) auto repeat;
+  mix-blend-mode: overlay;
+  opacity: var(--gp-wear);
+  pointer-events: none;
+}
+
+.pscrew {
+  display: none !important;
+}
+
+.wso-stage .panel > .pin,
+.nav-stage .panel > .pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--pw) * 1em);
+  height: calc(var(--ph) * 1em);
+  transform: translate(-50%, -50%);
+  container-type: size;
+}
+
+/* ============================== top bar / page switch ============================== */
+
+.page.wso .top-bar,
+.page.navpage .top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: auto;
+  /* Clears notches / status bars in landscape and installed-app mode; the
+     top strip of the board is empty plate, so nothing important is covered. */
+  height: calc(30px + env(safe-area-inset-top, 0px));
+  margin: 0;
+  padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 12px)) 0
+    max(12px, env(safe-area-inset-left, 12px));
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.page.wso .status-pill,
+.page.navpage .status-pill {
+  justify-self: start;
+  gap: 5px;
+  font-size: 10px;
+  pointer-events: auto;
+}
+
+.page.wso .status-dot,
+.page.navpage .status-dot {
+  width: 7px;
+  height: 7px;
+}
+
+.page.wso .title-chip,
+.page.navpage .title-chip {
+  justify-self: end;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #7d8794;
+  white-space: nowrap;
+}
+
+.page.wso .tc-short,
+.page.navpage .tc-short {
+  display: none;
+}
+
+.page-tabs {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: #151b21;
+  box-shadow:
+    inset 0 0 0 1px #333e49,
+    0 2px 6px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+
+.page-tab {
+  padding: 3px 13px;
+  border-radius: 999px;
+  font-family: var(--font-cond);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #8d98a5;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.12s ease, background 0.12s ease;
+}
+
+.page-tab:hover {
+  color: #cfd6de;
+}
+
+.page-tab.active {
+  background: #3a2e1a;
+  color: #ffc46b;
+  box-shadow: inset 0 0 0 1px #7d5a24;
+}
+
+.page-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.wso-stage .sec-title,
+.nav-stage .sec-title {
+  position: absolute;
+  left: calc(1.8em / 1.5);
+  top: calc(1.05em / 1.5);
+  font-family: var(--font-cond);
+  font-size: 1.5em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #dde2e7;
+  text-shadow:
+    0 0.06em 0.07em rgba(0, 0, 0, 0.85),
+    0 0 0.5em rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+.wso-stage .aux-title-a {
+  left: calc(1.8em / 1.5);
+}
+
+.wso-stage .aux-title-a,
+.wso-stage .wd-title {
+  top: calc(1.05em / 1.5);
+}
+
+/* aligned with the delivery switch labels (4.15 em left inset) */
+.wso-stage .wd-title {
+  left: calc(4.15em / 1.5);
+}
+
+/* ============================== WRCS readout windows ============================== */
+
+/* recessed counter window: dark glass well inside a raised, bevelled frame;
+   the drum bank sits behind a cylindrical shading overlay (::after).  The
+   navigation computer's drum windows use the same well, frame and glass. */
+.win.wrcs-win,
+.nav-stage .win {
+  isolation: isolate;
+  border-radius: 0.42em;
+  background: linear-gradient(180deg, #15191d 0%, #0c0f12 54%, #06080a 100%);
+  box-shadow:
+    0 0 0 0.24em #474e55,
+    0 0 0 0.31em #14171a,
+    0 0 0 0.34em #050607,
+    0 0.16em 0.34em rgba(0, 0, 0, 0.65),
+    inset 0 0.2em 0.3em rgba(0, 0, 0, 0.95),
+    inset 0 -0.05em 0.1em rgba(255, 255, 255, 0.06);
+  transition: box-shadow 0.14s ease;
+}
+
+.win.wrcs-win {
+  cursor: pointer;
+}
+
+.win.wrcs-win::after,
+.nav-stage .win::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.74) 0%,
+    rgba(0, 0, 0, 0.42) 10%,
+    rgba(0, 0, 0, 0.08) 26%,
+    rgba(0, 0, 0, 0) 43%,
+    rgba(255, 250, 235, 0.07) 50%,
+    rgba(0, 0, 0, 0) 58%,
+    rgba(0, 0, 0, 0.1) 76%,
+    rgba(0, 0, 0, 0.44) 91%,
+    rgba(0, 0, 0, 0.76) 100%
+  );
+}
+
+.win.wrcs-win .drum-strip i,
+.nav-stage .win .drum-strip i {
+  font-weight: 700;
+  color: #ece8db;
+  text-shadow: 0 0.04em 0.06em rgba(0, 0, 0, 0.85);
+}
+
+/* WRCS roller digits run at 1.17x the base 2.4 em face; the cell stays
+   1.0833 x 2.4 em = 2.6 em tall so the app.js em pitch still lands on the
+   window axis (2.8 em x 0.9286 em = 2.6 em). */
+.win.wrcs-win .drum-strip i {
+  font-size: 2.8em;
+  line-height: 0.9286em;
+  height: 0.9286em;
+}
+
+/* nav hemisphere flags: same cream print as the WRCS roller digits */
+.nav-stage .win-flag {
+  color: #e6e1cf;
+  text-shadow: 0 0.03em 0.05em rgba(0, 0, 0, 0.8);
+}
+
+.win.wrcs-win .drums {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.72em;
+}
+
+.win.wrcs-win[data-sign] .drums {
+  justify-content: space-evenly;
+  gap: 0;
+}
+
+.win.wrcs-win .drum {
+  width: 2.975em;
+  cursor: default;
+}
+
+.win.wrcs-win[data-sign] .drum[data-slot="sign"] {
+  width: 3.38em;
+}
+
+.win.wrcs-win[data-sign] .drum:not([data-slot="sign"]) {
+  width: 2.68em;
+}
+
+/* letter roller: same 2.6 em digit pitch as the number rollers */
+.win.wrcs-win .drum[data-slot="sign"] .drum-strip i {
+  font-size: 2.04em;
+  line-height: 1.2745em;
+  height: 1.2745em;
+}
+
+/* printed decimal point of the DRAG coefficient window (0.61) */
+.win.wrcs-win .wrcs-dot {
+  position: relative;
+  top: 0.02em;
+  flex: 0 0 auto;
+  margin: 0 -0.2em;
+  font-family: var(--font-cond);
+  font-size: 2.8em;
+  font-weight: 700;
+  line-height: 1;
+  color: #ece8db;
+  text-shadow: 0 0.03em 0.05em rgba(0, 0, 0, 0.85);
+}
+
+.win.wrcs-win.sel,
+.nav-stage .win.sel {
+  box-shadow:
+    0 0 0 0.24em #55626a,
+    0 0 0 0.31em #14171a,
+    0 0 0 0.4em var(--accent),
+    0 0 0.9em rgba(255, 190, 90, 0.45),
+    0 0.16em 0.34em rgba(0, 0, 0, 0.65),
+    inset 0 0.2em 0.3em rgba(0, 0, 0, 0.95);
+}
+
+/* ============================== weapon delivery panel ============================== */
+
+/* WEAPON DELIVERY: three fixed-width switch rows, stacked by a CSS Grid in
+   panel em (4.15 em left inset, 41.6 em row width, 9 em rows with 0.8 em
+   gaps, 4 em head band and 2.4 em foot).  Each row is a flex row inside its
+   named grid-area. */
+.wso-stage #wd-panel .pin {
+  display: grid;
+  grid-template-columns: 4.15em 41.6em 0.25em;
+  grid-template-rows: 4em 9em 0.8em 9em 0.8em 9em 2.4em;
+  grid-template-areas:
+    ". . ."
+    ". activate ."
+    ". . ."
+    ". tgt_find ."
+    ". . ."
+    ". range ."
+    ". . .";
+}
+
+.wso-stage #wd-panel .deliv-row {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.deliv-name {
+  font-family: var(--font-cond);
+  font-size: 1.75em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #cbd0d6;
+  text-shadow: 0 0.06em 0.08em rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+}
+
+/* horizontal toggle switch: printed legends flank the shared switch primitive
+   (master metal_toggle artwork on its side, 320 x 160 layer canvas; switch.css
+   shows the .gp-layer-shaft whose data-gp-position matches data-gp-state). */
+.deliv-sw {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 1.5em;
+}
+
+.deliv-legend {
+  min-width: 4.4em;
+  font-family: var(--font-cond);
+  font-size: 1.8em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  color: #7b838b;
+  text-shadow: 0 0.06em 0.08em rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  transition: color 0.1s ease, text-shadow 0.1s ease;
+}
+
+.deliv-legend[data-i="0"] {
+  text-align: right;
+}
+
+.deliv-legend[data-i="1"] {
+  text-align: left;
+}
+
+.deliv-legend.on {
+  color: #ffc46b;
+  text-shadow: 0 0 0.42em rgba(255, 190, 90, 0.55);
+}
+
+.deliv-lever {
+  flex: 0 0 auto;
+  width: 13.6em;
+  height: 6.8em;
+  cursor: ew-resize;
+  filter: drop-shadow(0 0.1em 0.16em rgba(0, 0, 0, 0.5));
+}
+
+.deliv-lever:active,
+.deliv-row.dragging .deliv-lever {
+  filter:
+    drop-shadow(0 0.1em 0.16em rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 0.38em rgba(255, 190, 90, 0.55));
+}
+
+.deliv-row.pending .deliv-lever {
+  filter:
+    drop-shadow(0 0.1em 0.16em rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 0.3em rgba(255, 190, 90, 0.4));
+}
+
+/* ============================== radar control widgets ============================== */
+
+/* One positioned control box in panel em (--x/--y/--w/--h from the generator). */
+.rctl {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  align-items: center;
+  gap: 0.55em;
+  font-family: var(--font-cond);
+  color: #cbd0d6;
+}
+
+.rctl-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  min-width: 0;
+}
+
+.rctl-name {
+  display: block;
+  font-size: 1.1em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+  color: #c8cdd3;
+  text-shadow: 0 0.06em 0.08em rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+}
+
+.rsel-val {
+  display: block;
+  font-family: var(--font-cond);
+  font-size: 1.35em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  color: #ffc46b;
+  text-shadow:
+    0 0 0.42em rgba(255, 190, 90, 0.55),
+    0 0.04em 0.06em rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Rotary selector / continuous knob: master layered-primitive conventions
+   (docs/UI_PRIMITIVE_VISUALS.md).  Two flat standalone SVG layers: a static
+   dial with its tick ring (knob_base) and a pointer layer (knob_pointer)
+   rotated by --rot.  The shared .gp-svg-layer rule is scoped to .gp-layered,
+   so, like skins/standard.css, the skin supplies the sizing here. */
+.rsel-dial,
+.rknob-dial {
+  position: relative;
+  flex: 0 0 auto;
+  width: 4.6em;
+  height: 4.6em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: ns-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.rsel-dial > .gp-svg-layer,
+.rknob-dial > .gp-svg-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.rsel-dial > .knob-pointer,
+.rknob-dial > .knob-pointer {
+  transform: rotate(var(--rot, -135deg));
+  transform-origin: 50% 50%;
+  transition:
+    transform 0.14s cubic-bezier(0.22, 0.8, 0.32, 1),
+    filter 0.09s ease;
+}
+
+.rctl.dragging .rsel-dial > .knob-pointer,
+.rsel-dial:active > .knob-pointer,
+.rknob-dial:active > .knob-pointer,
+.rknob-dial.dragging > .knob-pointer {
+  filter: drop-shadow(0 0 0.3em rgba(255, 190, 90, 0.75));
+}
+
+/* WRCS / nav continuous knobs: the same two-layer dial (static tick plate +
+   rotating knurled body) behind the shared .knob-body rotation. */
+.knob-plate {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+/* Knob material grain: the bodies are flat solid fills + solid bevel strokes
+   (docs/UI_PRIMITIVE_VISUALS.md, Core Visual Conventions).  The tooth comes
+   from the live tiled seamless texture multiplied on top, clipped to the knob
+   disc so the silk-screened tick ring stays crisp. */
+.rsel-dial::after,
+.rknob-dial::after,
+.knob::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-image: url("/aircraft/f4e/static/assets/textures/knob_paint_grain.jpg?v=1");
+  background-size: 3.4em auto;
+  background-repeat: repeat;
+  clip-path: circle(29% at 50% 50%);
+  mix-blend-mode: overlay;
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+.rsel-big .rsel-dial {
+  width: 8.2em;
+  height: 8.2em;
+}
+
+.rsel-big .rsel-val {
+  font-size: 1.4em;
+}
+
+/* DSCG MODE: large dial with the current detent spelled out beside it */
+.rsel-mode {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.rsel-mode .rsel-dial {
+  width: 9.6em;
+  height: 9.6em;
+}
+
+.rsel-mode .rctl-info {
+  align-items: center;
+}
+
+.rsel-mode .rctl-name {
+  font-size: 1.05em;
+  text-align: center;
+}
+
+.rsel-mode .rsel-val {
+  font-size: 1.75em;
+  max-width: 100%;
+}
+
+/* Two / three position toggle switch: master switch primitive contract
+   (docs/UI_PRIMITIVE_VISUALS.md, Primitive #3, metal_toggle reference
+   skin).  The 160 x 320 base/shaft layers stack in one 1:2 box;
+   switch.css shows only the .gp-layer-shaft whose data-gp-position matches
+   data-gp-state, which radar.js keeps in sync with the selected detent. */
+.rsw-lever {
+  position: relative;
+  flex: 0 0 auto;
+  width: 3.0em;
+  height: 6.0em;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: ns-resize;
+  touch-action: none;
+  outline: none;
+  filter: drop-shadow(0 0.1em 0.16em rgba(0, 0, 0, 0.5));
+}
+
+.rsw-lever:active,
+.rsw.dragging .rsw-lever {
+  filter:
+    drop-shadow(0 0.1em 0.16em rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 0.38em rgba(255, 190, 90, 0.55));
+}
+
+.rsw-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05em;
+}
+
+.rsw-opts span {
+  font-family: var(--font-cond);
+  font-size: 1.05em;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  line-height: 1.15;
+  color: #7b838b;
+  text-shadow: 0 0.06em 0.08em rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+
+.rsw-opts span.on {
+  color: #ffc46b;
+  text-shadow: 0 0 0.4em rgba(255, 190, 90, 0.5);
+}
+
+/* Linear encoder sensitivity: one click per 1% of the knob height keeps the
+   vertical-drag step distance proportional to the panel scale.  WRCS knobs:
+   1 em per click (8.7% of the 11.5 em box); nav computer knobs: ~0.84 em. */
+#wrcs-panel .knob {
+  --gp-click-travel: 8.7;
+}
+
+#nav-panel .knob {
+  --gp-click-travel: 10.5;
+}
+
+/* continuous axis knobs (name above dial) */
+.rknob {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+}
+
+.rknob .rctl-name {
+  font-size: 0.95em;
+  text-align: center;
+}
+
+.rknob-dial {
+  width: 4.0em;
+  height: 4.0em;
+}
+
+.rknob-sm {
+  width: 3.2em;
+  height: 3.2em;
+}
+
+/* DSCG continuous knobs: the six stepless knobs are ONE group, so they all
+   share 8.8 em.  The layout trades their old 11.5 em for room on the right
+   of the plate (RWR scope); DSCG MODE stays the largest dial (9.6 em). */
+.rknob-lg .rknob-dial {
+  width: 8.8em;
+  height: 8.8em;
+}
+
+.rknob-lg .rctl-name {
+  font-size: 0.95em;
+}
+
+/* stacked RCVR GAIN (FINE / COARSE side by side on the touch UI) */
+.rgain {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.25em;
+}
+
+.rgain .rctl-name {
+  font-size: 1.0em;
+}
+
+.rgain-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.6em;
+}
+
+.rgain-sub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12em;
+}
+
+.rgain-sub em {
+  font-style: normal;
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #7d8794;
+  line-height: 1;
+}
+
+/* RADAR SET CONTROL: every widget scaled up to fill the tall left cell.
+   Selector dials 6.8 em, toggle levers 4.1 x 8.2 em (1:2 art box), gain
+   knobs 5.2 em, legends 1.36 / 1.50 / 1.26 em.  The design grid is
+   28.25 x 54.45: 1.55 em left inset, then two columns sized to the widest
+   legend of each column (12.95 / 12.3) so nothing ellipsizes or spills
+   into the neighbouring column. */
+/* RADAR SET CONTROL: the design grid is a CSS Grid in panel em (2 columns x
+   6 rows).  Tracks reproduce the original design grid exactly: 1.55 em left
+   inset, 0.9 em gutters, 12.95 / 12.3 em columns, 3.35 em title band above
+   and a 0.7 em foot.  Each widget is placed by its named grid-area from the
+   generator, so no widget carries --x/--y/--w/--h positions. */
+.wso-stage #radar-panel .pin {
+  display: grid;
+  grid-template-columns: 1.55em 12.95em 0.9em 12.3em 0.55em;
+  grid-template-rows:
+    3.35em 6.8em 0.9em 8.2em 0.9em 8.2em 0.9em 8.2em 0.9em 6.8em 0.9em 7.7em 0.7em;
+  grid-template-areas:
+    "title title title title title"
+    ". power . range ."
+    ". . . . ."
+    ". polar . aspect ."
+    ". . . . ."
+    ". maneuver . scan ."
+    ". . . . ."
+    ". track . pulse ."
+    ". . . . ."
+    ". display . mode ."
+    ". . . . ."
+    ". rgain . man_vc ."
+    ". . . . .";
+}
+
+.wso-stage #radar-panel .sec-title {
+  font-size: 1.65em;
+}
+
+.wso-stage #radar-panel .rctl {
+  gap: 0.45em;
+}
+
+/* let the legend block take all the room beside the dial / lever so the
+   longest value (PPI-WIDE, AIR-GND, MANEUVER) never truncates */
+.wso-stage #radar-panel .rctl-info {
+  flex: 1 1 auto;
+}
+
+.wso-stage #radar-panel .rctl-name {
+  font-size: 1.36em;
+}
+
+.wso-stage #radar-panel .rsel-val {
+  font-size: 1.50em;
+}
+
+.wso-stage #radar-panel .rsel-dial {
+  width: 6.8em;
+  height: 6.8em;
+}
+
+.wso-stage #radar-panel .rsw-lever {
+  width: 4.1em;
+  height: 8.2em;
+}
+
+.wso-stage #radar-panel .rsw-opts span {
+  font-size: 1.26em;
+}
+
+.wso-stage #radar-panel .rknob-sm {
+  width: 5.2em;
+  height: 5.2em;
+}
+
+.wso-stage #radar-panel .rgain {
+  gap: 0.25em;
+}
+
+.wso-stage #radar-panel .rgain .rctl-name {
+  font-size: 1.14em;
+}
+
+.wso-stage #radar-panel .rgain-row {
+  gap: 1.0em;
+}
+
+.wso-stage #radar-panel .rgain-sub em {
+  font-size: 0.84em;
+}
+
+.wso-stage #radar-panel .lamp-badge {
+  font-size: 1.14em;
+}
+
+/* SKIN TRK lamp sits in the radar grid's title row, aligned over the right
+   column (x 19.8 em, y 1.05 em, 7.85 x 2.4 em).  The badge font is 1.14x the
+   panel em, so its own-em lengths are the panel-em design values / 1.14. */
+.wso-stage #radar-panel .lamp-badge-top {
+  position: relative;
+  grid-area: 1 / 2 / 2 / 5;
+  justify-self: start;
+  align-self: start;
+  left: auto;
+  top: auto;
+  margin-left: calc(18.25em / 1.14);
+  margin-top: calc(1.05em / 1.14);
+  width: calc(7.85em / 1.14);
+  height: calc(2.4em / 1.14);
+}
+
+/* status lamp badges (HOJ / TRK / SKIN TRK / AIR TO AIR) */
+.lamp-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  font-family: var(--font-cond);
+  font-size: 0.95em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #a3aab2;
+  text-shadow: 0 0.06em 0.08em rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+
+.lamp-badge b {
+  font-weight: 700;
+  color: #e0e5ea;
+}
+
+.lamp-badge em {
+  font-style: normal;
+  font-size: 0.85em;
+  color: #8f979f;
+}
+
+.lamp-badge-top {
+  justify-content: flex-end;
+  gap: 0.35em;
+}
+
+.dscg-lamps {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1.2em;
+}
+
+.dscg-lamps .lamp-badge {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 0 0.8em;
+  border-radius: 0.55em;
+  background: linear-gradient(180deg, #2a2f35 0%, #1a1e22 100%);
+  box-shadow:
+    inset 0 0 0 1px #0a0c0e,
+    inset 0 0.1em 0 rgba(255, 255, 255, 0.09),
+    inset 0 0.2em 0.4em rgba(0, 0, 0, 0.65),
+    0 0 0 0.09em #3f464d;
+  gap: 0.55em;
+  font-size: 1.15em;
+}
+
+/* jewel indicator lamp: dark lens in a bezel ring; lit = green with a bloom */
+.lamp-dot {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #5a636d 0%, #262c33 42%, #0c0f12 100%);
+  box-shadow:
+    0 0 0 0.07em #060708,
+    inset 0 0.05em 0.08em rgba(255, 255, 255, 0.22);
+  flex: 0 0 auto;
+}
+
+.lamp-dot.on,
+.lamp-badge.on .lamp-dot {
+  background: radial-gradient(circle at 36% 30%, #eaffef 0%, #7dff9d 30%, #2ed257 70%, #128a30 100%);
+  box-shadow:
+    0 0 0 0.07em #060708,
+    0 0.06em 0.55em rgba(80, 255, 125, 0.85),
+    0 0 0.16em rgba(180, 255, 200, 0.9),
+    inset 0 0.04em 0.08em rgba(255, 255, 255, 0.7);
+}
+
+.lamp-badge.on b {
+  color: #e9fff0;
+  text-shadow: 0 0 0.35em rgba(80, 255, 125, 0.5);
+}
+
+.dscg-lamps .lamp-dot {
+  width: 1.0em;
+  height: 1.0em;
+}
+
+/* ============================== DSCG radar display ============================== */
+
+.dscg-note {
+  position: absolute;
+  right: 37.6em; /* right edge of the knob/lamps column, left of the RWR block */
+  top: 1.5em;
+  font-family: var(--font-cond);
+  font-size: 0.9em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #6d757d;
+  text-shadow: 0 0.06em 0.08em rgba(0, 0, 0, 0.8);
+}
+
+/* ============================== RWR scope ============================== */
+
+/* Right-hand block of the DSCG plate: caption row, square scope, type line.
+   The scope mirrors the DSCG CRT material (same bezel/shadow mix) so the two
+   tubes read as one instrument family. */
+.rwr-block {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.rwr-cap {
+  position: absolute;
+  left: 0.3em;
+  right: 0.3em;
+  top: 0;
+  height: 2.6em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-cond);
+}
+
+.rwr-title {
+  font-size: 1.15em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #dde2e7;
+  text-shadow: 0 0.06em 0.07em rgba(0, 0, 0, 0.85);
+}
+
+.rwr-note {
+  font-size: 0.9em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #6d757d;
+  text-shadow: 0 0.06em 0.08em rgba(0, 0, 0, 0.8);
+}
+
+.rwr-note.on {
+  color: #8fe6a8;
+}
+
+.rwr-bezel {
+  position: absolute;
+  left: 0.3em;
+  top: 3.2em;
+  width: 35.4em;
+  height: 35.4em;
+  border-radius: 0.85em;
+  background: linear-gradient(158deg, #24282d 0%, #171a1d 46%, #0c0e10 100%);
+  box-shadow:
+    0 0 0 0.12em #050607,
+    0 0.3em 0.7em rgba(0, 0, 0, 0.6),
+    inset 0 0.16em 0.3em rgba(255, 255, 255, 0.09),
+    inset 0 -0.22em 0.5em rgba(0, 0, 0, 0.7),
+    inset 0 0 0.6em rgba(0, 0, 0, 0.85);
+}
+
+.rwr-screen {
+  position: absolute;
+  inset: 0.9em;
+  /* the real AN/ALR-46 tube is a disc: the glass edge is 1.0 unit, so a round
+     screen makes the live symbol layer's unit circle meet the bezel exactly */
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(120% 105% at 50% 45%, #08160d 0%, #030b06 58%, #010403 100%);
+  box-shadow:
+    0 0 0 0.12em #07090a,
+    inset 0 0 1.6em rgba(0, 0, 0, 0.95),
+    inset 0 0 0.3em rgba(90, 255, 150, 0.1);
+}
+
+/* live ALR-46 symbol layer: contacts, noise bars and read-outs on black.
+   The ReShade view holds only the dynamic layer (full 1024 frame, unit = half
+   width); "screen" blend lets the tube background and the drawn dial face
+   show through the black pixels. */
+.rwr-live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  mix-blend-mode: screen;
+  filter: brightness(1.15) drop-shadow(0 0 0.1em rgba(69, 255, 128, 0.45));
+}
+
+/* static dial face painted over the symbol layer, copied from the cockpit
+   AN/ALR-46 scope (100 x 100 viewBox, 50 = 1 unit = glass radius): hub ring
+   0.167, inner ring 0.52, crosshair edge to edge, 24 ticks every 15 deg from
+   0.80 out to 0.99.  No outer ring: on the real tube the ticks run into the
+   bezel.  With no live frame the dial is hidden and the placeholder shows. */
+.rwr-reticle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+#rwr-screen[data-live="0"] .rwr-reticle,
+#rwr-screen[data-live="0"] .rwr-live {
+  display: none;
+}
+
+.rwr-ring {
+  fill: none;
+  stroke: #9aa8a0;
+  stroke-width: 0.42;
+  opacity: 0.85;
+}
+
+.rwr-hub {
+  fill: none;
+  stroke: #9aa8a0;
+  stroke-width: 0.36;
+  opacity: 0.75;
+}
+
+.rwr-cross line {
+  stroke: #9aa8a0;
+  stroke-width: 0.3;
+  opacity: 0.55;
+}
+
+.rwr-ticks line {
+  stroke: #9aa8a0;
+  stroke-width: 0.34;
+  opacity: 0.8;
+}
+
+/* CRT face sheen + vignette, same treatment as the DSCG tube */
+.rwr-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(78% 60% at 26% 8%, rgba(190, 255, 215, 0.1) 0%, rgba(190, 255, 215, 0) 60%),
+    linear-gradient(104deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.012) 26%, rgba(255, 255, 255, 0) 46%);
+  box-shadow:
+    inset 0 0 1.8em rgba(0, 0, 0, 0.9),
+    inset 0 0 0.14em rgba(140, 255, 180, 0.2);
+}
+
+.rwr-sub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* top is in this element's own em (0.85x panel em): 39.6 / 0.85 */
+  top: 46.6em;
+  text-align: center;
+  font-family: var(--font-cond);
+  font-size: 0.85em;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: #5d656d;
+  text-shadow: 0 0.06em 0.08em rgba(0, 0, 0, 0.8);
+}
+
+/* DSCG RADAR DISPLAY: CSS Grid in panel em.  Tracks reproduce the design
+   grid exactly (1.8 em left inset, 1.4 / 0.6 / 0.8 / 1.4 em gutters, 44 em
+   tube, 10.4 em control columns, 36 em RWR block; 3.4 em head band and
+   2.6 em foot).  Every control, lamp block and tube sits in a named
+   grid-area from the generator instead of carrying --x/--y/--w/--h. */
+.wso-stage #dscg-panel .pin {
+  display: grid;
+  grid-template-columns:
+    1.8em 44em 1.4em 10.4em 0.6em 10.4em 0.8em 10.4em 1.4em 36em 0.8em;
+  grid-template-rows:
+    3.4em 2.9em 10.9em 2.5em 0.6em 1.3em 9em 2.5em 10.9em 3.4em 2.6em;
+  grid-template-areas:
+    "title title title title title title title title title title title"
+    ". bezel . . . . . . . rwr ."
+    ". bezel . grid . scale . mode . rwr ."
+    ". bezel . . . . . mode . rwr ."
+    ". bezel . contrast . cursor_rng . mode . rwr ."
+    ". bezel . contrast . cursor_rng . . . rwr ."
+    ". bezel . contrast . cursor_rng . lamps . rwr ."
+    ". bezel . . . . . lamps . rwr ."
+    ". bezel . cursor_ofs . brightness . lamps . rwr ."
+    ". bezel . . . . . . . rwr ."
+    ". . . . . . . . . . .";
+}
+
+/* CRT bezel: deep frame around a green-phosphor tube; the glass carries a
+   faint diagonal sheen and a soft inner vignette (::after) */
+.dscg-bezel {
+  position: relative;
+  border-radius: 0.85em;
+  background: linear-gradient(158deg, #24282d 0%, #171a1d 46%, #0c0e10 100%);
+  box-shadow:
+    0 0 0 0.12em #050607,
+    0 0.3em 0.7em rgba(0, 0, 0, 0.6),
+    inset 0 0.16em 0.3em rgba(255, 255, 255, 0.09),
+    inset 0 -0.22em 0.5em rgba(0, 0, 0, 0.7),
+    inset 0 0 0.6em rgba(0, 0, 0, 0.85);
+  cursor: pointer;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* The rubber CRT hood ("皮套") is a removable cover: click the frame to take
+   it off and expose the bare tube edge to edge, click the picture to put it
+   back on.  With the hood off the frame ignores pointer events and the
+   screen takes them so the same handler restores it. */
+.dscg-bezel.off {
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+  pointer-events: none;
+}
+
+.dscg-bezel .dscg-screen {
+  cursor: default;
+}
+
+.dscg-bezel.off .dscg-screen {
+  inset: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow:
+    0 0 0 0.12em #07090a,
+    inset 0 0 1.6em rgba(0, 0, 0, 0.95),
+    inset 0 0 0.3em rgba(90, 255, 150, 0.1);
+}
+
+.dscg-screen {
+  position: absolute;
+  inset: 0.8em;
+  border-radius: 0.55em;
+  overflow: hidden;
+  transition: inset 0.18s ease;
+  background: radial-gradient(125% 105% at 50% 44%, #06160e 0%, #030c07 54%, #010403 100%);
+  box-shadow:
+    0 0 0 0.12em #07090a,
+    inset 0 0 1.6em rgba(0, 0, 0, 0.95),
+    inset 0 0 0.3em rgba(90, 255, 150, 0.1);
+  --dscg-fg: #45ff80;
+  --dscg-scale: #ff7a45;
+  --dscg-cur: #c9ffdb;
+  --brt: 0.6;
+  --contr: 0.5;
+  --grid: 0.5;
+  --scl: 0.5;
+  --crng: 0.5;
+  --cofs: 0.5;
+  --gain: 0.5;
+}
+
+/* CRT face: faint sheen and a vignette that darkens the tube corners */
+.dscg-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(78% 60% at 26% 8%, rgba(190, 255, 215, 0.1) 0%, rgba(190, 255, 215, 0) 60%),
+    linear-gradient(104deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.012) 26%, rgba(255, 255, 255, 0) 46%);
+  box-shadow:
+    inset 0 0 1.8em rgba(0, 0, 0, 0.9),
+    inset 0 0 0.14em rgba(140, 255, 180, 0.2);
+}
+
+.dscg-svg {
+  /* kept in the DOM for its geometry ids, but never shown: a tube with no
+     live frame shows the one-line placeholder instead of a drawing */
+  display: none;
+  width: 100%;
+  height: 100%;
+  filter:
+    brightness(calc(0.5 + 0.7 * var(--brt)))
+    contrast(calc(0.7 + 0.6 * var(--contr)))
+    drop-shadow(0 0 0.07em rgba(69, 255, 128, 0.45));
+}
+
+.dscg-svg text {
+  fill: var(--dscg-fg);
+  font-family: var(--font-mono);
+  font-size: 6.4px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* Live DSCG picture: the square F4E_Dscg_Wso viewport streamed from DCS
+   display export.  It replaces the schematic SVG as soon as a frame arrives;
+   the CRT sheen/vignette (::after) stays on top. */
+.dscg-live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  filter: drop-shadow(0 0 0.06em rgba(69, 255, 128, 0.3));
+}
+
+#dscg-screen[data-live="1"] .dscg-live {
+  display: block;
+}
+
+/* one-line placeholder shown on a tube with no live picture (same wording
+   convention as the F-16C / C-130J panels): dark glass, a single sentence */
+.screen-placeholder {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.6em;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 1.05em;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.5;
+  color: rgba(69, 255, 128, 0.55);
+  text-shadow: 0 0 0.14em rgba(69, 255, 128, 0.3);
+  pointer-events: none;
+}
+
+#dscg-screen[data-live="0"] .screen-placeholder,
+#rwr-screen[data-live="0"] .screen-placeholder {
+  display: flex;
+}
+
+.dscg-svg line,
+.dscg-svg polyline,
+.dscg-svg circle,
+.dscg-svg ellipse,
+.dscg-svg path {
+  fill: none;
+  stroke: var(--dscg-fg);
+  stroke-width: 0.7;
+  vector-effect: non-scaling-stroke;
+}
+
+/* hide every layer first; the scope / track attributes below bring the
+   layers of the selected DSCG view back (green phosphor picture only) */
+.dscg-svg #dscg-b,
+.dscg-svg #dscg-ppi,
+.dscg-svg #dscg-test,
+.dscg-svg #dscg-scale,
+.dscg-svg #dscg-range,
+.dscg-svg #dscg-elstrobe,
+.dscg-svg #dscg-cursor,
+.dscg-svg #dscg-acq,
+.dscg-svg #dscg-track,
+.dscg-svg #dscg-bsweep,
+.dscg-svg #dscg-rangecur,
+.dscg-svg #dscg-clutter,
+.dscg-svg #dscg-returns {
+  display: none;
+}
+
+/* B-scope search picture: RDR, RDR BIT, VI, MAP B-scope and the gray-scale
+   fields of DSCG TEST (grid + range readout stay up for the test) */
+#dscg-screen[data-scope="b"] #dscg-b,
+#dscg-screen[data-scope="vi"] #dscg-b,
+#dscg-screen[data-scope="bit"] #dscg-b,
+#dscg-screen[data-scope="test"] #dscg-b,
+#dscg-screen[data-scope="b"] #dscg-scale,
+#dscg-screen[data-scope="vi"] #dscg-scale,
+#dscg-screen[data-scope="bit"] #dscg-scale,
+#dscg-screen[data-scope="test"] #dscg-scale,
+#dscg-screen[data-scope="b"] #dscg-elstrobe,
+#dscg-screen[data-scope="vi"] #dscg-elstrobe,
+#dscg-screen[data-scope="bit"] #dscg-elstrobe,
+#dscg-screen[data-scope="b"] #dscg-range,
+#dscg-screen[data-scope="vi"] #dscg-range,
+#dscg-screen[data-scope="bit"] #dscg-range,
+#dscg-screen[data-scope="test"] #dscg-range,
+#dscg-screen[data-scope="b"] #dscg-cursor,
+#dscg-screen[data-scope="bit"] #dscg-cursor,
+#dscg-screen[data-scope="test"] #dscg-cursor {
+  display: inline;
+}
+
+/* PPI ground map */
+#dscg-screen[data-scope="ppi"] #dscg-ppi,
+#dscg-screen[data-scope="ppi"] #dscg-scale,
+#dscg-screen[data-scope="ppi"] #dscg-elstrobe,
+#dscg-screen[data-scope="ppi"] #dscg-range {
+  display: inline;
+}
+
+/* DSCG TEST gray-scale bands: the band field is only lit on the short
+   ranges (5 / 10 nmi full field, 25 nmi lower third, nothing beyond) */
+#dscg-screen[data-scope="test"] #dscg-test {
+  display: inline;
+}
+.dscg-test g {
+  display: none;
+}
+#dscg-screen[data-scope="test"][data-range="5"] #dscg-test .t10,
+#dscg-screen[data-scope="test"][data-range="10"] #dscg-test .t10,
+#dscg-screen[data-scope="test"][data-range="25"] #dscg-test .t25 {
+  display: inline;
+}
+
+/* ground-return speckle only on air-to-ground modes, never on test */
+#dscg-screen[data-ground="1"] #dscg-clutter,
+#dscg-screen[data-ground="1"] .dscg-returns {
+  display: inline;
+}
+#dscg-screen[data-scope="test"] #dscg-clutter {
+  display: none;
+}
+
+/* acquisition / track symbology (half- and full-action trigger) */
+#dscg-screen[data-track="rng"] #dscg-rangecur,
+#dscg-screen[data-track="acq"] #dscg-rangecur,
+#dscg-screen[data-track="trk"] #dscg-rangecur,
+#dscg-screen[data-track="hoj"] #dscg-rangecur,
+#dscg-screen[data-track="acq"] #dscg-acq,
+#dscg-screen[data-track="trk"] #dscg-acq,
+#dscg-screen[data-track="hoj"] #dscg-acq,
+#dscg-screen[data-track="acq"] #dscg-bsweep,
+#dscg-screen[data-track="trk"] #dscg-bsweep,
+#dscg-screen[data-track="hoj"] #dscg-bsweep,
+#dscg-screen[data-track="trk"] #dscg-track,
+#dscg-screen[data-track="hoj"] #dscg-track {
+  display: inline;
+}
+
+/* PPI has no B-scope cursor / acquisition symbology */
+#dscg-screen[data-scope="ppi"] #dscg-cursor,
+#dscg-screen[data-scope="ppi"] #dscg-acq,
+#dscg-screen[data-scope="ppi"] #dscg-track,
+#dscg-screen[data-scope="ppi"] #dscg-bsweep,
+#dscg-screen[data-scope="ppi"] #dscg-rangecur {
+  display: none;
+}
+
+/* ---- B-scope field ---- */
+#dscg-grid {
+  opacity: calc(0.72 + 0.28 * var(--grid));
+}
+
+.dscg-grid line {
+  stroke: var(--dscg-fg);
+  stroke-width: 1.45;
+  opacity: 1;
+}
+
+.dscg-grid .dscg-mid {
+  stroke-width: 1.65;
+  opacity: 1;
+}
+
+.dscg-horizon line {
+  stroke: var(--dscg-fg);
+  stroke-width: 1.45;
+  opacity: 0.95;
+}
+
+/* ground returns: tiny irregular echoes, brightness follows receiver gain */
+#dscg-clutter,
+.dscg-returns {
+  opacity: calc(0.12 + 0.88 * var(--gain));
+}
+
+.dscg-clutter rect,
+.dscg-returns rect {
+  fill: var(--dscg-fg);
+  stroke: none;
+}
+
+/* ---- PPI field ---- */
+.dscg-ppig path {
+  opacity: calc(0.18 + 0.82 * var(--crng));
+}
+
+.dscg-ppig line {
+  opacity: calc(0.25 + 0.75 * var(--cofs));
+}
+
+.dscg-ppig .dscg-sweep {
+  stroke-width: 1.1;
+  opacity: 1;
+}
+
+/* ---- amber angle / elevation scale around the field ---- */
+#dscg-scale {
+  opacity: calc(0.08 + 0.92 * var(--scl));
+}
+
+#dscg-scale text {
+  fill: var(--dscg-scale);
+  stroke: none;
+  font-size: 4.6px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+#dscg-scale line {
+  stroke: var(--dscg-scale);
+  stroke-width: 0.5;
+}
+
+/* EL strobe: short bright green bar riding the right-hand elevation scale */
+#dscg-elstrobe {
+  stroke: var(--dscg-fg);
+  stroke-width: 2.3;
+  opacity: calc(0.2 + 0.8 * var(--scl));
+  filter: drop-shadow(0 0 0.3em rgba(69, 255, 128, 0.5));
+}
+
+/* range readout (green, upper left of centre as on the real tube) */
+#dscg-range {
+  fill: var(--dscg-fg);
+  font-size: 7.6px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* ---- radar cursor, B-sweep, acquisition and track symbols ---- */
+.dscg-rangecur line {
+  stroke: var(--dscg-cur);
+  stroke-width: 0.9;
+  opacity: calc(0.12 + 0.88 * var(--crng));
+}
+
+.dscg-bsweep line {
+  stroke: var(--dscg-cur);
+  stroke-width: 0.9;
+}
+
+.dscg-bsweep line:first-child {
+  stroke-width: 1.0;
+}
+
+.dscg-cursor line {
+  stroke: var(--dscg-cur);
+  stroke-width: 1.9;
+  filter: drop-shadow(0 0 0.22em rgba(69, 255, 128, 0.55));
+}
+
+.dscg-acq polyline {
+  stroke: var(--dscg-cur);
+  stroke-width: 0.9;
+}
+
+.dscg-echo {
+  fill: var(--dscg-cur);
+  stroke: none;
+  filter: drop-shadow(0 0 0.25em rgba(69, 255, 128, 0.6));
+}
+
+.dscg-track circle,
+.dscg-track ellipse,
+.dscg-track line {
+  stroke: var(--dscg-cur);
+  stroke-width: 1.0;
+}
+
+.dscg-track .dscg-aim {
+  fill: var(--dscg-cur);
+  stroke: none;
+}
+
+/* ---- DSCG TEST: gray-scale bands (brightening towards the tube bottom) ---- */
+.dscg-test rect {
+  stroke: none;
+}
+
+.dscg-test .tbq { fill: #1c5a31; }
+.dscg-test .tb0 { fill: #123d20; }
+.dscg-test .tb1 { fill: #2b7643; }
+.dscg-test .tb2 { fill: #388f53; }
+.dscg-test .tb3 { fill: #3d9758; }
+.dscg-test .tb4 { fill: #429d5c; }
+.dscg-test .tb5 { fill: #47a360; }
+
+
+/* ============================== antenna hand control ============================== */
+
+/* ANTENNA HAND CONTROL: CSS Grid in panel em.  The wrap-around keys overlap
+   the round slew well by design (each plate's inner edge follows the well
+   arc), so items take overlapping grid-row / grid-column line ranges instead
+   of named areas.  Track list = the measured design lines: trigger column at
+   1.7 em (19.0 / 13.24 em key widths), well at 14.3 em (21.4 em), elevation
+   keys at 29.3 em (15 em), right margin 1.7 em; rows follow the key bands
+   (5.8-11.95 / 12.55-18.7 / 19.3-25.45 / 26.05-32.2 / 22.2-32.2) with the
+   well at 8.3-29.7 em. */
+.wso-stage #hcu-panel .pin {
+  display: grid;
+  grid-template-columns:
+    1.7em 12.6em 0.64em 1.76em 4em 8.6em 5em 1.4em 8.6em 1.7em;
+  grid-template-rows:
+    3.5em 1.8em 0.5em 2.5em 3.65em 0.6em 3.25em 2.35em 0.55em 0.6em 0.55em
+    2.35em 3.25em 0.6em 3.65em 2.5em 0.55em 1.5em 0.3em 3em 0.45em;
+}
+
+.wso-stage #hcu-panel .hcu-deptitle-l { grid-area: 2 / 2 / 3 / 5; }
+.wso-stage #hcu-panel .hcu-deptitle-r { grid-area: 2 / 7 / 3 / 10; }
+.wso-stage #hcu-panel .hcu-el-mark { grid-area: 9 / 8 / 12 / 10; }
+.wso-stage #hcu-panel .hcu-pad { grid-area: 5 / 3 / 16 / 9; }
+.wso-stage #hcu-panel .hcu-caption { grid-area: 18 / 3 / 19 / 9; }
+.wso-stage #hcu-panel .hcu-hint { grid-area: 20 / 3 / 21 / 9; }
+.wso-stage #hcu-panel .hcu-half { grid-area: 4 / 2 / 6 / 6; }
+.wso-stage #hcu-panel .hcu-full { grid-area: 7 / 2 / 10 / 4; }
+.wso-stage #hcu-panel .hcu-chal { grid-area: 11 / 2 / 14 / 4; }
+.wso-stage #hcu-panel .hcu-a2a { grid-area: 15 / 2 / 17 / 6; }
+.wso-stage #hcu-panel .hcu-el-up { grid-area: 4 / 7 / 8 / 10; }
+.wso-stage #hcu-panel .hcu-el-dn { grid-area: 13 / 7 / 17 / 10; }
+
+/* gimbal boot well around the slew stick: dark rubber cup in a metal ring */
+.hcu-pad {
+  position: relative;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 32%, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 46%),
+    radial-gradient(circle at 50% 46%, #171c21 0%, #0d1013 62%, #06080a 100%);
+  box-shadow:
+    inset 0 0.4em 0.95em rgba(0, 0, 0, 0.88),
+    0 0 0 0.14em #3d444b,
+    0 0 0 0.19em #070809,
+    0 0.26em 0.55em rgba(0, 0, 0, 0.55);
+  touch-action: none;
+  cursor: grab;
+}
+
+.hcu-pad.active {
+  cursor: grabbing;
+}
+
+/* moulded grip cap: matte black with a top-left sheen and a heavy drop shadow */
+.hcu-stick {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5.6em;
+  height: 5.6em;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 28%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 30%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(circle at 50% 62%, #4d555e 0%, #2f353c 52%, #14171a 100%);
+  box-shadow:
+    inset 0 0.12em 0.2em rgba(255, 255, 255, 0.34),
+    inset 0 -0.34em 0.5em rgba(0, 0, 0, 0.7),
+    0 0 0 0.06em #08090a,
+    0 0.42em 0.75em rgba(0, 0, 0, 0.75);
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+.hcu-pad.active .hcu-stick {
+  background:
+    radial-gradient(circle at 38% 28%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.05) 30%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(circle at 50% 62%, #5b421f 0%, #3c2b12 54%, #21160a 100%);
+  box-shadow:
+    inset 0 0.12em 0.2em rgba(255, 255, 255, 0.3),
+    inset 0 -0.34em 0.5em rgba(0, 0, 0, 0.6),
+    0 0 0 0.06em #7a5a24,
+    0 0 1em rgba(255, 190, 90, 0.35);
+}
+
+.hcu-stick i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.6em;
+  height: 1.6em;
+  margin: -0.8em 0 0 -0.8em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #ffe3b0 0%, #f2b84b 55%, #9a6a1e 100%);
+  box-shadow:
+    0 0 0 0.1em #1a130a,
+    inset 0 0.08em 0.12em rgba(255, 255, 255, 0.6),
+    0 0 0.5em rgba(255, 190, 90, 0.45);
+  opacity: 1;
+  pointer-events: none;
+}
+
+.hcu-axis {
+  position: absolute;
+  font-family: var(--font-cond);
+  font-size: 0.85em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #939ba3;
+  text-shadow: 0 0.06em 0.08em rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+
+.hcu-axis-n {
+  left: 50%;
+  top: 0.55em;
+  transform: translateX(-50%);
+}
+
+.hcu-axis-s {
+  left: 50%;
+  bottom: 0.55em;
+  transform: translateX(-50%);
+}
+
+.hcu-axis-w {
+  left: 0.6em;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.hcu-axis-e {
+  right: 0.6em;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.hcu-caption {
+  text-align: center;
+  font-family: var(--font-cond);
+  white-space: nowrap;
+}
+
+.hcu-caption span {
+  font-size: 0.92em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #9aa2a9;
+  text-shadow: 0 0.06em 0.08em rgba(0, 0, 0, 0.85);
+}
+
+.hcu-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.32em;
+  font-family: var(--font-cond);
+  white-space: nowrap;
+}
+
+.hcu-hint span {
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: #79818a;
+}
+
+.hcu-deptitle {
+  font-family: var(--font-cond);
+  font-size: 1em;
+  line-height: 1.3;
+  color: #c8cdd3;
+  text-shadow: 0 0.06em 0.08em rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+}
+
+.hcu-deptitle > span {
+  font-size: 1.05em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.hcu-deptitle-r {
+  text-align: center;
+}
+
+.hcu-el-mark {
+  text-align: center;
+  font-family: var(--font-cond);
+  font-size: 1em;
+  line-height: 1.9;
+  color: #939ba3;
+  text-shadow: 0 0.06em 0.08em rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+
+.hcu-el-mark > span {
+  font-size: 0.85em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+/* Wrap-around keys: irregular plates whose inner edge follows the circular
+   slew-stick well.  Each key is an inline SVG (shadow / side wall / face /
+   bevel rim) inside a transparent button; only the face path takes hits, so
+   the cut-away notch next to the well is not clickable. */
+.hcu-hold {
+  --k-hi: #414850;
+  --k-mid: #2f363c;
+  --k-lo: #22272c;
+  --k-rim1: #ffffff;
+  --k-rim2: #000000;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32em;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #e0e5ea;
+  text-shadow: 0 0.06em 0.08em rgba(0, 0, 0, 0.8);
+  font-family: var(--font-cond);
+  font-size: 1em;
+  touch-action: none;
+  pointer-events: none;
+  overflow: visible;
+  transition: transform 0.06s ease, filter 0.08s ease;
+}
+
+.hcu-key-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hcu-key-art .k-shadow {
+  fill: #000000;
+  opacity: 0.62;
+}
+
+.hcu-key-art .k-wall {
+  fill: #14181c;
+}
+
+.hcu-key-art .k-face {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hcu-key-art .k-rim {
+  pointer-events: none;
+}
+
+.hcu-key-art .k-stop-hi {
+  stop-color: var(--k-hi);
+}
+
+.hcu-key-art .k-stop-mid {
+  stop-color: var(--k-mid);
+}
+
+.hcu-key-art .k-stop-lo {
+  stop-color: var(--k-lo);
+}
+
+.hcu-key-art .k-stop-rim1 {
+  stop-color: var(--k-rim1);
+}
+
+.hcu-key-art .k-stop-rim2 {
+  stop-color: var(--k-rim2);
+}
+
+.hcu-hold span {
+  position: relative;
+  z-index: 1;
+  font-size: 1.12em;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Shared hit-area token (docs/UI_PRIMITIVES.md `--gp-hit-pad`) applied to the
+   trigger / sensor keys.  The key faces are painted by the chamfered SVG, so
+   the transparent ::before layer claims the surrounding 0.26 em ring for the
+   button.  Keys sit 0.6 em apart, so expanded rings stay clear of neighbours
+   (0.08 em between rings) and can never steal a neighbouring press. */
+.hcu-hold {
+  --gp-hit-pad: 0.26em;
+}
+
+.hcu-hold::before {
+  content: "";
+  position: absolute;
+  inset:
+    calc(-1 * var(--gp-hit-pad-top, var(--gp-hit-pad-y, var(--gp-hit-pad, 0px))))
+    calc(-1 * var(--gp-hit-pad-right, var(--gp-hit-pad-x, var(--gp-hit-pad, 0px))))
+    calc(-1 * var(--gp-hit-pad-bottom, var(--gp-hit-pad-y, var(--gp-hit-pad, 0px))))
+    calc(-1 * var(--gp-hit-pad-left, var(--gp-hit-pad-x, var(--gp-hit-pad, 0px))));
+  pointer-events: auto;
+  background: transparent;
+}
+
+.hcu-hold:active,
+.hcu-hold.down {
+  --k-hi: #4a3517;
+  --k-mid: #3a2a12;
+  --k-lo: #2b1f0d;
+  transform: translateY(0.18em);
+  color: #ffd79a;
+  text-shadow: 0 0 0.4em rgba(255, 190, 90, 0.5);
+  filter: drop-shadow(0 0 0.38em rgba(255, 190, 90, 0.42));
+}
+
+/* Two-stage trigger: only HALF / FULL ACTION are red so the pilot can find
+   them without looking away.  A long press on HALF latches the key down
+   (data-latch / .latched) so the right thumb can leave it and fly the slew
+   stick; a second tap releases it. */
+.hcu-half,
+.hcu-full {
+  --k-hi: #b23a32;
+  --k-mid: #7d221d;
+  --k-lo: #4a1210;
+  color: #ffe3dd;
+}
+
+.hcu-half:active,
+.hcu-half.down,
+.hcu-full:active,
+.hcu-full.down {
+  --k-hi: #d1493c;
+  --k-mid: #9a2a22;
+  --k-lo: #5a1713;
+  transform: translateY(0.18em);
+  color: #fff3ef;
+  text-shadow: 0 0 0.4em rgba(255, 108, 88, 0.55);
+  filter: drop-shadow(0 0 0.38em rgba(255, 88, 68, 0.5));
+}
+
+.hcu-half.latched {
+  --k-hi: #e05645;
+  --k-mid: #a52e25;
+  --k-lo: #621814;
+  transform: translateY(0.18em);
+  color: #fff6f3;
+  text-shadow: 0 0 0.46em rgba(255, 132, 110, 0.72);
+  filter: drop-shadow(0 0 0.46em rgba(255, 80, 60, 0.64));
+  animation: hcu-latch-pulse 1.6s ease-in-out infinite;
+}
+
+/* Amber state lamp on HALF ACTION: dark jewel while armed, lit amber while
+   the long-press latch holds the trigger down. */
+.hcu-half .latch-lamp,
+.hcu-a2a .lamp-dot {
+  position: absolute;
+  left: 3.4em;
+  top: 50%;
+  z-index: 1;
+  width: 0.92em;
+  height: 0.92em;
+  margin-top: -0.46em;
+  pointer-events: none;
+}
+
+.hcu-half .latch-lamp {
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #56452c 0%, #2d2317 46%, #120d08 100%);
+  box-shadow:
+    0 0 0 0.07em #0a0806,
+    inset 0 0.05em 0.08em rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hcu-half.latched .latch-lamp {
+  background: radial-gradient(circle at 36% 30%, #fff3d6 0%, #ffcb6b 34%, #f09a22 70%, #a35c10 100%);
+  box-shadow:
+    0 0 0 0.07em #0a0806,
+    0 0 0.44em rgba(255, 178, 64, 0.9),
+    0 0 0.14em rgba(255, 226, 170, 0.85),
+    inset 0 0.04em 0.08em rgba(255, 255, 255, 0.7);
+  animation: latch-lamp-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes latch-lamp-pulse {
+  0%,
+  100% {
+    filter: brightness(0.92);
+  }
+  50% {
+    filter: brightness(1.18);
+  }
+}
+
+@keyframes hcu-latch-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0.42em rgba(255, 80, 60, 0.5));
+  }
+  50% {
+    filter: drop-shadow(0 0 0.62em rgba(255, 116, 92, 0.78));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hcu-half.latched,
+  .hcu-half.latched .latch-lamp {
+    animation: none;
+  }
+}
+
+.hcu-el-up span,
+.hcu-el-dn span {
+  font-size: 1.3em;
+  letter-spacing: 0.12em;
+}
+
+.hcu-chal span {
+  font-size: 1.02em;
+}
+
+.hcu-a2a span {
+  font-size: 1.1em;
+}
+
+/* the A2A lamp shares the HALF latch-lamp column: same left / size so both
+   keys show an identically placed lens on the left of the label */
+
+/* ============================== nav page (nav.html) ============================== */
+
+/* WSO navigation page: the two navigation heads in their cockpit relation —
+   the AN/ARN-118 TACAN control head (left console, aft) on the left and the
+   AN/ASN-46A navigation computer (right console, aft) on the right.  Areas
+   follow control density (35 x 48.6 vs 64 x 48.6 em): equal design height
+   and a shared em scale mean their top and bottom edges are flush on the
+   16:10 board, and their knobs match the main WSO board. */
+.page.navpage {
+  --ar: 1.6;
+  --board-h: min(100dvh, calc(100vw / var(--ar)));
+  --board-w: calc(var(--board-h) * var(--ar));
+  --u: calc(var(--board-w) / 1440);
+  --board-u: var(--u);
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #0d1218 0%, #06090c 62%, #040608 100%);
+}
+
+/* nav page is a centred grid: the shared stage must fill the viewport
+   before it can fit the 16:10 board it contains. */
+.page.navpage > .gp-stage {
+  width: 100vw;
+  height: 100dvh;
+}
+
+.stage.nav-stage {
+  --gp-aspect: 1440 / 900;
+  --gp-units: 1440;
+  --u: var(--board-u, calc(100vw / 1440));
+  position: relative;
+  display: grid;
+  /* left console | centre aisle | right console: the panel em sizes below
+     use the same fractions against the stage content box (cqw / cqh).
+     Percentage tracks (not fr) so the compacted pair can be centred as one
+     group: 35 em + 5.24 em + 64 em wide, both at 0.84 cqw per em. */
+  grid-template-columns: 29.4% 4.4% 53.76%;
+  justify-content: center;
+  align-items: center;
+  justify-items: center;
+  padding: calc(var(--u) * 39) calc(var(--u) * 9) calc(var(--u) * 9);
+  box-sizing: border-box;
+  container-type: size;
+}
+
+.nav-stage > .panel {
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.nav-stage #tacan-panel {
+  --pw: 35;
+  --ph: 48.6;
+  /* left console column (the middle track is the aisle) */
+  grid-column: 1;
+  grid-row: 1;
+  font-size: min(calc(29.4cqw / 35), calc(100cqh / 48.6));
+  width: calc(var(--pw) * 1em);
+  height: calc(var(--ph) * 1em);
+}
+
+.nav-stage #nav-panel {
+  --pw: 64;
+  --ph: 48.6;
+  /* right console column (skip the aisle track) */
+  grid-column: 3;
+  grid-row: 1;
+  font-size: min(calc(53.76cqw / 64), calc(100cqh / 48.6));
+  width: calc(var(--pw) * 1em);
+  height: calc(var(--ph) * 1em);
+}
+
+/* ------------------------- TACAN control head (AN/ARN-118) ------------------------- */
+
+/* The TACAN boxes are CSS Grid items (skins/nav-grid.css); their text sizes
+   live on the children so the box's 1em stays one panel em. */
+#tacan-panel .tcn-box {
+  position: relative;
+}
+
+#tacan-panel .tcn-cap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#tacan-panel .tcn-cap > span {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 1.4em;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  color: #cbd0d6;
+  text-shadow: 0 0.07em 0.11em rgba(0, 0, 0, 0.65);
+}
+
+/* channel readout: the same recessed glass well as the drum windows */
+#tacan-panel .tcn-window {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+#tacan-panel .tcn-ch-num,
+#tacan-panel .tcn-ch-xy {
+  position: relative;
+  z-index: 4;
+  font-family: var(--font-cond);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+
+#tacan-panel .tcn-ch-num {
+  font-size: 2.7em;
+  letter-spacing: 0.08em;
+  color: #ece8db;
+  text-shadow: 0 0.04em 0.06em rgba(0, 0, 0, 0.85);
+}
+
+#tacan-panel .tcn-ch-xy {
+  font-size: 2em;
+  color: #ffc46b;
+  text-shadow:
+    0 0 0.42em rgba(255, 190, 90, 0.55),
+    0 0.04em 0.06em rgba(0, 0, 0, 0.8);
+}
+
+/* TEST lamp above the TEST button */
+#tacan-panel .tcn-lamp {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #26130f;
+  box-shadow:
+    0 0 0 0.12em #0b0d10,
+    0 0 0 0.26em #4a5158,
+    inset 0 0.1em 0.18em rgba(0, 0, 0, 0.9),
+    inset 0 -0.05em 0.1em rgba(255, 255, 255, 0.07);
+  transition: background 0.1s ease, box-shadow 0.1s ease;
+}
+
+#tacan-panel .tcn-lamp.on {
+  background: #ffc46b;
+  box-shadow:
+    0 0 0 0.12em #0b0d10,
+    0 0 0 0.26em #5c5548,
+    0 0 0.7em rgba(255, 190, 90, 0.75),
+    inset 0 0.1em 0.16em rgba(255, 255, 255, 0.55);
+}
+
+/* round push button between the channel knobs */
+#tacan-panel .tcn-test {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #272c31;
+  box-shadow:
+    0 0 0 0.16em #0c0e11,
+    0 0 0 0.34em #3f464d,
+    0 0.16em 0.28em rgba(0, 0, 0, 0.6),
+    inset 0 0.2em 0.28em rgba(255, 255, 255, 0.12),
+    inset 0 -0.24em 0.32em rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+  transition: box-shadow 0.1s ease, background 0.1s ease;
+}
+
+#tacan-panel .tcn-test:active,
+#tacan-panel .tcn-test.down {
+  background: #1d2125;
+  box-shadow:
+    0 0 0 0.16em #0c0e11,
+    0 0 0 0.34em var(--accent),
+    0 0 0.6em rgba(255, 190, 90, 0.45),
+    inset 0 0.24em 0.34em rgba(0, 0, 0, 0.8),
+    inset 0 -0.1em 0.2em rgba(255, 255, 255, 0.05);
+}
+
+#tacan-panel .tcn-test:focus-visible {
+  outline: 0.14em solid var(--accent);
+  outline-offset: 0.12em;
+}
+
+/* X / Y: two-position selector (outer ring of the ones knob) */
+#tacan-panel .tcn-xy {
+  display: flex;
+  gap: 0.2em;
+  padding: 0.22em;
+  border-radius: 0.34em;
+  background: #11151a;
+  box-shadow:
+    inset 0 0.12em 0.2em rgba(0, 0, 0, 0.88),
+    0 0 0 0.1em #3c434a,
+    0 0.1em 0.16em rgba(0, 0, 0, 0.5);
+}
+
+#tacan-panel .tcn-xy button {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0.22em;
+  background: #262b30;
+  box-shadow:
+    inset 0 0.1em 0.1em rgba(255, 255, 255, 0.09),
+    inset 0 -0.12em 0.16em rgba(0, 0, 0, 0.5);
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 1.55em;
+  line-height: 1;
+  color: #8d969f;
+  text-shadow: 0 0.06em 0.08em rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+  outline: none;
+  transition: color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+#tacan-panel .tcn-xy button.on {
+  color: #ffc46b;
+  background: #2d2b24;
+  text-shadow:
+    0 0 0.42em rgba(255, 190, 90, 0.55),
+    0 0.04em 0.06em rgba(0, 0, 0, 0.8);
+  box-shadow:
+    inset 0 0.1em 0.1em rgba(255, 255, 255, 0.1),
+    inset 0 0 0.3em rgba(255, 190, 90, 0.22),
+    0 0 0 0.08em rgba(255, 190, 90, 0.55);
+}
+
+/* function selector legend: printed detents, the active one in amber */
+#tacan-panel .tcn-modes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+#tacan-panel .tcn-mode {
+  display: block;
+  margin: 0;
+  padding: 0.08em 0.18em 0.08em 0.12em;
+  border: 0;
+  border-radius: 0.16em;
+  background: none;
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 1.5em;
+  letter-spacing: 0.1em;
+  line-height: 1.05;
+  color: #8a929b;
+  text-shadow: 0 0.06em 0.08em rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+  outline: none;
+  transition: color 0.12s ease, text-shadow 0.12s ease;
+}
+
+#tacan-panel .tcn-mode:hover {
+  color: #d9dfe5;
+}
+
+#tacan-panel .tcn-mode.on {
+  color: #ffc46b;
+  text-shadow:
+    0 0 0.42em rgba(255, 190, 90, 0.55),
+    0 0.04em 0.06em rgba(0, 0, 0, 0.8);
+}
+
+#tacan-panel .tcn-xy button:focus-visible,
+#tacan-panel .tcn-mode:focus-visible {
+  outline: 0.12em solid var(--accent);
+  outline-offset: 0.06em;
+}
+
+/* ============================== focus rings ============================== */
+
+.win.wrcs-win:focus-visible,
+.deliv-lever:focus-visible,
+.rsel-dial:focus-visible,
+.rsw-lever:focus-visible,
+.rknob-dial:focus-visible,
+.hcu-hold:focus-visible,
+.hcu-stick:focus-visible {
+  outline: 0.14em solid var(--accent);
+  outline-offset: 0.08em;
+}
+
+/* ============================== container-query fallback ==============================
+   The shared `.gp-stage > .gp-panel` sizing and the board tracks above are
+   written in container-query units (cqw / cqh).  Older tablet browsers and
+   WebViews that predate container queries drop those declarations, which
+   left the board with no width (a narrow strip).  Derive the same sizes from
+   the viewport-based `--u` scale instead; modern browsers keep the shared
+   container-based sizing untouched. */
+@supports not (width: 1cqw) {
+  .stage.wso-stage,
+  .stage.nav-stage {
+    width: min(100vw, calc(100dvh * 1.6));
+    height: min(100dvh, calc(100vw / 1.6));
+  }
+
+  .stage.wso-stage {
+    /* 1422 - 2 x 9 design px inside the board, 1440 - 36 guard rows */
+    --avail-w: calc(1404 * var(--u));
+    --avail-h: calc(843 * var(--u));
+    --col-23: calc(var(--avail-w) * 0.783 + 9 * var(--u));
+  }
+
+  .nav-stage #tacan-panel {
+    font-size: min(calc(418.07 * var(--u) / 35), calc(843 * var(--u) / 48.6));
+  }
+
+  .nav-stage #nav-panel {
+    font-size: min(calc(764.5 * var(--u) / 64), calc(843 * var(--u) / 48.6));
+  }
+}

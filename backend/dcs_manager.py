@@ -1511,3 +1511,115 @@ def uninstall_all(
     if not actions:
         actions.append("Nothing installed to remove.")
     return actions
+
+
+def capture_folders(root: Path, install: bool) -> list[Path]:
+    """List DCS binary directories, preferring receipt owners on removal."""
+    from backend.reshade_manager import MARK
+
+    folders = [root / name for name in ("bin", "bin-mt") if (root / name / "DCS.exe").is_file()]
+    owned = [folder for folder in folders if (folder / MARK).is_file()]
+    return folders if install else owned
+
+
+def prepare_reshade(root: Path, install: bool, *, binary=None, lang="en", confirmed=None):
+    """Prepare a preview and a deferred action that revalidates its inputs.
+
+    Args:
+        root: Local DCS installation root.
+        install: Install if true, otherwise remove recorded components.
+        binary: Explicit bin or bin-mt choice when both exist.
+        lang: Launcher language.
+        confirmed: Digest of the preview supplied to an elevated child only.
+
+    Returns:
+        Localized preview and callable for the worker thread.
+
+    Raises:
+        ValueError: Invalid path, conflicting files or changed confirmation.
+        RuntimeError: DCS is running.
+        OSError: Files could not be inspected.
+    """
+    from backend import reshade_manager as manager
+    from backend.i18n import capture_text as tr
+
+    folders = capture_folders(root, install)
+    if binary is not None:
+        folders = [f for f in folders if f.name == binary]
+    if not folders:
+        raise ValueError(tr(lang, "rs_root" if install else "rs_missing"))
+    folder = folders[0]
+    manager.check_root(folder, lang)
+    reason = ""
+    reuse = None
+    notice = ""
+    action = "install" if install else "remove"
+    if install:
+        # Only the payload we distribute requires a pinned digest. Recognized
+        # external builds are never replaced or claimed in the receipt.
+        for host in (folder / manager.DLL, folder / "d3d11.dll"):
+            if host.is_file() and host.resolve() == host:
+                reuse = manager.digest(host)
+                if reuse != manager.HASH[manager.DLL]:
+                    version = manager.runtime_version(host)
+                    if not version:
+                        raise ValueError(tr(lang, "rs_host"))
+                    notice = tr(lang, "rs_unverified", version=version) + "\n\n"
+        paths = manager.plan(folder, lang, reuse_digest=reuse)
+    else:
+        paths, reason, _ = manager.removal_plan(folder, lang=lang)
+    receipt = folder / manager.MARK
+    preview = notice + "\n".join(str(p) for p in [*paths, receipt])
+    if reason:
+        preview += "\n" + tr(lang, "rs_retained", reason=reason)
+
+    # The child receives no arbitrary file list or payload path. It derives
+    # everything again and may only execute the same confirmed operation.
+    def fingerprint():
+        """Bind confirmation to the action, file list, payload and existing host."""
+        source = manager.PAYLOAD / manager.ADD if install else receipt
+        digest = manager.digest(source) if source.is_file() else None
+        data = [action, str(folder), [str(p) for p in paths], reuse, digest]
+        return hashlib.sha256(json.dumps(data).encode()).hexdigest()
+
+    token = fingerprint()
+    if confirmed is not None and token != confirmed:
+        raise ValueError(tr(lang, "rs_plan" if install else "rs_removal"))
+
+    def work():
+        """Retry a protected operation once through the normal UAC launcher."""
+        from subprocess import list2cmdline
+
+        from backend.vdd_manager import run_elevated_helper
+
+        if token != fingerprint():
+            raise ValueError(tr(lang, "rs_plan" if install else "rs_removal"))
+        try:
+            return manager.manage(folder, action, paths, lang, reuse_digest=reuse)
+        except PermissionError:
+            if confirmed is not None:
+                raise
+            try:
+                run_elevated_helper("--elevated-reshade", list2cmdline([str(folder), action, token]))
+                if install:
+                    recorded, addon_digest = manager.record(folder, lang)
+                    if recorded != paths or manager.digest(paths[0]) != addon_digest:
+                        raise ValueError(tr(lang, "rs_write"))
+                elif any(p.exists() for p in [*paths, receipt]):
+                    raise ValueError(tr(lang, "rs_removal"))
+            except (RuntimeError, OSError) as exc:
+                raise PermissionError(tr(lang, "rs_uac")) from exc
+            return [tr(lang, "rs_retained", reason=reason)] if reason else []
+        except OSError as exc:
+            raise OSError(tr(lang, "rs_io", detail=str(exc))) from exc
+
+    return preview, work
+
+
+def apply_elevated_reshade(folder: Path, action: str, token: str) -> None:
+    """Re-plan the requested binary directory and execute without recursive UAC."""
+    if action not in ("install", "remove") or folder.name not in ("bin", "bin-mt"):
+        from backend.i18n import capture_text
+        raise ValueError(capture_text("en", "rs_action"))
+    _, work = prepare_reshade(folder.parent, action == "install", binary=folder.name, confirmed=token)
+    work()

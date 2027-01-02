@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="standard">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="theme-color" content="#11141a" />
+  <meta name="apple-mobile-web-app-title" content="DCS GlassPad" />
+  <title>DCS GlassPad — F-4E WSO Console</title>
+  <link rel="icon" type="image/svg+xml" href="/static/icons/logo.svg?v=4" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png?v=4" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png?v=3" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="stylesheet" href="/static/shared/base.css?v=1" />
+  <link rel="stylesheet" href="/static/shared/primitives.css?v=1" />
+  <link rel="stylesheet" href="/aircraft/f4e/static/styles.css?v=3" />
+</head>
+<body>
+  <div class="gp-shell page wso">
+    <header class="gp-topbar top-bar">
+      <div class="gp-status-pill status-pill" id="conn-status">
+        <span class="status-dot" id="conn-dot"></span>
+        <span id="conn-label">CONNECTING</span>
+      </div>
+      <nav class="page-tabs" aria-label="Console pages">
+        <a class="page-tab active" href="/aircraft/f4e/" aria-current="page">WSO PANELS</a>
+        <a class="page-tab" href="/aircraft/f4e/static/nav.html">NAV COMPUTER</a>
+      </nav>
+      <div class="title-chip"><span class="tc-full">F-4E PHANTOM II · WSO</span><span class="tc-short">F-4E WSO</span></div>
+    </header>
+    <main class="gp-stage" id="wso-stage"></main>
+  </div>
+
+  <!-- WSO board (single source of truth: live page stamps it below and
+       Panel Studio loads this template via studio/pack.json). -->
+  <template id="wso">
+    <div class="gp-panel stage wso-stage">
+      <!-- WSO board, reworked from the 3 x 3 grid: forward row = Radar Set
+           Control (left) + DSCG radar display (centre + right, 2 columns);
+           aft row = Weapon Delivery (left) + WRCS (centre) + Antenna Hand
+           Control (right).  The navigation computer is on nav.html. -->
+        <!-- Radar Set Control Panel: WSO left console, mid section
+             (AN/APQ-120).  Two columns x six rows (design grid 28.25 x 54.45,
+             1.55 em left margin so the dials clear the panel edge):
+             POWER / RANGE, POL / ASPECT, MANEUVER / SCAN, TRACK / PULSE,
+             DISPLAY / MODE, RCVR GAIN / MAN Vc, SKIN TRK lamp.  The controls
+             are scaled up to fill the tall narrow cell: 6.8 em selectors,
+             4.1 x 8.2 em toggle levers, 5.2 em gain knobs, 1.36 em legends. -->
+        <section class="panel" id="radar-panel" aria-label="Radar Set Control Panel">
+          <div class="pin">
+          <div class="sec-title">RADAR SET CONTROL</div>
+          <span class="lamp-badge lamp-badge-top" data-lamp="skin_track"><i class="lamp-dot" aria-hidden="true"></i><b>SKIN</b><em>TRK</em></span>
+          <div class="rctl rsel" data-rsel="power" style="grid-area:power">
+            <button class="rsel-dial" type="button" aria-label="POWER" role="slider" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="OFF"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_det5_base.svg?v=1" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer knob-pointer" src="/aircraft/f4e/static/assets/standard/knob_sel_pointer.svg?v=4" alt="" draggable="false" aria-hidden="true" /></button>
+            <span class="rctl-info"><span class="rctl-name">POWER</span><span class="rsel-val">OFF</span></span>
+          </div>
+          <div class="rctl rsel" data-rsel="range" style="grid-area:range">
+            <button class="rsel-dial" type="button" aria-label="RANGE" role="slider" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-valuetext="5"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_det6_base.svg?v=1" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer knob-pointer" src="/aircraft/f4e/static/assets/standard/knob_sel_pointer.svg?v=4" alt="" draggable="false" aria-hidden="true" /></button>
+            <span class="rctl-info"><span class="rctl-name">RANGE</span><span class="rsel-val">5</span></span>
+          </div>
+          <div class="rctl rsw" data-rsel="polar" style="grid-area:polar">
+            <button class="rsw-lever gp-layered" type="button" data-gp-type="switch" data-gp-center="true" data-gp-state="up" aria-label="POL" role="slider" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0" aria-valuetext="CIR 2"><img class="gp-svg-layer gp-layer-bg" src="/aircraft/f4e/static/assets/metal_toggle/base.svg?v=2" alt="" draggable="false" aria-hidden="true" /><span class="gp-layer-dynamic"><img class="gp-svg-layer gp-layer-shaft" data-gp-position="up" src="/aircraft/f4e/static/assets/metal_toggle/shaft-up.svg?v=2" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer gp-layer-shaft" data-gp-position="center" src="/aircraft/f4e/static/assets/metal_toggle/shaft-center.svg?v=2" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer gp-layer-shaft" data-gp-position="down" src="/aircraft/f4e/static/assets/metal_toggle/shaft-down.svg?v=2" alt="" draggable="false" aria-hidden="true" /></span></button>
+            <span class="rctl-info"><span class="rctl-name">POL</span><span class="rsw-opts">
+              <span data-i="0" class="on">CIR 2</span>
+              <span data-i="1">LIN</span>
+              <span data-i="2">CIR 1</span>
+            </span></span>
+          </div>
+          <div class="rctl rsel" data-rsel="aspect" style="grid-area:aspect">
+            <button class="rsel-dial" type="button" aria-label="ASPECT" role="slider" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="TAIL"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_det5_base.svg?v=1" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer knob-pointer" src="/aircraft/f4e/static/assets/standard/knob_sel_pointer.svg?v=4" alt="" draggable="false" aria-hidden="true" /></button>
+            <span class="rctl-info"><span class="rctl-name">ASPECT</span><span class="rsel-val">TAIL</span></span>
+          </div>
+          <div class="rctl rsw" data-rsel="maneuver" style="grid-area:maneuver">
+            <button class="rsw-lever gp-layered" type="button" data-gp-type="switch" data-gp-state="up" aria-label="MANEUVER" role="slider" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-valuetext="LOW G"><img class="gp-svg-layer gp-layer-bg" src="/aircraft/f4e/static/assets/metal_toggle/base.svg?v=2" alt="" draggable="false" aria-hidden="true" /><span class="gp-layer-dynamic"><img class="gp-svg-layer gp-layer-shaft" data-gp-position="up" src="/aircraft/f4e/static/assets/metal_toggle/shaft-up.svg?v=2" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer gp-layer-shaft" data-gp-position="down" src="/aircraft/f4e/static/assets/metal_toggle/shaft-down.svg?v=2" alt="" draggable="false" aria-hidden="true" /></span></button>
+            <span class="rctl-info"><span class="rctl-name">MANEUVER</span><span class="rsw-opts">
+              <span data-i="0" class="on">LOW G</span>
+              <span data-i="1">HIGH G</span>
+            </span></span>
+          </div>
+          <div class="rctl rsw" data-rsel="scan" style="grid-area:scan">
+            <button class="rsw-lever gp-layered" type="button" data-gp-type="switch" data-gp-state="up" aria-label="SCAN" role="slider" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-valuetext="2 BAR"><img class="gp-svg-layer gp-layer-bg" src="/aircraft/f4e/static/assets/metal_toggle/base.svg?v=2" alt="" draggable="false" aria-hidden="true" /><span class="gp-layer-dynamic"><img class="gp-svg-layer gp-layer-shaft" data-gp-position="up" src="/aircraft/f4e/static/assets/metal_toggle/shaft-up.svg?v=2" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer gp-layer-shaft" data-gp-position="down" src="/aircraft/f4e/static/assets/metal_toggle/shaft-down.svg?v=2" alt="" draggable="false" aria-hidden="true" /></span></button>
+            <span class="rctl-info"><span class="rctl-name">SCAN</span><span class="rsw-opts">
+              <span data-i="0" class="on">2 BAR</span>
+              <span data-i="1">1 BAR</span>
+            </span></span>
+          </div>
+          <div class="rctl rsw" data-rsel="track" style="grid-area:track">
+            <button class="rsw-lever gp-layered" type="button" data-gp-type="switch" data-gp-center="true" data-gp-state="up" aria-label="TRACK" role="slider" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0" aria-valuetext="AOJ OUT"><img class="gp-svg-layer gp-layer-bg" src="/aircraft/f4e/static/assets/metal_toggle/base.svg?v=2" alt="" draggable="false" aria-hidden="true" /><span class="gp-layer-dynamic"><img class="gp-svg-layer gp-layer-shaft" data-gp-position="up" src="/aircraft/f4e/static/assets/metal_toggle/shaft-up.svg?v=2" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer gp-layer-shaft" data-gp-position="center" src="/aircraft/f4e/static/assets/metal_toggle/shaft-center.svg?v=2" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer gp-layer-shaft" data-gp-position="down" src="/aircraft/f4e/static/assets/metal_toggle/shaft-down.svg?v=2" alt="" draggable="false" aria-hidden="true" /></span></button>
+            <span class="rctl-info"><span class="rctl-name">TRACK</span><span class="rsw-opts">
+              <span data-i="0" class="on">AOJ OUT</span>
+              <span data-i="1">AUTO</span>
+              <span data-i="2">MANUAL</span>
+            </span></span>
+          </div>
+          <div class="rctl rsw" data-rsel="pulse" style="grid-area:pulse">
+            <button class="rsw-lever gp-layered" type="button" data-gp-type="switch" data-gp-center="true" data-gp-state="up" aria-label="PULSE" role="slider" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0" aria-valuetext="LONG"><img class="gp-svg-layer gp-layer-bg" src="/aircraft/f4e/static/assets/metal_toggle/base.svg?v=2" alt="" draggable="false" aria-hidden="true" /><span class="gp-layer-dynamic"><img class="gp-svg-layer gp-layer-shaft" data-gp-position="up" src="/aircraft/f4e/static/assets/metal_toggle/shaft-up.svg?v=2" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer gp-layer-shaft" data-gp-position="center" src="/aircraft/f4e/static/assets/metal_toggle/shaft-center.svg?v=2" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer gp-layer-shaft" data-gp-position="down" src="/aircraft/f4e/static/assets/metal_toggle/shaft-down.svg?v=2" alt="" draggable="false" aria-hidden="true" /></span></button>
+            <span class="rctl-info"><span class="rctl-name">PULSE</span><span class="rsw-opts">
+              <span data-i="0" class="on">LONG</span>
+              <span data-i="1">AUTO</span>
+              <span data-i="2">SHORT</span>
+            </span></span>
+          </div>
+          <div class="rctl rsel" data-rsel="display" style="grid-area:display">
+            <button class="rsel-dial" type="button" aria-label="DISPLAY" role="slider" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="VI"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_det5_base.svg?v=1" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer knob-pointer" src="/aircraft/f4e/static/assets/standard/knob_sel_pointer.svg?v=4" alt="" draggable="false" aria-hidden="true" /></button>
+            <span class="rctl-info"><span class="rctl-name">DISPLAY</span><span class="rsel-val">VI</span></span>
+          </div>
+          <div class="rctl rsel" data-rsel="mode" style="grid-area:mode">
+            <button class="rsel-dial" type="button" aria-label="MODE" role="slider" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-valuetext="BST"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_det6_base.svg?v=1" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer knob-pointer" src="/aircraft/f4e/static/assets/standard/knob_sel_pointer.svg?v=4" alt="" draggable="false" aria-hidden="true" /></button>
+            <span class="rctl-info"><span class="rctl-name">MODE</span><span class="rsel-val">BST</span></span>
+          </div>
+          <div class="rctl rgain" style="grid-area:rgain">
+            <span class="rctl-name">RCVR GAIN</span>
+            <div class="rgain-row">
+              <span class="rgain-sub"><button class="rknob-dial rknob-sm" type="button" data-rax="gain_fine" aria-label="Receiver gain fine" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer knob-pointer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" aria-hidden="true" /></button><em>FINE</em></span>
+              <span class="rgain-sub"><button class="rknob-dial rknob-sm" type="button" data-rax="gain_coarse" aria-label="Receiver gain coarse" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer knob-pointer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" aria-hidden="true" /></button><em>COARSE</em></span>
+            </div>
+          </div>
+          <div class="rctl rsel" data-rsel="man_vc" style="grid-area:man_vc">
+            <button class="rsel-dial" type="button" aria-label="MAN Vc" role="slider" aria-valuemin="0" aria-valuemax="11" aria-valuenow="0" aria-valuetext="0"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_det12_base.svg?v=1" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer knob-pointer" src="/aircraft/f4e/static/assets/standard/knob_sel_pointer.svg?v=4" alt="" draggable="false" aria-hidden="true" /></button>
+            <span class="rctl-info"><span class="rctl-name">MAN Vc</span><span class="rsel-val">0</span></span>
+          </div>
+          </div>
+        </section>
+
+        <!-- Digital Scan Converter Group: centre pedestal, WSO main radar
+             display.  The CRT is a SQUARE 44 x 44 em tube.  Its picture comes
+             from the real rear-seat DSCG render target (ReShade DX11 capture
+             -> live PNG stream) drawn into #dscg-live; until a live frame
+             arrives (or with the live feed switched off) the tube shows the
+             one-line placeholder "WAITING FOR DCS F-4E…", never a schematic.
+             Controls are compressed into the band x 46..84 so the right of
+             the plate (x 81 .. 118) can carry the RWR scope:
+               * six continuous knobs (GRID/SCALE, CONTR/RNG, OFS/BRT) in a
+                 3-row x 2-column grid, one group = one dial size (8.8 em),
+                 boxes at x 47.2 / 58.2 and y 6.3 / 19.7 / 33.1;
+               * DSCG MODE selector at x 69.4, dial 9.6 em: the primary
+                 control (power + mode), so it stays larger than the six;
+               * HOJ (H) and TRACK (T) lamp badges stacked under MODE.
+             Right block: RWR block at x 81.2, 36 x 44 em: caption, square
+             35.4 em scope (live ALR-46 texture cropped to its 272 px scope
+             circle, reticle overlay, no extra knobs).  Design grid: 118 x 50. -->
+        <section class="panel" id="dscg-panel" aria-label="DSCG radar display">
+          <div class="pin">
+          <div class="sec-title">DSCG RADAR DISPLAY</div>
+          <span class="dscg-note" id="dscg-note">NO SIGNAL</span>
+          <div class="dscg-bezel" style="grid-area:bezel">
+            <div class="dscg-screen" id="dscg-screen" data-scope="off" data-track="srch" data-live="0">
+              <svg class="dscg-svg" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <g id="dscg-view">
+                  <g id="dscg-test" class="dscg-test">
+                    <g class="t10">
+                      <rect class="tb0" x="0" y="6.9" width="160" height="11.1" />
+                      <rect class="tb1" x="0" y="18.0" width="160" height="16.2" />
+                      <rect class="tb2" x="0" y="34.2" width="160" height="16.0" />
+                      <rect class="tb3" x="0" y="50.2" width="160" height="7.6" />
+                      <rect class="tb4" x="0" y="57.8" width="160" height="23.4" />
+                      <rect class="tb5" x="0" y="81.2" width="160" height="18.8" />
+                    </g>
+                    <g class="t25">
+                      <rect class="tbq" x="0" y="66.0" width="160" height="5.8" />
+                      <rect class="tb1" x="0" y="71.8" width="160" height="5.4" />
+                      <rect class="tb2" x="0" y="77.2" width="160" height="22.8" />
+                    </g>
+                  </g>
+                  <g id="dscg-b">
+                    <g id="dscg-clutter" class="dscg-clutter" transform="translate(80 0) scale(1.368 1) translate(-80 0)">
+                      <rect x="31.0" y="90.1" width="2.3" height="0.8" />
+                      <rect x="34.3" y="85.9" width="3.0" height="0.9" />
+                      <rect x="39.7" y="86.0" width="1.3" height="1.0" />
+                      <rect x="42.1" y="86.4" width="2.6" height="1.2" />
+                      <rect x="46.2" y="89.5" width="3.3" height="1.3" />
+                      <rect x="51.5" y="91.5" width="4.5" height="0.7" />
+                      <rect x="57.7" y="87.7" width="1.7" height="0.8" />
+                      <rect x="62.6" y="90.0" width="1.8" height="1.0" />
+                      <rect x="66.4" y="85.9" width="3.1" height="0.7" />
+                      <rect x="70.8" y="87.7" width="3.5" height="1.0" />
+                      <rect x="76.9" y="91.1" width="2.7" height="0.9" />
+                      <rect x="82.5" y="89.2" width="2.0" height="1.0" />
+                      <rect x="88.0" y="92.4" width="3.7" height="0.9" />
+                      <rect x="92.8" y="86.6" width="2.6" height="1.2" />
+                      <rect x="97.7" y="90.9" width="1.3" height="1.1" />
+                      <rect x="101.6" y="90.4" width="4.2" height="0.9" />
+                      <rect x="108.3" y="91.4" width="3.2" height="1.0" />
+                      <rect x="115.1" y="85.9" width="2.8" height="1.1" />
+                      <rect x="120.9" y="91.3" width="3.4" height="1.3" />
+                      <rect x="125.9" y="85.7" width="2.5" height="1.1" />
+                      <rect x="29.9" y="66.0" width="1.3" height="0.8" />
+                      <rect x="35.3" y="68.7" width="1.2" height="1.0" />
+                      <rect x="37.8" y="69.0" width="1.1" height="1.2" />
+                      <rect x="33.5" y="56.8" width="2.6" height="1.7" />
+                      <rect x="44.3" y="49.9" width="1.7" height="1.7" />
+                      <rect x="32.7" y="58.6" width="1.3" height="1.0" />
+                      <rect x="29.1" y="56.9" width="2.1" height="1.0" />
+                      <rect x="44.2" y="64.0" width="1.7" height="1.3" />
+                      <rect x="39.8" y="47.4" width="2.0" height="1.4" />
+                      <rect x="43.0" y="66.7" width="2.8" height="1.6" />
+                      <rect x="30.7" y="62.5" width="1.7" height="1.1" />
+                      <rect x="32.3" y="50.2" width="1.0" height="0.8" />
+                      <rect x="29.0" y="49.9" width="1.6" height="0.8" />
+                      <rect x="29.4" y="68.7" width="1.1" height="1.1" />
+                      <rect x="33.0" y="55.0" width="2.2" height="0.9" />
+                      <rect x="42.6" y="71.8" width="1.7" height="0.8" />
+                      <rect x="52.5" y="69.6" width="1.5" height="0.9" />
+                      <rect x="109.0" y="70.6" width="1.3" height="0.8" />
+                      <rect x="86.1" y="70.3" width="0.8" height="1.1" />
+                      <rect x="86.1" y="83.7" width="1.6" height="0.7" />
+                      <rect x="65.8" y="73.9" width="2.0" height="1.0" />
+                      <rect x="86.5" y="80.5" width="1.0" height="1.0" />
+                      <rect x="107.7" y="83.8" width="1.3" height="0.8" />
+                      <rect x="108.2" y="79.8" width="2.0" height="1.0" />
+                      <rect x="73.0" y="68.5" width="1.1" height="0.9" />
+                      <rect x="65.7" y="79.1" width="0.8" height="0.8" />
+                    </g>
+                    <g id="dscg-grid" class="dscg-grid">
+                      <line x1="16" y1="15.2" x2="144" y2="15.2" />
+                      <line x1="16" y1="36.8" x2="144" y2="36.8" />
+                      <line x1="16" y1="58.1" x2="144" y2="58.1" />
+                      <line x1="16" y1="81.4" x2="144" y2="81.4" />
+                      <line x1="38.4" y1="9.3" x2="38.4" y2="84.8" />
+                      <line x1="119.3" y1="9.3" x2="119.3" y2="84.8" />
+                      <line x1="80" y1="9.3" x2="80" y2="36.8" class="dscg-mid" />
+                      <line x1="80" y1="58.1" x2="80" y2="67" class="dscg-mid" />
+                    </g>
+                    <g id="dscg-horizon" class="dscg-horizon">
+                      <line id="dscg-horizon-l" x1="16" y1="50" x2="60" y2="50" />
+                      <line id="dscg-horizon-r" x1="99.4" y1="50" x2="143.8" y2="50" />
+                    </g>
+                  </g>
+                  <g id="dscg-ppi" class="dscg-ppig">
+                    <path class="dscg-arc" d="M 17.3 26.4 A 115.6 70.3 0 0 1 142.7 26.4" />
+                    <path class="dscg-arc" d="M 30.9 46.9 A 80.0 48.7 0 0 1 129.1 46.9" />
+                    <path class="dscg-arc" d="M 45.6 69.1 A 43.6 26.5 0 0 1 114.4 69.1" />
+                    <path class="dscg-arc" d="M 66.5 86.2 A 17.0 8.0 0 0 1 93.5 86.2" />
+                    <line class="dscg-vline" x1="17.3" y1="26.4" x2="57.0" y2="86.2" />
+                    <line class="dscg-vline" x1="142.7" y1="26.4" x2="103.0" y2="86.2" />
+                    <line class="dscg-sweep" x1="80" y1="0" x2="80" y2="89.5" />
+                    <line class="dscg-ppihz" x1="16" y1="50" x2="60" y2="50" />
+                    <line class="dscg-ppihz" x1="99.4" y1="50" x2="143.8" y2="50" />
+                    <g class="dscg-returns" transform="translate(80 0) scale(1.368 1) translate(-80 0)">
+                      <rect x="76.4" y="73.5" width="3.0" height="0.9" />
+                      <rect x="79.6" y="72.7" width="1.4" height="1.0" />
+                      <rect x="86.5" y="68.3" width="1.2" height="0.9" />
+                      <rect x="58.2" y="75.5" width="2.5" height="0.7" />
+                      <rect x="105.2" y="76.1" width="2.4" height="1.0" />
+                      <rect x="73.8" y="89.4" width="2.2" height="0.7" />
+                      <rect x="71.5" y="84.2" width="1.1" height="0.9" />
+                      <rect x="75.5" y="66.3" width="2.1" height="1.0" />
+                      <rect x="79.0" y="70.8" width="2.0" height="0.8" />
+                      <rect x="106.2" y="76.4" width="2.8" height="1.1" />
+                      <rect x="74.3" y="82.9" width="1.6" height="0.7" />
+                      <rect x="87.6" y="79.9" width="2.9" height="0.9" />
+                      <rect x="102.6" y="76.9" width="1.0" height="0.8" />
+                      <rect x="92.8" y="81.7" width="3.2" height="0.9" />
+                      <rect x="60.8" y="79.4" width="2.7" height="0.8" />
+                      <rect x="66.6" y="84.3" width="3.1" height="1.1" />
+                      <rect x="69.7" y="85.3" width="1.2" height="0.7" />
+                      <rect x="85.7" y="85.4" width="2.2" height="0.9" />
+                      <rect x="64.2" y="73.6" width="1.3" height="1.0" />
+                      <rect x="66.5" y="82.0" width="1.5" height="0.8" />
+                      <rect x="101.9" y="78.1" width="1.7" height="1.1" />
+                      <rect x="68.9" y="80.5" width="2.9" height="1.0" />
+                      <rect x="55.9" y="71.7" width="1.5" height="0.8" />
+                      <rect x="87.4" y="81.7" width="1.7" height="0.7" />
+                      <rect x="62.8" y="79.7" width="1.5" height="1.0" />
+                      <rect x="73.6" y="76.8" width="3.1" height="0.9" />
+                    </g>
+                  </g>
+                  <g id="dscg-scale" class="dscg-scale">
+                    <text x="38.4" y="6" text-anchor="middle">30</text>
+                    <text x="119.3" y="6" text-anchor="middle">30</text>
+                    <text x="38.4" y="97.5" text-anchor="middle">30</text>
+                    <text x="119.3" y="97.5" text-anchor="middle">30</text>
+                    <line x1="150" y1="15.2" x2="156" y2="15.2" />
+                    <line x1="152" y1="32.6" x2="156" y2="32.6" />
+                    <line x1="149" y1="50" x2="156" y2="50" />
+                    <line x1="152" y1="67.4" x2="156" y2="67.4" />
+                    <line x1="150" y1="84.8" x2="156" y2="84.8" />
+                    <text x="148" y="17.2" text-anchor="end">60</text>
+                    <text x="148" y="34.6" text-anchor="end">30</text>
+                    <text x="148" y="69.4" text-anchor="end">30</text>
+                    <text x="148" y="86.8" text-anchor="end">60</text>
+                  </g>
+                  <line id="dscg-elstrobe" class="dscg-elstrobe" x1="139" y1="0" x2="146" y2="0" />
+                  <g id="dscg-rangecur" class="dscg-rangecur">
+                    <line x1="16" y1="0" x2="144" y2="0" />
+                  </g>
+                  <g id="dscg-bsweep" class="dscg-bsweep">
+                    <line x1="0" y1="6" x2="0" y2="94" />
+                    <line x1="-2.6" y1="6" x2="2.6" y2="6" />
+                    <line x1="-2.6" y1="94" x2="2.6" y2="94" />
+                  </g>
+                  <g id="dscg-cursor" class="dscg-cursor">
+                    <line x1="-3.3" y1="-2.2" x2="-3.3" y2="2.2" />
+                    <line x1="3.3" y1="-2.2" x2="3.3" y2="2.2" />
+                  </g>
+                  <g id="dscg-acq" class="dscg-acq">
+                    <rect class="dscg-echo" x="-1.7" y="-2.3" width="3.4" height="4.6" />
+                    <polyline points="-4.3,-4.8 -6.6,-4.8 -6.6,-2.1" />
+                    <polyline points="4.3,-4.8 6.6,-4.8 6.6,-2.1" />
+                    <polyline points="-4.3,4.8 -6.6,4.8 -6.6,2.1" />
+                    <polyline points="4.3,4.8 6.6,4.8 6.6,2.1" />
+                  </g>
+                  <g id="dscg-track" class="dscg-track">
+                    <ellipse cx="0" cy="0" rx="23" ry="17" />
+                    <circle class="dscg-aim" cx="0" cy="0" r="1.4" />
+                    <line x1="-31" y1="0" x2="-20" y2="0" />
+                    <line x1="20" y1="0" x2="31" y2="0" />
+                    <rect class="dscg-echo" x="-1.7" y="-2.3" width="3.4" height="4.6" />
+                  </g>
+                  <text id="dscg-range" class="dscg-range" x="54" y="6.5" text-anchor="middle">50</text>
+                </g>
+              </svg>
+              <canvas id="dscg-live" class="dscg-live" width="384" height="384" aria-hidden="true"></canvas>
+              <div class="screen-placeholder" id="dscg-placeholder">WAITING FOR DCS F-4E…</div>
+            </div>
+          </div>
+          <div class="rctl rknob rknob-lg" style="grid-area:grid">
+            <span class="rctl-name">GRID</span>
+            <button class="rknob-dial" type="button" data-rax="grid" aria-label="GRID" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer knob-pointer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" aria-hidden="true" /></button>
+          </div>
+          <div class="rctl rknob rknob-lg" style="grid-area:scale">
+            <span class="rctl-name">SCALE</span>
+            <button class="rknob-dial" type="button" data-rax="scale" aria-label="SCALE" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer knob-pointer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" aria-hidden="true" /></button>
+          </div>
+          <div class="rctl rknob rknob-lg" style="grid-area:contrast">
+            <span class="rctl-name">CONTR</span>
+            <button class="rknob-dial" type="button" data-rax="contrast" aria-label="CONTR" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer knob-pointer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" aria-hidden="true" /></button>
+          </div>
+          <div class="rctl rknob rknob-lg" style="grid-area:cursor_rng">
+            <span class="rctl-name">RNG</span>
+            <button class="rknob-dial" type="button" data-rax="cursor_rng" aria-label="RNG" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer knob-pointer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" aria-hidden="true" /></button>
+          </div>
+          <div class="rctl rknob rknob-lg" style="grid-area:cursor_ofs">
+            <span class="rctl-name">OFS</span>
+            <button class="rknob-dial" type="button" data-rax="cursor_ofs" aria-label="OFS" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer knob-pointer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" aria-hidden="true" /></button>
+          </div>
+          <div class="rctl rknob rknob-lg" style="grid-area:brightness">
+            <span class="rctl-name">BRT</span>
+            <button class="rknob-dial" type="button" data-rax="brightness" aria-label="BRT" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer knob-pointer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" aria-hidden="true" /></button>
+          </div>
+          <div class="rctl rsel rsel-mode" data-rsel="screen_mode" style="grid-area:mode">
+            <button class="rsel-dial" type="button" aria-label="DSCG mode" role="slider" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-valuetext="OFF"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_det6_base.svg?v=1" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer knob-pointer" src="/aircraft/f4e/static/assets/standard/knob_sel_pointer.svg?v=4" alt="" draggable="false" aria-hidden="true" /></button>
+            <span class="rctl-info"><span class="rctl-name">DSCG MODE</span><span class="rsel-val">OFF</span></span>
+          </div>
+          <div class="dscg-lamps" style="grid-area:lamps">
+            <span class="lamp-badge" data-lamp="hoj"><i class="lamp-dot" aria-hidden="true"></i><b>H</b><em>HOJ</em></span>
+            <span class="lamp-badge" data-lamp="track"><i class="lamp-dot" aria-hidden="true"></i><b>T</b><em>TRK</em></span>
+          </div>
+          <!-- Radar warning receiver (AN/ALR-46 azimuth indicator): round
+               scope fed by the live ReShade symbol layer of the RWR target.
+               That layer carries the contacts, noise bars and read-outs only;
+               the dial face (rings / crosshair / tick ring) is drawn here on
+               top, matched to the cockpit instrument (glass = 1.0 unit).
+               Without a live frame the scope shows one line of placeholder
+               text instead of the dial (the glass is blank). -->
+          <div class="rwr-block" style="grid-area:rwr">
+            <div class="rwr-cap">
+              <span class="rwr-title">RWR</span>
+              <span class="rwr-note" id="rwr-note">NO SIGNAL</span>
+            </div>
+            <div class="rwr-bezel">
+              <div class="rwr-screen" id="rwr-screen" data-live="0">
+                <canvas id="rwr-live" class="rwr-live" width="272" height="272" aria-hidden="true"></canvas>
+                <svg class="rwr-reticle" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle class="rwr-ring" cx="50" cy="50" r="25.0" />
+                  <circle class="rwr-hub" cx="50" cy="50" r="7.8" />
+                  <g class="rwr-cross">
+                    <line x1="50" y1="0.5" x2="50" y2="99.5" />
+                    <line x1="0.5" y1="50" x2="99.5" y2="50" />
+                  </g>
+                  <g class="rwr-ticks">
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(0 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(15 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(30 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(45 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(60 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(75 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(90 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(105 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(120 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(135 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(150 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(165 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(180 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(195 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(210 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(225 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(240 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(255 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(270 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(285 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(300 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(315 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(330 50 50)" />
+                    <line x1="50" y1="0.5" x2="50" y2="8.0" transform="rotate(345 50 50)" />
+                  </g>
+                </svg>
+                <div class="screen-placeholder" id="rwr-placeholder">WAITING FOR LIVE FEED…</div>
+              </div>
+            </div>
+            <div class="rwr-sub">AN/ALR-46</div>
+          </div>
+          </div>
+        </section>
+
+        <!-- Weapon Delivery panel: ACTIVATE / TGT FIND / RANGE two-position
+             horizontal toggle switches, WSO right console forward section.
+             46 x 35 grid (compressed bottom-left cell: three tight rows).
+             Master metal_toggle artwork rotated 90 deg: the lever swings
+             left (OFF / NORM) or right (ON / HOLD / ×100). -->
+        <section class="panel wso-wd" id="wd-panel" aria-label="Weapon Delivery panel">
+          <div class="pin">
+          <div class="sec-title wd-title">WEAPON DELIVERY</div>
+          <div class="deliv-row" data-deliv="activate" style="grid-area:activate" role="group" aria-label="ARBCS activate">
+            <span class="deliv-name">ACTIVATE</span>
+            <span class="deliv-sw">
+              <span class="deliv-legend on" data-i="0">OFF</span>
+              <button class="deliv-lever gp-layered" type="button" data-gp-type="switch" data-gp-axis="horizontal" data-gp-state="left" aria-label="ACTIVATE" role="slider" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-valuetext="OFF"><img class="gp-svg-layer gp-layer-bg" src="/aircraft/f4e/static/assets/metal_toggle/h_base.svg?v=5" alt="" draggable="false" aria-hidden="true" /><span class="gp-layer-dynamic"><img class="gp-svg-layer gp-layer-shaft" data-gp-position="left" src="/aircraft/f4e/static/assets/metal_toggle/h_shaft-left.svg?v=5" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer gp-layer-shaft" data-gp-position="right" src="/aircraft/f4e/static/assets/metal_toggle/h_shaft-right.svg?v=5" alt="" draggable="false" aria-hidden="true" /></span></button>
+              <span class="deliv-legend" data-i="1">ON</span>
+            </span>
+          </div>
+          <div class="deliv-row" data-deliv="tgt_find" style="grid-area:tgt_find" role="group" aria-label="Target find mode">
+            <span class="deliv-name">TGT FIND</span>
+            <span class="deliv-sw">
+              <span class="deliv-legend on" data-i="0">NORM</span>
+              <button class="deliv-lever gp-layered" type="button" data-gp-type="switch" data-gp-axis="horizontal" data-gp-state="left" aria-label="TGT FIND" role="slider" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-valuetext="NORM"><img class="gp-svg-layer gp-layer-bg" src="/aircraft/f4e/static/assets/metal_toggle/h_base.svg?v=5" alt="" draggable="false" aria-hidden="true" /><span class="gp-layer-dynamic"><img class="gp-svg-layer gp-layer-shaft" data-gp-position="left" src="/aircraft/f4e/static/assets/metal_toggle/h_shaft-left.svg?v=5" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer gp-layer-shaft" data-gp-position="right" src="/aircraft/f4e/static/assets/metal_toggle/h_shaft-right.svg?v=5" alt="" draggable="false" aria-hidden="true" /></span></button>
+              <span class="deliv-legend" data-i="1">HOLD</span>
+            </span>
+          </div>
+          <div class="deliv-row" data-deliv="range" style="grid-area:range" role="group" aria-label="WRCS range multiplier">
+            <span class="deliv-name">RANGE</span>
+            <span class="deliv-sw">
+              <span class="deliv-legend on" data-i="0">NORM</span>
+              <button class="deliv-lever gp-layered" type="button" data-gp-type="switch" data-gp-axis="horizontal" data-gp-state="left" aria-label="RANGE" role="slider" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-valuetext="NORM"><img class="gp-svg-layer gp-layer-bg" src="/aircraft/f4e/static/assets/metal_toggle/h_base.svg?v=5" alt="" draggable="false" aria-hidden="true" /><span class="gp-layer-dynamic"><img class="gp-svg-layer gp-layer-shaft" data-gp-position="left" src="/aircraft/f4e/static/assets/metal_toggle/h_shaft-left.svg?v=5" alt="" draggable="false" aria-hidden="true" /><img class="gp-svg-layer gp-layer-shaft" data-gp-position="right" src="/aircraft/f4e/static/assets/metal_toggle/h_shaft-right.svg?v=5" alt="" draggable="false" aria-hidden="true" /></span></button>
+              <span class="deliv-legend" data-i="1">×100</span>
+            </span>
+          </div>
+          </div>
+        </section>
+
+        <!-- Weapon Release Computer Set (WRCS) panel, WSO right console
+             center section: six drum windows, each paired with its analog
+             knob.  Design grid 62.6 x 47.8, scaled up to fill the cell:
+             17.5 x 4.1 em windows (drum glass at 1.16x font), 11.5 em
+             knobs and 2.05 em legends in three evenly spaced rows. -->
+        <section class="panel wrcs" id="wrcs-panel" aria-label="Weapon Release Computer Set panel">
+          <div class="pin">
+          <div class="sec-title">WRCS</div>
+
+          <div class="gp-assembly asm win wrcs-win" data-field="ns" data-sign="1" style="grid-area:win_ns" role="group" aria-label="North/South distance">
+            <div class="drums"></div>
+            <div class="gp-strip lbl" style="--gp-x:0%;--gp-y:-88.3%;--fs:2.05"><span><span>DISTANCE</span></span></div>
+            <div class="gp-strip lbl" style="--gp-x:0%;--gp-y:88.3%;--fs:2.05"><span><span>FT X 100</span></span></div>
+          </div>
+          <div class="gp-assembly asm" style="grid-area:knob_ns">
+            <div class="knob" data-knob="ns" data-gp-type="encoder" data-gp-variant="linear" data-gp-id="wrcs_ns" data-gp-axis="vertical" role="slider" aria-label="N/S distance knob" tabindex="0">
+              <span class="knob-plate" aria-hidden="true"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" /></span>
+              <span class="knob-body" aria-hidden="true"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" /></span>
+            </div>
+          </div>
+
+          <div class="gp-assembly asm win wrcs-win" data-field="ew" data-sign="1" style="grid-area:win_ew" role="group" aria-label="East/West distance">
+            <div class="drums"></div>
+            <div class="gp-strip lbl" style="--gp-x:0%;--gp-y:-88.3%;--fs:2.05"><span><span>DISTANCE</span></span></div>
+            <div class="gp-strip lbl" style="--gp-x:0%;--gp-y:88.3%;--fs:2.05"><span><span>FT X 100</span></span></div>
+          </div>
+          <div class="gp-assembly asm" style="grid-area:knob_ew">
+            <div class="knob" data-knob="ew" data-gp-type="encoder" data-gp-variant="linear" data-gp-id="wrcs_ew" data-gp-axis="vertical" role="slider" aria-label="E/W distance knob" tabindex="0">
+              <span class="knob-plate" aria-hidden="true"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" /></span>
+              <span class="knob-body" aria-hidden="true"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" /></span>
+            </div>
+          </div>
+
+          <div class="gp-assembly asm win wrcs-win" data-field="alt" style="grid-area:win_alt" role="group" aria-label="Target altitude range">
+            <div class="drums"></div>
+            <div class="gp-strip lbl" style="--gp-x:0%;--gp-y:-88.3%;--fs:2.05"><span><span>ALT RANGE</span></span></div>
+            <div class="gp-strip lbl" style="--gp-x:0%;--gp-y:88.3%;--fs:2.05"><span><span>FT X 100</span></span></div>
+          </div>
+          <div class="gp-assembly asm" style="grid-area:knob_alt">
+            <div class="knob" data-knob="alt" data-gp-type="encoder" data-gp-variant="linear" data-gp-id="wrcs_alt" data-gp-axis="vertical" role="slider" aria-label="Altitude range knob" tabindex="0">
+              <span class="knob-plate" aria-hidden="true"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" /></span>
+              <span class="knob-body" aria-hidden="true"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" /></span>
+            </div>
+          </div>
+
+          <div class="gp-assembly asm win wrcs-win" data-field="adv" style="grid-area:win_adv" role="group" aria-label="Release advance">
+            <div class="drums"></div>
+            <div class="gp-strip lbl" style="--gp-x:0%;--gp-y:-88.3%;--fs:2.05"><span><span>ADVANCE</span></span></div>
+            <div class="gp-strip lbl" style="--gp-x:0%;--gp-y:88.3%;--fs:2.05"><span><span>MS</span></span></div>
+          </div>
+          <div class="gp-assembly asm" style="grid-area:knob_adv">
+            <div class="knob" data-knob="adv" data-gp-type="encoder" data-gp-variant="linear" data-gp-id="wrcs_adv" data-gp-axis="vertical" role="slider" aria-label="Release advance knob" tabindex="0">
+              <span class="knob-plate" aria-hidden="true"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" /></span>
+              <span class="knob-body" aria-hidden="true"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" /></span>
+            </div>
+          </div>
+
+          <div class="gp-assembly asm win wrcs-win" data-field="rng" style="grid-area:win_rng" role="group" aria-label="Release range">
+            <div class="drums"></div>
+            <div class="gp-strip lbl" style="--gp-x:0%;--gp-y:-88.3%;--fs:2.05"><span><span>RANGE</span></span></div>
+            <div class="gp-strip lbl" style="--gp-x:0%;--gp-y:88.3%;--fs:2.05"><span><span>FT X 10</span></span></div>
+          </div>
+          <div class="gp-assembly asm" style="grid-area:knob_rng">
+            <div class="knob" data-knob="rng" data-gp-type="encoder" data-gp-variant="linear" data-gp-id="wrcs_rng" data-gp-axis="vertical" role="slider" aria-label="Release range knob" tabindex="0">
+              <span class="knob-plate" aria-hidden="true"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" /></span>
+              <span class="knob-body" aria-hidden="true"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" /></span>
+            </div>
+          </div>
+
+          <div class="gp-assembly asm win wrcs-win" data-field="drag" style="grid-area:win_drag" role="group" aria-label="Drag coefficient">
+            <div class="drums"></div>
+            <div class="gp-strip lbl" style="--gp-x:0%;--gp-y:-88.3%;--fs:2.05"><span><span>DRAG</span></span></div>
+            <div class="gp-strip lbl" style="--gp-x:0%;--gp-y:88.3%;--fs:2.05"><span><span>COEFFICIENT</span></span></div>
+          </div>
+          <div class="gp-assembly asm" style="grid-area:knob_drag">
+            <div class="knob" data-knob="drag" data-gp-type="encoder" data-gp-variant="linear" data-gp-id="wrcs_drag" data-gp-axis="vertical" role="slider" aria-label="Drag coefficient knob" tabindex="0">
+              <span class="knob-plate" aria-hidden="true"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" /></span>
+              <span class="knob-body" aria-hidden="true"><img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" /></span>
+            </div>
+          </div>
+          </div>
+        </section>
+
+        <!-- Antenna Hand Control: WSO right console, forward section.
+             Spring-loaded slew stick (AZ / EL) sits inside a ring of
+             wrap-around keys: the two-stage trigger (half / full action),
+             Challenge (IFF) and Air-to-Air (exit CAGE) on the left, the
+             elevation UP / STOP / DN on the right.  Every key is an
+             irregular plate whose inner edge follows the stick well arc.
+             Design grid 46 x 38. -->
+        <section class="panel" id="hcu-panel" aria-label="Antenna Hand Control">
+          <div class="pin">
+          <div class="sec-title">ANTENNA HAND CONTROL</div>
+          <span class="hcu-deptitle hcu-deptitle-l"><span>TRIGGER</span></span>
+          <span class="hcu-deptitle hcu-deptitle-r"><span>ELEV</span></span>
+          <div class="hcu-pad" id="hcu-pad" role="group" aria-label="Antenna slew stick">
+            <span class="hcu-axis hcu-axis-n" aria-hidden="true">EL</span>
+            <span class="hcu-axis hcu-axis-s" aria-hidden="true">EL</span>
+            <span class="hcu-axis hcu-axis-w" aria-hidden="true">AZ</span>
+            <span class="hcu-axis hcu-axis-e" aria-hidden="true">AZ</span>
+            <button class="hcu-stick" type="button" aria-label="Slew antenna" tabindex="0"><i aria-hidden="true"></i></button>
+          </div>
+          <span class="hcu-caption"><span>SLEW · SPRING RETURN</span></span>
+          <div class="hcu-hint">
+            <span>DRAG TO SLEW</span>
+            <span>RELEASE CENTRES STICK</span>
+            <span>HOLD HALF TO LATCH</span>
+          </div>
+          <button class="hcu-hold hcu-half" type="button" data-hold="trigger" data-val="0.5" data-latch="1" aria-label="Trigger half action"><svg class="hcu-key-art" viewBox="0 0 190 61" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="kg-trigger-half" x1="0" y1="0" x2="0" y2="1"><stop class="k-stop-hi" offset="0"/><stop class="k-stop-mid" offset=".46"/><stop class="k-stop-lo" offset="1"/></linearGradient><linearGradient id="kr-trigger-half" x1="0" y1="0" x2="0" y2="1"><stop class="k-stop-rim1" offset="0" stop-opacity=".72"/><stop class="k-stop-rim1" offset=".3" stop-opacity="0"/><stop class="k-stop-rim2" offset=".72" stop-opacity="0"/><stop class="k-stop-rim2" offset="1" stop-opacity=".85"/></linearGradient><filter id="ks-trigger-half" x="-25%" y="-35%" width="150%" height="190%"><feGaussianBlur stdDeviation="3.2"/></filter></defs><path class="k-shadow" d="M0.0 6.4 Q0.0 0.0 6.4 0.0 L183.6 0.0 Q190.0 0.0 190.0 6.4 L190.0 18.3 Q190.0 20.5 187.9 21.4 L185.4 22.4 L178.6 25.6 L172.8 28.8 L167.6 32.0 L162.9 35.2 L158.7 38.4 L154.8 41.6 L151.3 44.8 L148.0 48.0 L145.0 51.2 L142.1 54.4 L139.5 57.6 L137.0 60.8 L136.7 61.2 Q136.5 61.5 136.1 61.5 L6.4 61.5 Q0.0 61.5 0.0 55.1 Z" transform="translate(0 3.2)" filter="url(#ks-trigger-half)"/><path class="k-wall" d="M0.0 6.4 Q0.0 0.0 6.4 0.0 L183.6 0.0 Q190.0 0.0 190.0 6.4 L190.0 18.3 Q190.0 20.5 187.9 21.4 L185.4 22.4 L178.6 25.6 L172.8 28.8 L167.6 32.0 L162.9 35.2 L158.7 38.4 L154.8 41.6 L151.3 44.8 L148.0 48.0 L145.0 51.2 L142.1 54.4 L139.5 57.6 L137.0 60.8 L136.7 61.2 Q136.5 61.5 136.1 61.5 L6.4 61.5 Q0.0 61.5 0.0 55.1 Z" transform="translate(0 2.2)"/><path class="k-face" d="M0.0 6.4 Q0.0 0.0 6.4 0.0 L183.6 0.0 Q190.0 0.0 190.0 6.4 L190.0 18.3 Q190.0 20.5 187.9 21.4 L185.4 22.4 L178.6 25.6 L172.8 28.8 L167.6 32.0 L162.9 35.2 L158.7 38.4 L154.8 41.6 L151.3 44.8 L148.0 48.0 L145.0 51.2 L142.1 54.4 L139.5 57.6 L137.0 60.8 L136.7 61.2 Q136.5 61.5 136.1 61.5 L6.4 61.5 Q0.0 61.5 0.0 55.1 Z" fill="url(#kg-trigger-half)"/><path class="k-rim" d="M0.0 6.4 Q0.0 0.0 6.4 0.0 L183.6 0.0 Q190.0 0.0 190.0 6.4 L190.0 18.3 Q190.0 20.5 187.9 21.4 L185.4 22.4 L178.6 25.6 L172.8 28.8 L167.6 32.0 L162.9 35.2 L158.7 38.4 L154.8 41.6 L151.3 44.8 L148.0 48.0 L145.0 51.2 L142.1 54.4 L139.5 57.6 L137.0 60.8 L136.7 61.2 Q136.5 61.5 136.1 61.5 L6.4 61.5 Q0.0 61.5 0.0 55.1 Z" fill="none" stroke="url(#kr-trigger-half)" stroke-width="1.6"/></svg><i class="latch-lamp" aria-hidden="true"></i><span>HALF ACTION</span></button>
+          <button class="hcu-hold hcu-full" type="button" data-hold="trigger" data-val="1" aria-label="Trigger full action"><svg class="hcu-key-art" viewBox="0 0 132 61" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="kg-trigger-full" x1="0" y1="0" x2="0" y2="1"><stop class="k-stop-hi" offset="0"/><stop class="k-stop-mid" offset=".46"/><stop class="k-stop-lo" offset="1"/></linearGradient><linearGradient id="kr-trigger-full" x1="0" y1="0" x2="0" y2="1"><stop class="k-stop-rim1" offset="0" stop-opacity=".72"/><stop class="k-stop-rim1" offset=".3" stop-opacity="0"/><stop class="k-stop-rim2" offset=".72" stop-opacity="0"/><stop class="k-stop-rim2" offset="1" stop-opacity=".85"/></linearGradient><filter id="ks-trigger-full" x="-25%" y="-35%" width="150%" height="190%"><feGaussianBlur stdDeviation="3.2"/></filter></defs><path class="k-shadow" d="M0.0 6.4 Q0.0 0.0 6.4 0.0 L130.7 0.0 Q132.4 0.0 131.5 1.4 L130.4 3.2 L128.6 6.4 L126.9 9.6 L125.3 12.8 L123.8 16.0 L122.4 19.2 L121.2 22.4 L120.0 25.6 L119.0 28.8 L118.0 32.0 L117.1 35.2 L116.4 38.4 L115.7 41.6 L115.1 44.8 L114.6 48.0 L114.2 51.2 L113.9 54.4 L113.7 57.6 L113.6 60.8 L113.5 61.2 Q113.5 61.5 113.2 61.5 L6.4 61.5 Q0.0 61.5 0.0 55.1 Z" transform="translate(0 3.2)" filter="url(#ks-trigger-full)"/><path class="k-wall" d="M0.0 6.4 Q0.0 0.0 6.4 0.0 L130.7 0.0 Q132.4 0.0 131.5 1.4 L130.4 3.2 L128.6 6.4 L126.9 9.6 L125.3 12.8 L123.8 16.0 L122.4 19.2 L121.2 22.4 L120.0 25.6 L119.0 28.8 L118.0 32.0 L117.1 35.2 L116.4 38.4 L115.7 41.6 L115.1 44.8 L114.6 48.0 L114.2 51.2 L113.9 54.4 L113.7 57.6 L113.6 60.8 L113.5 61.2 Q113.5 61.5 113.2 61.5 L6.4 61.5 Q0.0 61.5 0.0 55.1 Z" transform="translate(0 2.2)"/><path class="k-face" d="M0.0 6.4 Q0.0 0.0 6.4 0.0 L130.7 0.0 Q132.4 0.0 131.5 1.4 L130.4 3.2 L128.6 6.4 L126.9 9.6 L125.3 12.8 L123.8 16.0 L122.4 19.2 L121.2 22.4 L120.0 25.6 L119.0 28.8 L118.0 32.0 L117.1 35.2 L116.4 38.4 L115.7 41.6 L115.1 44.8 L114.6 48.0 L114.2 51.2 L113.9 54.4 L113.7 57.6 L113.6 60.8 L113.5 61.2 Q113.5 61.5 113.2 61.5 L6.4 61.5 Q0.0 61.5 0.0 55.1 Z" fill="url(#kg-trigger-full)"/><path class="k-rim" d="M0.0 6.4 Q0.0 0.0 6.4 0.0 L130.7 0.0 Q132.4 0.0 131.5 1.4 L130.4 3.2 L128.6 6.4 L126.9 9.6 L125.3 12.8 L123.8 16.0 L122.4 19.2 L121.2 22.4 L120.0 25.6 L119.0 28.8 L118.0 32.0 L117.1 35.2 L116.4 38.4 L115.7 41.6 L115.1 44.8 L114.6 48.0 L114.2 51.2 L113.9 54.4 L113.7 57.6 L113.6 60.8 L113.5 61.2 Q113.5 61.5 113.2 61.5 L6.4 61.5 Q0.0 61.5 0.0 55.1 Z" fill="none" stroke="url(#kr-trigger-full)" stroke-width="1.6"/></svg><span>FULL ACTION</span></button>
+          <button class="hcu-hold hcu-chal" type="button" data-hold="challenge" data-val="1" aria-label="Challenge (IFF interrogate)"><svg class="hcu-key-art" viewBox="0 0 132 61" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="kg-challenge-chal" x1="0" y1="0" x2="0" y2="1"><stop class="k-stop-hi" offset="0"/><stop class="k-stop-mid" offset=".46"/><stop class="k-stop-lo" offset="1"/></linearGradient><linearGradient id="kr-challenge-chal" x1="0" y1="0" x2="0" y2="1"><stop class="k-stop-rim1" offset="0" stop-opacity=".72"/><stop class="k-stop-rim1" offset=".3" stop-opacity="0"/><stop class="k-stop-rim2" offset=".72" stop-opacity="0"/><stop class="k-stop-rim2" offset="1" stop-opacity=".85"/></linearGradient><filter id="ks-challenge-chal" x="-25%" y="-35%" width="150%" height="190%"><feGaussianBlur stdDeviation="3.2"/></filter></defs><path class="k-shadow" d="M0.0 6.4 Q0.0 0.0 6.4 0.0 L112.1 0.0 Q113.5 0.0 113.6 1.4 L113.7 3.2 L113.9 6.4 L114.2 9.6 L114.5 12.8 L115.0 16.0 L115.6 19.2 L116.2 22.4 L117.0 25.6 L117.8 28.8 L118.7 32.0 L119.8 35.2 L120.9 38.4 L122.1 41.6 L123.5 44.8 L124.9 48.0 L126.5 51.2 L128.2 54.4 L130.0 57.6 L132.0 60.8 L132.2 61.2 Q132.4 61.5 132.0 61.5 L6.4 61.5 Q0.0 61.5 0.0 55.1 Z" transform="translate(0 3.2)" filter="url(#ks-challenge-chal)"/><path class="k-wall" d="M0.0 6.4 Q0.0 0.0 6.4 0.0 L112.1 0.0 Q113.5 0.0 113.6 1.4 L113.7 3.2 L113.9 6.4 L114.2 9.6 L114.5 12.8 L115.0 16.0 L115.6 19.2 L116.2 22.4 L117.0 25.6 L117.8 28.8 L118.7 32.0 L119.8 35.2 L120.9 38.4 L122.1 41.6 L123.5 44.8 L124.9 48.0 L126.5 51.2 L128.2 54.4 L130.0 57.6 L132.0 60.8 L132.2 61.2 Q132.4 61.5 132.0 61.5 L6.4 61.5 Q0.0 61.5 0.0 55.1 Z" transform="translate(0 2.2)"/><path class="k-face" d="M0.0 6.4 Q0.0 0.0 6.4 0.0 L112.1 0.0 Q113.5 0.0 113.6 1.4 L113.7 3.2 L113.9 6.4 L114.2 9.6 L114.5 12.8 L115.0 16.0 L115.6 19.2 L116.2 22.4 L117.0 25.6 L117.8 28.8 L118.7 32.0 L119.8 35.2 L120.9 38.4 L122.1 41.6 L123.5 44.8 L124.9 48.0 L126.5 51.2 L128.2 54.4 L130.0 57.6 L132.0 60.8 L132.2 61.2 Q132.4 61.5 132.0 61.5 L6.4 61.5 Q0.0 61.5 0.0 55.1 Z" fill="url(#kg-challenge-chal)"/><path class="k-rim" d="M0.0 6.4 Q0.0 0.0 6.4 0.0 L112.1 0.0 Q113.5 0.0 113.6 1.4 L113.7 3.2 L113.9 6.4 L114.2 9.6 L114.5 12.8 L115.0 16.0 L115.6 19.2 L116.2 22.4 L117.0 25.6 L117.8 28.8 L118.7 32.0 L119.8 35.2 L120.9 38.4 L122.1 41.6 L123.5 44.8 L124.9 48.0 L126.5 51.2 L128.2 54.4 L130.0 57.6 L132.0 60.8 L132.2 61.2 Q132.4 61.5 132.0 61.5 L6.4 61.5 Q0.0 61.5 0.0 55.1 Z" fill="none" stroke="url(#kr-challenge-chal)" stroke-width="1.6"/></svg><span>CHALLENGE · IFF</span></button>
+          <button class="hcu-hold hcu-a2a" type="button" data-hold="a2a" data-val="1" aria-label="Air to Air (exit CAGE)"><svg class="hcu-key-art" viewBox="0 0 190 62" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="kg-a2a-a2a" x1="0" y1="0" x2="0" y2="1"><stop class="k-stop-hi" offset="0"/><stop class="k-stop-mid" offset=".46"/><stop class="k-stop-lo" offset="1"/></linearGradient><linearGradient id="kr-a2a-a2a" x1="0" y1="0" x2="0" y2="1"><stop class="k-stop-rim1" offset="0" stop-opacity=".72"/><stop class="k-stop-rim1" offset=".3" stop-opacity="0"/><stop class="k-stop-rim2" offset=".72" stop-opacity="0"/><stop class="k-stop-rim2" offset="1" stop-opacity=".85"/></linearGradient><filter id="ks-a2a-a2a" x="-25%" y="-35%" width="150%" height="190%"><feGaussianBlur stdDeviation="3.2"/></filter></defs><path class="k-shadow" d="M0.0 6.4 Q0.0 0.0 6.4 0.0 L134.7 0.0 Q136.5 0.0 137.6 1.4 L138.9 3.2 L141.5 6.4 L144.3 9.6 L147.3 12.8 L150.6 16.0 L154.0 19.2 L157.8 22.4 L162.0 25.6 L166.5 28.8 L171.6 32.0 L177.3 35.2 L183.8 38.4 L187.2 39.8 Q190.0 41.0 190.0 44.0 L190.0 55.1 Q190.0 61.5 183.6 61.5 L6.4 61.5 Q0.0 61.5 0.0 55.1 Z" transform="translate(0 3.2)" filter="url(#ks-a2a-a2a)"/><path class="k-wall" d="M0.0 6.4 Q0.0 0.0 6.4 0.0 L134.7 0.0 Q136.5 0.0 137.6 1.4 L138.9 3.2 L141.5 6.4 L144.3 9.6 L147.3 12.8 L150.6 16.0 L154.0 19.2 L157.8 22.4 L162.0 25.6 L166.5 28.8 L171.6 32.0 L177.3 35.2 L183.8 38.4 L187.2 39.8 Q190.0 41.0 190.0 44.0 L190.0 55.1 Q190.0 61.5 183.6 61.5 L6.4 61.5 Q0.0 61.5 0.0 55.1 Z" transform="translate(0 2.2)"/><path class="k-face" d="M0.0 6.4 Q0.0 0.0 6.4 0.0 L134.7 0.0 Q136.5 0.0 137.6 1.4 L138.9 3.2 L141.5 6.4 L144.3 9.6 L147.3 12.8 L150.6 16.0 L154.0 19.2 L157.8 22.4 L162.0 25.6 L166.5 28.8 L171.6 32.0 L177.3 35.2 L183.8 38.4 L187.2 39.8 Q190.0 41.0 190.0 44.0 L190.0 55.1 Q190.0 61.5 183.6 61.5 L6.4 61.5 Q0.0 61.5 0.0 55.1 Z" fill="url(#kg-a2a-a2a)"/><path class="k-rim" d="M0.0 6.4 Q0.0 0.0 6.4 0.0 L134.7 0.0 Q136.5 0.0 137.6 1.4 L138.9 3.2 L141.5 6.4 L144.3 9.6 L147.3 12.8 L150.6 16.0 L154.0 19.2 L157.8 22.4 L162.0 25.6 L166.5 28.8 L171.6 32.0 L177.3 35.2 L183.8 38.4 L187.2 39.8 Q190.0 41.0 190.0 44.0 L190.0 55.1 Q190.0 61.5 183.6 61.5 L6.4 61.5 Q0.0 61.5 0.0 55.1 Z" fill="none" stroke="url(#kr-a2a-a2a)" stroke-width="1.6"/></svg><i class="lamp-dot" data-lamp="a2a" aria-hidden="true"></i><span>AIR TO AIR</span></button>
+          <button class="hcu-hold hcu-el-up" type="button" data-hold="elevation" data-val="1" aria-label="Elevation up"><svg class="hcu-key-art" viewBox="0 0 150 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="kg-elevation-up" x1="0" y1="0" x2="0" y2="1"><stop class="k-stop-hi" offset="0"/><stop class="k-stop-mid" offset=".46"/><stop class="k-stop-lo" offset="1"/></linearGradient><linearGradient id="kr-elevation-up" x1="0" y1="0" x2="0" y2="1"><stop class="k-stop-rim1" offset="0" stop-opacity=".72"/><stop class="k-stop-rim1" offset=".3" stop-opacity="0"/><stop class="k-stop-rim2" offset=".72" stop-opacity="0"/><stop class="k-stop-rim2" offset="1" stop-opacity=".85"/></linearGradient><filter id="ks-elevation-up" x="-25%" y="-35%" width="150%" height="190%"><feGaussianBlur stdDeviation="3.2"/></filter></defs><path class="k-shadow" d="M150.0 6.4 Q150.0 0.0 143.6 0.0 L6.4 0.0 Q0.0 0.0 0.0 6.4 L0.0 18.3 Q0.0 20.5 2.1 21.4 L4.6 22.4 L11.4 25.6 L17.2 28.8 L22.4 32.0 L27.1 35.2 L31.3 38.4 L35.2 41.6 L38.7 44.8 L42.0 48.0 L45.0 51.2 L47.9 54.4 L50.5 57.6 L53.0 60.8 L55.3 64.0 L57.4 67.2 L59.4 70.4 L61.3 73.6 L63.0 76.8 L64.6 80.0 L66.1 83.2 L67.5 86.4 L68.7 89.6 L69.9 92.8 L70.9 96.0 L71.9 99.2 L72.0 99.6 Q72.1 100.0 72.5 100.0 L143.6 100.0 Q150.0 100.0 150.0 93.6 Z" transform="translate(0 3.2)" filter="url(#ks-elevation-up)"/><path class="k-wall" d="M150.0 6.4 Q150.0 0.0 143.6 0.0 L6.4 0.0 Q0.0 0.0 0.0 6.4 L0.0 18.3 Q0.0 20.5 2.1 21.4 L4.6 22.4 L11.4 25.6 L17.2 28.8 L22.4 32.0 L27.1 35.2 L31.3 38.4 L35.2 41.6 L38.7 44.8 L42.0 48.0 L45.0 51.2 L47.9 54.4 L50.5 57.6 L53.0 60.8 L55.3 64.0 L57.4 67.2 L59.4 70.4 L61.3 73.6 L63.0 76.8 L64.6 80.0 L66.1 83.2 L67.5 86.4 L68.7 89.6 L69.9 92.8 L70.9 96.0 L71.9 99.2 L72.0 99.6 Q72.1 100.0 72.5 100.0 L143.6 100.0 Q150.0 100.0 150.0 93.6 Z" transform="translate(0 2.2)"/><path class="k-face" d="M150.0 6.4 Q150.0 0.0 143.6 0.0 L6.4 0.0 Q0.0 0.0 0.0 6.4 L0.0 18.3 Q0.0 20.5 2.1 21.4 L4.6 22.4 L11.4 25.6 L17.2 28.8 L22.4 32.0 L27.1 35.2 L31.3 38.4 L35.2 41.6 L38.7 44.8 L42.0 48.0 L45.0 51.2 L47.9 54.4 L50.5 57.6 L53.0 60.8 L55.3 64.0 L57.4 67.2 L59.4 70.4 L61.3 73.6 L63.0 76.8 L64.6 80.0 L66.1 83.2 L67.5 86.4 L68.7 89.6 L69.9 92.8 L70.9 96.0 L71.9 99.2 L72.0 99.6 Q72.1 100.0 72.5 100.0 L143.6 100.0 Q150.0 100.0 150.0 93.6 Z" fill="url(#kg-elevation-up)"/><path class="k-rim" d="M150.0 6.4 Q150.0 0.0 143.6 0.0 L6.4 0.0 Q0.0 0.0 0.0 6.4 L0.0 18.3 Q0.0 20.5 2.1 21.4 L4.6 22.4 L11.4 25.6 L17.2 28.8 L22.4 32.0 L27.1 35.2 L31.3 38.4 L35.2 41.6 L38.7 44.8 L42.0 48.0 L45.0 51.2 L47.9 54.4 L50.5 57.6 L53.0 60.8 L55.3 64.0 L57.4 67.2 L59.4 70.4 L61.3 73.6 L63.0 76.8 L64.6 80.0 L66.1 83.2 L67.5 86.4 L68.7 89.6 L69.9 92.8 L70.9 96.0 L71.9 99.2 L72.0 99.6 Q72.1 100.0 72.5 100.0 L143.6 100.0 Q150.0 100.0 150.0 93.6 Z" fill="none" stroke="url(#kr-elevation-up)" stroke-width="1.6"/></svg><span>UP</span></button>
+          <span class="hcu-el-mark" aria-hidden="true"><span>STOP</span></span>
+          <button class="hcu-hold hcu-el-dn" type="button" data-hold="elevation" data-val="-1" aria-label="Elevation down"><svg class="hcu-key-art" viewBox="0 0 150 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="kg-elevation-dn" x1="0" y1="0" x2="0" y2="1"><stop class="k-stop-hi" offset="0"/><stop class="k-stop-mid" offset=".46"/><stop class="k-stop-lo" offset="1"/></linearGradient><linearGradient id="kr-elevation-dn" x1="0" y1="0" x2="0" y2="1"><stop class="k-stop-rim1" offset="0" stop-opacity=".72"/><stop class="k-stop-rim1" offset=".3" stop-opacity="0"/><stop class="k-stop-rim2" offset=".72" stop-opacity="0"/><stop class="k-stop-rim2" offset="1" stop-opacity=".85"/></linearGradient><filter id="ks-elevation-dn" x="-25%" y="-35%" width="150%" height="190%"><feGaussianBlur stdDeviation="3.2"/></filter></defs><path class="k-shadow" d="M150.0 6.4 Q150.0 0.0 143.6 0.0 L73.6 0.0 Q72.1 0.0 71.7 1.4 L71.2 3.2 L70.2 6.4 L69.0 9.6 L67.8 12.8 L66.4 16.0 L65.0 19.2 L63.4 22.4 L61.7 25.6 L59.9 28.8 L57.9 32.0 L55.8 35.2 L53.6 38.4 L51.1 41.6 L48.6 44.8 L45.8 48.0 L42.8 51.2 L39.6 54.4 L36.1 57.6 L32.3 60.8 L28.2 64.0 L23.6 67.2 L18.6 70.4 L12.9 73.6 L6.4 76.8 L2.9 78.3 Q0.0 79.5 0.0 82.6 L0.0 93.6 Q0.0 100.0 6.4 100.0 L143.6 100.0 Q150.0 100.0 150.0 93.6 Z" transform="translate(0 3.2)" filter="url(#ks-elevation-dn)"/><path class="k-wall" d="M150.0 6.4 Q150.0 0.0 143.6 0.0 L73.6 0.0 Q72.1 0.0 71.7 1.4 L71.2 3.2 L70.2 6.4 L69.0 9.6 L67.8 12.8 L66.4 16.0 L65.0 19.2 L63.4 22.4 L61.7 25.6 L59.9 28.8 L57.9 32.0 L55.8 35.2 L53.6 38.4 L51.1 41.6 L48.6 44.8 L45.8 48.0 L42.8 51.2 L39.6 54.4 L36.1 57.6 L32.3 60.8 L28.2 64.0 L23.6 67.2 L18.6 70.4 L12.9 73.6 L6.4 76.8 L2.9 78.3 Q0.0 79.5 0.0 82.6 L0.0 93.6 Q0.0 100.0 6.4 100.0 L143.6 100.0 Q150.0 100.0 150.0 93.6 Z" transform="translate(0 2.2)"/><path class="k-face" d="M150.0 6.4 Q150.0 0.0 143.6 0.0 L73.6 0.0 Q72.1 0.0 71.7 1.4 L71.2 3.2 L70.2 6.4 L69.0 9.6 L67.8 12.8 L66.4 16.0 L65.0 19.2 L63.4 22.4 L61.7 25.6 L59.9 28.8 L57.9 32.0 L55.8 35.2 L53.6 38.4 L51.1 41.6 L48.6 44.8 L45.8 48.0 L42.8 51.2 L39.6 54.4 L36.1 57.6 L32.3 60.8 L28.2 64.0 L23.6 67.2 L18.6 70.4 L12.9 73.6 L6.4 76.8 L2.9 78.3 Q0.0 79.5 0.0 82.6 L0.0 93.6 Q0.0 100.0 6.4 100.0 L143.6 100.0 Q150.0 100.0 150.0 93.6 Z" fill="url(#kg-elevation-dn)"/><path class="k-rim" d="M150.0 6.4 Q150.0 0.0 143.6 0.0 L73.6 0.0 Q72.1 0.0 71.7 1.4 L71.2 3.2 L70.2 6.4 L69.0 9.6 L67.8 12.8 L66.4 16.0 L65.0 19.2 L63.4 22.4 L61.7 25.6 L59.9 28.8 L57.9 32.0 L55.8 35.2 L53.6 38.4 L51.1 41.6 L48.6 44.8 L45.8 48.0 L42.8 51.2 L39.6 54.4 L36.1 57.6 L32.3 60.8 L28.2 64.0 L23.6 67.2 L18.6 70.4 L12.9 73.6 L6.4 76.8 L2.9 78.3 Q0.0 79.5 0.0 82.6 L0.0 93.6 Q0.0 100.0 6.4 100.0 L143.6 100.0 Q150.0 100.0 150.0 93.6 Z" fill="none" stroke="url(#kr-elevation-dn)" stroke-width="1.6"/></svg><span>DN</span></button>
+          </div>
+        </section>
+    </div>
+  </template>
+
+  <template id="nav">
+    <div class="gp-panel stage nav-stage">
+        <!-- AN/ARN-118 TACAN control panel: WSO left console, aft section.
+             Channel knobs flank the TEST button and lamp, the X/Y selector is
+             the outer ring of the ones knob and the five-position function
+             selector fills the bottom band.  Volume is set in the cockpit, so
+             no VOL knob is drawn.  Design grid 35 x 48.6, same height as
+             the AN/ASN-46A on the right; they share nav.html. -->
+        <section class="panel" id="tacan-panel" aria-label="AN/ARN-118 TACAN control panel">
+          <div class="pin">
+          <div class="sec-title">TACAN CONTROL</div>
+        <div class="tcn-box tcn-cap" style="grid-area:2 / 4 / 3 / 16"><span>CHANNEL</span></div>
+        <div class="tcn-box" style="grid-area:4 / 4 / 5 / 16">
+          <div class="win tcn-window" role="group" aria-label="TACAN channel readout">
+            <span class="tcn-ch-num" id="tacan-channel">000</span>
+            <span class="tcn-ch-xy" id="tacan-xy-letter">X</span>
+          </div>
+        </div>
+        <div class="gp-assembly asm" style="grid-area:7 / 2 / 13 / 6;--h:8.2;--w:8.2">
+          <div class="knob" data-tknob="tens" data-gp-type="encoder" data-gp-variant="linear" data-gp-id="tacan_tens"
+               data-gp-axis="vertical" role="slider" aria-label="TACAN channel hundreds and tens"
+               aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" aria-valuetext="00" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_det13_base.svg?v=1" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_sel_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+          <div class="gp-strip lbl" style="--gp-x:0.00%;--gp-y:69.50%;--fs:1.4"><span><span>HUNDREDS<br>TENS</span></span></div>
+        </div>
+        <div class="gp-assembly asm" style="grid-area:7 / 12 / 13 / 18;--h:8.2;--w:8.2">
+          <div class="knob" data-tknob="ones" data-gp-type="encoder" data-gp-variant="linear" data-gp-id="tacan_ones"
+               data-gp-axis="vertical" role="slider" aria-label="TACAN channel ones"
+               aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" aria-valuetext="0" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_det10_base.svg?v=1" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_sel_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+          <div class="gp-strip lbl" style="--gp-x:0.00%;--gp-y:63.40%;--fs:1.5"><span><span>ONES</span></span></div>
+        </div>
+        <div class="tcn-box" style="grid-area:6 / 8 / 8 / 9"><span class="tcn-lamp" aria-hidden="true"></span></div>
+        <div class="tcn-box" style="grid-area:9 / 7 / 10 / 11">
+          <button class="tcn-test" type="button" aria-label="TACAN test" aria-pressed="false"></button>
+        </div>
+        <div class="tcn-box tcn-cap" style="grid-area:11 / 5 / 12 / 14"><span>TEST</span></div>
+        <div class="tcn-box tcn-xy" style="grid-area:14 / 13 / 15 / 17" role="group" aria-label="TACAN channel X or Y">
+          <button type="button" data-txy="0" aria-pressed="true">X</button>
+          <button type="button" data-txy="1" aria-pressed="false">Y</button>
+        </div>
+        <div class="gp-assembly asm" style="grid-area:16 / 3 / 18 / 10;--h:9.4;--w:9.4">
+          <div class="knob" data-tknob="mode" data-gp-type="encoder" data-gp-variant="linear" data-gp-id="tacan_mode"
+               data-gp-axis="vertical" role="slider" aria-label="TACAN function selector"
+               aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="OFF" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_det5_base.svg?v=1" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_sel_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+          <div class="gp-strip lbl" style="--gp-x:0.00%;--gp-y:-66.00%;--fs:1.42"><span><span>FUNCTION</span></span></div>
+        </div>
+        <div class="tcn-box tcn-modes" style="grid-area:17 / 15 / 19 / 19" role="group" aria-label="TACAN function detents">
+          <button class="tcn-mode" data-mode="0" type="button" aria-pressed="true">OFF</button>
+          <button class="tcn-mode" data-mode="1" type="button" aria-pressed="false">REC</button>
+          <button class="tcn-mode" data-mode="2" type="button" aria-pressed="false">T/R</button>
+          <button class="tcn-mode" data-mode="3" type="button" aria-pressed="false">A/A REC</button>
+          <button class="tcn-mode" data-mode="4" type="button" aria-pressed="false">A/A TR</button>
+        </div>
+          </div>
+        </section>
+
+        <!-- AN/ASN-46A Navigation Computer Control Panel - STANDARD skin,
+             minimal data-entry layout (64 x 48.6 em): the seven rotation
+             knobs, their seven drum windows with hemisphere flags and degree
+             marks, and the function selector.  Right console, aft section;
+             shares nav.html with the TACAN head on the left. -->
+        <section class="panel" id="nav-panel" aria-label="AN/ASN-46A Navigation Computer Control Panel">
+          <div class="pin">
+
+        <!-- encoder knobs: each knob spins its SVG layer by --knob-rot -->
+
+        <div class="gp-assembly asm" style="grid-area:2 / 7 / 5 / 11;--h:8;--w:8">
+          <div class="knob" data-knob="mag_var" data-press="1" role="slider"
+               data-gp-type="encoder" data-gp-variant="linear" data-gp-id="knob_mag_var" data-gp-axis="vertical"
+              
+               aria-label="Magnetic variation knob (push to turn)" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+        <div class="gp-strip lbl" style="--gp-x:-145.69%;--gp-y:66.88%;--fs:1.75"><span><span>VARIATION<br>FROM<br>DEG</span></span></div>
+        </div>
+
+        <div class="gp-assembly asm" style="grid-area:6 / 5 / 9 / 9;--h:8;--w:8">
+          <div class="knob" data-knob="wind_dir" role="slider"
+               data-gp-type="encoder" data-gp-variant="linear" data-gp-id="knob_wind_dir" data-gp-axis="vertical"
+              
+               aria-label="Wind direction knob" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+        </div>
+
+        <div class="gp-assembly asm" style="grid-area:10 / 5 / 13 / 9;--h:8;--w:8">
+          <div class="knob" data-knob="wind_mag" role="slider"
+               data-gp-type="encoder" data-gp-variant="linear" data-gp-id="knob_wind_mag" data-gp-axis="vertical"
+              
+               aria-label="Wind speed knob" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+        </div>
+
+        <div class="gp-assembly asm" style="grid-area:2 / 14 / 5 / 15;--h:8;--w:8">
+          <div class="knob" data-knob="pos_lat" data-press="1" role="slider"
+               data-gp-type="encoder" data-gp-variant="linear" data-gp-id="knob_pos_lat" data-gp-axis="vertical"
+              
+               aria-label="Position latitude knob (push to turn)" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+        <div class="gp-strip lbl" style="--gp-x:54.00%;--gp-y:47.50%;--fs:1.9" data-gp-text="stacked"><span><span>CP723B</span></span></div>
+        </div>
+
+        <div class="gp-assembly asm" style="grid-area:6 / 14 / 9 / 15;--h:8;--w:8">
+          <div class="knob" data-knob="pos_long" data-press="1" role="slider"
+               data-gp-type="encoder" data-gp-variant="linear" data-gp-id="knob_pos_long" data-gp-axis="vertical"
+              
+               aria-label="Position longitude knob (push to turn)" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+        </div>
+
+        <div class="gp-assembly asm" style="grid-area:10 / 14 / 13 / 15;--h:8;--w:8">
+          <div class="knob" data-knob="target_lat" role="slider"
+               data-gp-type="encoder" data-gp-variant="linear" data-gp-id="knob_target_lat" data-gp-axis="vertical"
+              
+               aria-label="Target latitude knob" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+        </div>
+
+        <div class="gp-assembly asm" style="grid-area:15 / 14 / 18 / 15;--h:8;--w:8">
+          <div class="knob" data-knob="target_long" role="slider"
+               data-gp-type="encoder" data-gp-variant="linear" data-gp-id="knob_target_long" data-gp-axis="vertical"
+              
+               aria-label="Target longitude knob" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+        </div>
+
+        <!-- drum windows: .win is the gp-assembly for its marks and title; each .drum is a relative dial -->
+
+        <div class="gp-assembly asm win win-east" style="grid-area:3 / 2 / 4 / 6;--flagx:3.25;--h:3.38;--w:13.59" data-wheel="mag_var" role="group" aria-label="Magnetic variation">
+          <span class="win-flag" data-flag="mag_var">EAST</span>
+          <div class="drums"></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:7.06%;--gp-y:-65.38%;--fs:1.5"><span><span><span class="win-mark deg">°</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:48.57%;--gp-y:-65.38%;--fs:1.5"><span><span><span class="win-mark deg">°</span></span></span></div>
+        </div>
+
+        <div class="gp-assembly asm win win-wind" style="grid-area:7 / 2 / 8 / 4;--h:3.38;--w:7.61" data-wheel="wind_dir" role="group" aria-label="Wind direction">
+          <div class="drums"></div>
+        <div class="gp-strip lbl" style="--gp-x:-68.40%;--gp-y:0.00%;--fs:1.9" data-gp-text="stacked"><span><span>WIND</span></span></div>
+        </div>
+
+        <div class="gp-assembly asm win win-wind" style="grid-area:11 / 2 / 12 / 4;--h:3.38;--w:7.61" data-wheel="wind_mag" role="group" aria-label="Wind speed">
+          <div class="drums"></div>
+        <div class="gp-strip lbl" style="--gp-x:0.00%;--gp-y:-127.22%;--fs:2.0"><span><span>KNOTS</span></span></div>
+        </div>
+
+        <div class="gp-assembly asm win win-lat" style="grid-area:3 / 12 / 4 / 13;--flagx:4.5;--h:3.38;--w:19.3" data-wheel="pos_lat" role="group" aria-label="Position latitude">
+          <span class="win-flag" data-flag="pos_lat">NORTH</span>
+          <div class="drums"></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:-24.51%;--gp-y:-68.05%;--fs:1.6"><span><span><span class="win-mark deg">°</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:-1.92%;--gp-y:-68.05%;--fs:1.6"><span><span><span class="win-mark min">′</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:24.51%;--gp-y:-68.05%;--fs:1.6"><span><span><span class="win-mark deg">°</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:47.15%;--gp-y:-68.05%;--fs:1.6"><span><span><span class="win-mark min">′</span></span></span></div>
+        <div class="gp-strip lbl" style="--gp-x:0.00%;--gp-y:158.28%;--fs:1.75"><span><span>LATITUDE<br>POSITION<br>LONGITUDE</span></span></div>
+        </div>
+
+        <div class="gp-assembly asm win win-lon" style="grid-area:7 / 10 / 8 / 13;--flagx:21.45;--dl:0.8;--dr:4.66;--h:3.38;--w:24.94" data-wheel="pos_long" role="group" aria-label="Position longitude">
+          <div class="drums"></div>
+          <span class="win-flag" data-flag="pos_long">E</span>
+        <div class="gp-strip win-mark-strip" style="--gp-x:0.82%;--gp-y:-71.60%;--fs:1.6"><span><span><span class="win-mark deg">°</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:33.60%;--gp-y:-71.60%;--fs:1.6"><span><span><span class="win-mark min">′</span></span></span></div>
+        </div>
+
+        <div class="gp-assembly asm win win-lat" style="grid-area:11 / 12 / 12 / 13;--flagx:4.5;--h:3.38;--w:19.3" data-wheel="target_lat" role="group" aria-label="Target latitude">
+          <span class="win-flag" data-flag="target_lat">NORTH</span>
+          <div class="drums"></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:-24.51%;--gp-y:-68.05%;--fs:1.6"><span><span><span class="win-mark deg">°</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:-1.92%;--gp-y:-68.05%;--fs:1.6"><span><span><span class="win-mark min">′</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:24.51%;--gp-y:-68.05%;--fs:1.6"><span><span><span class="win-mark deg">°</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:47.15%;--gp-y:-68.05%;--fs:1.6"><span><span><span class="win-mark min">′</span></span></span></div>
+        <div class="gp-strip lbl" style="--gp-x:0.00%;--gp-y:158.14%;--fs:1.75"><span><span>LATITUDE<br>TARGET<br>LONGITUDE</span></span></div>
+        </div>
+
+        <div class="gp-assembly asm win win-lon" style="grid-area:16 / 10 / 17 / 13;--flagx:21.45;--dl:0.8;--dr:4.66;--h:3.38;--w:24.94" data-wheel="target_long" role="group" aria-label="Target longitude">
+          <div class="drums"></div>
+          <span class="win-flag" data-flag="target_long">E</span>
+        <div class="gp-strip win-mark-strip" style="--gp-x:0.82%;--gp-y:-71.60%;--fs:1.6"><span><span><span class="win-mark deg">°</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:33.60%;--gp-y:-71.60%;--fs:1.6"><span><span><span class="win-mark min">′</span></span></span></div>
+        </div>
+
+        <!-- circular selector: dial + lever SVG layers; radial linked strip holds the detent labels -->
+
+        <div class="gp-assembly asm asm-selector" style="grid-area:14 / 3 / 19 / 8;--h:13.6;--w:13.6">
+          <div class="selector" id="function-selector" data-gp-type="selector" data-gp-id="function_selector"
+               data-gp-count="5" data-gp-variant="circular" data-gp-start="0" data-gp-sweep="360"
+               data-gp-stops="-90 -50 -14 26 82" role="slider" aria-label="Function selector"
+               aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="OFF" tabindex="0">
+            <img class="gp-svg-layer sel-dial" src="/aircraft/f4e/static/assets/standard/knob_sel_base.svg?v=1" alt="" draggable="false" aria-hidden="true" />
+            <div class="sel-lever" id="sel-lever" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_sel_pointer.svg?v=4" alt="" draggable="false" />
+            </div>
+          </div>
+          <div class="gp-strip sel-labels" data-gp-linked style="--gp-radius-mark:60cqmin">
+            <span><span><button class="sel-lbl" data-sel="0" type="button">OFF</button></span></span>
+            <span><span><button class="sel-lbl" data-sel="1" type="button">STBY</button></span></span>
+            <span><span><button class="sel-lbl" data-sel="2" type="button">TGT 1</button></span></span>
+            <span><span><button class="sel-lbl" data-sel="3" type="button">TGT 2</button></span></span>
+            <span><span><button class="sel-lbl" data-sel="4" type="button">RESET</button></span></span>
+          </div>
+        </div>
+          </div>
+        </section>
+    </div>
+  </template>
+
+  <!-- Direct entry: long-press (or focus + Enter on) a knob to type its value
+       instead of turning it.  Sits outside .page so it is not scaled by --u. -->
+  <div class="entry-backdrop" id="knob-entry" hidden>
+    <div class="entry-card" role="dialog" aria-modal="true" aria-labelledby="entry-title">
+      <div class="entry-head">
+        <div class="entry-heading">
+          <div class="entry-eyebrow">DIRECT ENTRY</div>
+          <div class="entry-title" id="entry-title">TARGET LATITUDE</div>
+        </div>
+        <button class="entry-x" id="entry-close" type="button" aria-label="Close">&#215;</button>
+      </div>
+      <div class="entry-now" id="entry-now">NOW 40°08′ NORTH</div>
+      <div class="entry-row">
+        <button class="entry-flag" id="entry-flag" type="button" aria-label="Hemisphere">N</button>
+        <input class="entry-input" id="entry-input" type="text" inputmode="decimal" autocomplete="off"
+               autocapitalize="off" spellcheck="false" maxlength="10" aria-label="New value" />
+      </div>
+      <div class="entry-preview" id="entry-preview" aria-live="polite"></div>
+      <div class="entry-keys" id="entry-keys" role="group" aria-label="Keypad">
+        <button type="button" data-key="1">1</button>
+        <button type="button" data-key="2">2</button>
+        <button type="button" data-key="3">3</button>
+        <button type="button" data-key="4">4</button>
+        <button type="button" data-key="5">5</button>
+        <button type="button" data-key="6">6</button>
+        <button type="button" data-key="7">7</button>
+        <button type="button" data-key="8">8</button>
+        <button type="button" data-key="9">9</button>
+        <button type="button" data-key="clear" class="entry-key-fn">C</button>
+        <button type="button" data-key="0">0</button>
+        <button type="button" data-key="back" class="entry-key-fn" aria-label="Backspace">DEL</button>
+      </div>
+      <div class="entry-actions">
+        <button class="entry-btn" id="entry-cancel" type="button">CANCEL</button>
+        <button class="entry-btn primary" id="entry-set" type="button">SET VALUE</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/shared/client.js?v=1"></script>
+  <script src="/aircraft/f4e/static/boot.js?v=1"></script>
+  <script type="module" src="/aircraft/f4e/static/radar.js?v=21"></script>
+  <script type="module" src="/aircraft/f4e/static/weapons.js?v=7"></script>
+</body>
+</html>

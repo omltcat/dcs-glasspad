@@ -1,0 +1,9 @@
+/*
+ * DCS GlassPad — F-4E Phantom II (WSO) frontend stylesheet entry.
+ * Kept free of html/body resets so it also loads cleanly in Panel Studio.
+ * Panel skins are imported in load order; the live pages and
+ * studio/pack.json both reference this single entry point.
+ */
+@import url("/aircraft/f4e/static/skins/standard.css?v=3");
+@import url("/aircraft/f4e/static/skins/weapons.css?v=3");
+@import url("/aircraft/f4e/static/skins/nav-grid.css?v=1");

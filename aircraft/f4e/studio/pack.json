@@ -1,0 +1,30 @@
+{
+  "name": "F-4E Phantom II (WSO)",
+  "kind": "aircraft",
+  "stylesheets": [
+    "/aircraft/f4e/static/styles.css"
+  ],
+  "templates": "/aircraft/f4e/static/index.html",
+  "backdrop": {
+    "color": "#0b0d10",
+    "texture": false
+  },
+  "panels": [
+    {
+      "id": "wso",
+      "title": "F-4E • WSO Panels",
+      "tabLabel": "WSO PANELS",
+      "template": "wso",
+      "aspect": "1440 / 900",
+      "hint": "Radar set control, DSCG display, WRCS, weapon delivery and antenna hand control."
+    },
+    {
+      "id": "nav",
+      "title": "F-4E • Navigation Computer",
+      "tabLabel": "NAV COMPUTER",
+      "template": "nav",
+      "aspect": "1440 / 900",
+      "hint": "AN/ARN-118 TACAN control head and AN/ASN-46A navigation computer."
+    }
+  ]
+}

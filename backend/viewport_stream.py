@@ -16,7 +16,7 @@ import time
 import zlib
 from pathlib import Path
 
-from fastapi import WebSocket
+from fastapi import WebSocket, WebSocketDisconnect
 
 from backend.aircraft_base import AircraftModule
 from backend.config import DEFAULT_LIVE_FEED_FPS, RuntimeSettings
@@ -144,8 +144,8 @@ class ViewportStreamer:
         self._clients: dict[WebSocket, tuple[str, str]] = {}
         self._last_bgra: dict[tuple[str, str], bytes] = {}
         self._last_png: dict[tuple[str, str], bytes] = {}
-        self._available: bool = False
-        self._reason: str = ""
+        self._subscriptions = {}
+        self._channel_status = {}
         self._status: str = "idle" if self._enabled else "disabled"
 
         self._task: asyncio.Task[None] | None = None
@@ -191,13 +191,11 @@ class ViewportStreamer:
         self._enabled = new_val
         if not new_val:
             self._status = "disabled"
-            self._available = False
-            self._reason = "Live feed disabled"
+            self._channel_status.clear()
             self._last_bgra.clear()
             self._last_png.clear()
         else:
             self._status = "idle"
-            self._reason = ""
         self._signal_wake()
 
     def refresh_config(self, saved_games_dir: Path | None = None) -> None:
@@ -230,6 +228,7 @@ class ViewportStreamer:
             except asyncio.CancelledError:
                 pass
             self._task = None
+        self._release_unused(set())
         self._loop = None
 
     def _normalize_channel(self, aircraft_id: str, channel: str | None) -> str | None:
@@ -247,25 +246,16 @@ class ViewportStreamer:
         target_ch = self._normalize_channel(aircraft_id, channel)
         if target_ch is None:
             return
-        self._clients[ws] = (aircraft_id, target_ch)
+        key = (aircraft_id, target_ch)
+        self._clients[ws] = key
+        available, reason = self._channel_status.get(key, (False, "Waiting for frame"))
         try:
-            await ws.send_json(
-                {
-                    "type": "stream_status",
-                    "available": bool(self._enabled and self._available),
-                    "reason": self._reason if self._enabled else "Live feed disabled",
-                }
-            )
-            cached = (
-                self._last_png.get((aircraft_id, target_ch))
-                if (self._enabled and self._available)
-                else None
-            )
-            if cached:
-                await ws.send_bytes(cached)
-        except Exception:
+            await ws.send_json({"type": "stream_status", "available": self._enabled and available,
+                                "reason": reason if self._enabled else "Live feed disabled"})
+            if self._enabled and available and self._clients.get(ws) == key and key in self._last_png:
+                await ws.send_bytes(self._last_png[key])
+        except (WebSocketDisconnect, OSError, RuntimeError):
             self._clients.pop(ws, None)
-            return
         self._signal_wake()
 
     async def set_client_channel(self, ws: WebSocket, channel: str) -> None:
@@ -277,23 +267,12 @@ class ViewportStreamer:
         mod = self._modules.get(aircraft_id)
         if mod is None or channel not in mod.metadata.channels:
             return
-        self._clients[ws] = (aircraft_id, channel)
-        cached = (
-            self._last_png.get((aircraft_id, channel))
-            if (self._enabled and self._available)
-            else None
-        )
-        if cached:
-            try:
-                await ws.send_bytes(cached)
-            except Exception:
-                self._clients.pop(ws, None)
-                return
-        self._signal_wake()
+        await self.add_client(ws, aircraft_id, channel)
 
     def remove_client(self, ws: WebSocket) -> None:
         """Unregister a disconnected stream WebSocket client."""
         self._clients.pop(ws, None)
+        self._signal_wake()
 
     def _resolve_viewports(self, aircraft_id: str, client_w: int, client_h: int) -> dict[str, ViewportRect]:
         """Load and cache exported viewport rectangles for ``aircraft_id``."""
@@ -410,6 +389,26 @@ class ViewportStreamer:
             return "unavailable", "Exported viewport crop was empty", {}
         return "streaming", "", frames
 
+    def _binding(self, key):
+        """Direct channels never fall back to capturing a desktop rectangle."""
+        return self._modules[key[0]].metadata.reshade.get(key[1])
+
+    @staticmethod
+    def _subscribe(binding):
+        """Import the Windows reader only for modules requesting it."""
+        from backend.reshade import capture
+        return capture.subscribe_candidates(binding.candidates, binding.validate,
+                                            stale_ms=binding.stale_ms)
+
+    def _release_unused(self, active):
+        """Only the event loop owns persistent subscriptions and frame caches."""
+        for key in set(self._subscriptions) - active:
+            self._subscriptions.pop(key).close()
+        for key in set(self._channel_status) - active:
+            self._channel_status.pop(key, None)
+            self._last_bgra.pop(key, None)
+            self._last_png.pop(key, None)
+
     def capture_snapshot_png(self, aircraft_id: str, channel: str) -> bytes | None:
         """Capture and return a single fresh PNG snapshot for ``(aircraft_id, channel)``."""
         if not self._enabled:
@@ -418,6 +417,23 @@ class ViewportStreamer:
         if mod is None or channel not in mod.metadata.channels:
             return None
         key = (aircraft_id, channel)
+        binding = self._binding(key)
+        if binding:
+            sub = self._subscriptions.get(key)
+            if sub:
+                image = sub.latest()[1]
+                return image.png() if image else None
+            try:
+                with self._subscribe(binding) as temporary:
+                    deadline = time.monotonic() + 1
+                    while time.monotonic() < deadline:
+                        image = temporary.latest()[1]
+                        if image:
+                            return image.png()
+                        time.sleep(.02)
+            except (OSError, ValueError, ImportError):
+                pass
+            return None
         status, _reason, frames = self._capture_targets_once(
             {key}, force_encode=True, update_cache=False
         )
@@ -425,28 +441,61 @@ class ViewportStreamer:
             return None
         return frames.get(key)
 
-    async def _broadcast_status(self, available: bool, reason: str) -> None:
-        """Send a ``stream_status`` JSON notification to all connected stream clients."""
+    async def _broadcast_status(self, key, available: bool, reason: str) -> None:
+        """Send a ``stream_status`` JSON notification to viewers of one channel."""
         payload = {"type": "stream_status", "available": available, "reason": reason}
-        for ws in list(self._clients.keys()):
+        for ws, selected in list(self._clients.items()):
+            if selected != key or self._clients.get(ws) != key:
+                continue
             try:
                 await ws.send_json(payload)
-            except Exception:
+            except (WebSocketDisconnect, OSError, RuntimeError):
                 self._clients.pop(ws, None)
 
     async def _broadcast_frame(self, key: tuple[str, str], png: bytes) -> None:
         """Send a binary PNG frame to all stream clients viewing ``key``."""
         targets = [ws for ws, client_key in list(self._clients.items()) if client_key == key]
         for ws in targets:
+            if self._clients.get(ws) != key:
+                continue
             try:
                 await ws.send_bytes(png)
-            except Exception:
+            except (WebSocketDisconnect, OSError, RuntimeError):
                 self._clients.pop(ws, None)
+
+    async def _capture_active(self, active):
+        """Return per-channel availability and changed PNGs, sharing each source."""
+        screen = {key for key in active if not self._binding(key)}
+        results = {}
+        if screen:
+            try:
+                _, reason, frames = await asyncio.to_thread(self._capture_targets_once, screen)
+            except Exception:
+                logger.exception("Viewport capture failed")
+                reason, frames = "Screen capture failed", {}
+            for key in screen:
+                results[key] = (key in frames, "" if key in frames else reason or "Viewport unavailable", frames.get(key))
+        for key in active - screen:
+            try:
+                if key not in self._subscriptions:
+                    self._subscriptions[key] = self._subscribe(self._binding(key))
+                status, image = self._subscriptions[key].latest()
+                png = None
+                if image and self._last_bgra.get(key) != image.bgra:
+                    png = await asyncio.to_thread(image.png)
+                    self._last_bgra[key], self._last_png[key] = image.bgra, png
+                results[key] = (image is not None, "" if image else status, png)
+            except Exception:
+                if key not in self._channel_status:
+                    logger.exception("Direct channel unavailable: %s", key)
+                results[key] = (False, "Direct capture unavailable", None)
+        return results
 
     async def _run_loop(self) -> None:
         """Sleep when idle and capture/push changed viewport PNG frames at target FPS."""
         assert self._wake_event is not None
         while not self._stopped:
+            self._release_unused(set(self._clients.values()) if self._enabled else set())
             if not self._enabled or not self._clients:
                 self._status = "idle" if self._enabled else "disabled"
                 self._wake_event.clear()
@@ -455,26 +504,25 @@ class ViewportStreamer:
 
             t0 = time.monotonic()
             active_targets = set(self._clients.values())
-            status, reason, frames = await asyncio.to_thread(
-                self._capture_targets_once, active_targets
-            )
-
-            now_available = status == "streaming"
-            was_available = self._available
-            self._status = status
-            self._available = now_available
-            self._reason = reason
-
-            if was_available != now_available:
-                await self._broadcast_status(now_available, reason)
-
-            if now_available:
-                for key, png in frames.items():
-                    payload = png if png is not None else (
-                        self._last_png.get(key) if not was_available else None
-                    )
-                    if payload is not None:
-                        await self._broadcast_frame(key, payload)
+            results = await self._capture_active(active_targets)
+            if not self._enabled:
+                self._last_png.clear()
+                self._last_bgra.clear()
+                continue
+            self._status = "streaming" if any(row[0] for row in results.values()) else "unavailable"
+            for key, (available, reason, png) in results.items():
+                if not available:
+                    self._last_png.pop(key, None)
+                    self._last_bgra.pop(key, None)
+                previous = self._channel_status.get(key)
+                if previous != (available, reason):
+                    self._channel_status[key] = (available, reason)
+                    await self._broadcast_status(key, available, reason)
+                    if available and png is None:
+                        png = self._last_png.get(key)
+                if available and png:
+                    self._last_png[key] = png
+                    await self._broadcast_frame(key, png)
 
             elapsed = time.monotonic() - t0
             interval = 1.0 / self._fps
@@ -482,5 +530,5 @@ class ViewportStreamer:
             self._wake_event.clear()
             try:
                 await asyncio.wait_for(self._wake_event.wait(), timeout=sleep_sec)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 pass

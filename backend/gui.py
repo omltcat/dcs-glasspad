@@ -42,11 +42,13 @@ from backend.dcs_manager import (
     DcsInstallStatus,
     apply_export_mode,
     apply_vdd_graphics_options,
+    capture_folders,
     detect_dcs_install_dirs,
     detect_saved_games_dirs,
     inspect_dcs_status,
     install_display_export,
     is_vdd_display_export_installed,
+    prepare_reshade,
     restore_vdd_graphics_options,
     uninstall_all,
     uninstall_display_export,
@@ -260,7 +262,8 @@ class GlassPadLauncherApp:
         self.server = ServerController(
             self.settings,
             active_aircraft=self._selected_aircraft_id,
-            live_feed=self.prefs.use_virtual_display and self.prefs.live_feed,
+            live_feed=self.prefs.live_feed
+            and (self._native_capture() or self.prefs.use_virtual_display),
         )
 
         self._dcs_candidates: list[Path] = []
@@ -559,8 +562,17 @@ class GlassPadLauncherApp:
         self.btn_vdd_remove = ttk.Button(vdd_btns, command=self._on_remove_vdd)
         self.btn_vdd_remove.grid(row=0, column=1, sticky="e", padx=(self._px(6), 0))
 
+        rs = ttk.Frame(self.frm_setup)
+        rs.grid(row=9, column=0, columnspan=3, sticky="ew", pady=(0, gap))
+        rs.columnconfigure(0, weight=1)
+        ttk.Label(rs, text="ReShade · DX11").grid(row=0, column=0, sticky="w")
+        self.rs_add = ttk.Button(rs, command=lambda: self._reshade(True))
+        self.rs_add.grid(row=0, column=1)
+        self.rs_remove = ttk.Button(rs, command=lambda: self._reshade(False))
+        self.rs_remove.grid(row=0, column=2, padx=(gap, 0))
+
         btn_row = ttk.Frame(self.frm_setup)
-        btn_row.grid(row=9, column=0, columnspan=3, sticky="ew")
+        btn_row.grid(row=10, column=0, columnspan=3, sticky="ew")
         btn_row.columnconfigure(2, weight=1)
 
         self.btn_apply = ttk.Button(btn_row, style="Accent.TButton", command=self._on_apply_mode)
@@ -733,6 +745,8 @@ class GlassPadLauncherApp:
         self.chk_live_feed.configure(text=self._t("chk_live_feed"))
         self.btn_apply.configure(text=self._t("btn_apply"))
         self.btn_refresh.configure(text=self._t("btn_refresh"))
+        self.rs_add.configure(text=self._t("rs_add"))
+        self.rs_remove.configure(text=self._t("rs_remove"))
         self.btn_uninstall.configure(text=self._t("btn_uninstall"))
 
         self._update_detected_label()
@@ -763,24 +777,42 @@ class GlassPadLauncherApp:
         self._persist_prefs()
         self._update_vdd_widgets()
 
+    def _native_capture(self) -> bool:
+        """True when the selected aircraft reads cockpit textures via ReShade."""
+        meta = get_aircraft(self._selected_aircraft_id).metadata
+        return bool(getattr(meta, "reshade", None))
+
     def _effective_live_feed(self) -> bool:
-        """True only when Display Export, Virtual Display, and Live Feed are all active."""
+        """True when Live Feed is requested and its capture source is usable.
+
+        Aircraft with native (ReShade DX11) capture need neither Display Export
+        nor a Virtual Display for the live feed.
+        """
+        if not bool(self.var_live_feed.get()):
+            return False
+        if self._native_capture():
+            return True
         return (
             self.var_selected_mode.get() == "display_export"
             and bool(self.var_use_vdd.get())
-            and bool(self.var_live_feed.get())
         )
 
     def _update_vdd_widgets(self) -> None:
         """Refresh Virtual Display panel visibility, status text, and toggle caption."""
         show_vdd = (
             self.var_selected_mode.get() == "display_export"
+            or self._native_capture()
             or (self._vdd_status is not None and self._vdd_status.driver_installed)
         )
         live_feed_allowed = (
-            self.var_selected_mode.get() == "display_export"
-            and bool(self.var_use_vdd.get())
-            and not self._busy
+            not self._busy
+            and (
+                self._native_capture()
+                or (
+                    self.var_selected_mode.get() == "display_export"
+                    and bool(self.var_use_vdd.get())
+                )
+            )
         )
         self.chk_live_feed.configure(state="normal" if live_feed_allowed else "disabled")
         self.server.set_live_feed(self._effective_live_feed())
@@ -1021,7 +1053,10 @@ class GlassPadLauncherApp:
         """Enable or disable setup action buttons while a file operation runs."""
         self._busy = busy
         state = "disabled" if busy else "normal"
-        for btn in (self.btn_apply, self.btn_refresh, self.btn_uninstall, self.btn_browse_sg, self.btn_browse_dcs):
+        for btn in (
+            self.rs_add, self.rs_remove, self.btn_apply, self.btn_refresh,
+            self.btn_uninstall, self.btn_browse_sg, self.btn_browse_dcs,
+        ):
             btn.configure(state=state)
         if hasattr(self, "btn_vdd_toggle"):
             self._update_vdd_widgets()
@@ -1062,6 +1097,31 @@ class GlassPadLauncherApp:
         elif done_msg:
             logger.info("%s", done_msg)
             messagebox.showinfo(self._t("dlg_ok_title"), done_msg, parent=self.root)
+
+    def _reshade(self, install: bool) -> None:
+        """Ask about the exact file list before handing work to the background thread.
+
+        Args:
+            install: True for installation, False for receipt-based removal.
+        """
+        if self._busy:
+            return
+        title = self._t("rs_add" if install else "rs_remove")
+        try:
+            root = Path(self.var_dcs_dir.get().strip())
+            folders = capture_folders(root, install)
+            binary = None
+            if len(folders) > 1:
+                choice = messagebox.askyesnocancel(title, self._t("rs_choose"), parent=self.root)
+                if choice is None:
+                    return
+                binary = "bin" if choice else "bin-mt"
+            preview, work = prepare_reshade(root, install, binary=binary, lang=self.lang)
+        except (ValueError, OSError, RuntimeError) as exc:
+            messagebox.showerror(title, str(exc), parent=self.root)
+            return
+        if messagebox.askyesno(title, self._t("rs_confirm") + "\n\n" + preview, parent=self.root):
+            self._run_background_action(work, self._t("rs_done"))
 
     def _on_apply_mode(self) -> None:
         """Validate paths and apply the selected export/highlight mode."""

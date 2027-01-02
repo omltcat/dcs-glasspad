@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="standard">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="theme-color" content="#11141a" />
+  <meta name="apple-mobile-web-app-title" content="DCS GlassPad" />
+  <title>DCS GlassPad — F-4E WSO Console</title>
+  <link rel="icon" type="image/svg+xml" href="/static/icons/logo.svg?v=4" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png?v=4" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png?v=3" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="stylesheet" href="/static/shared/base.css?v=1" />
+  <link rel="stylesheet" href="/static/shared/primitives.css?v=1" />
+  <link rel="stylesheet" href="/aircraft/f4e/static/styles.css?v=3" />
+</head>
+<body>
+  <div class="gp-shell page wso navpage">
+    <header class="gp-topbar top-bar">
+      <div class="gp-status-pill status-pill" id="conn-status">
+        <span class="status-dot" id="conn-dot"></span>
+        <span id="conn-label">CONNECTING</span>
+      </div>
+      <nav class="page-tabs" aria-label="Console pages">
+        <a class="page-tab" href="/aircraft/f4e/">WSO PANELS</a>
+        <a class="page-tab active" href="/aircraft/f4e/static/nav.html" aria-current="page">NAV COMPUTER</a>
+      </nav>
+      <div class="title-chip"><span class="tc-full">F-4E PHANTOM II · WSO</span><span class="tc-short">F-4E WSO</span></div>
+    </header>
+    <main class="gp-stage" id="nav-stage"></main>
+  </div>
+
+  <template id="nav">
+    <div class="gp-panel stage nav-stage">
+        <!-- AN/ARN-118 TACAN control panel: WSO left console, aft section.
+             Channel knobs flank the TEST button and lamp, the X/Y selector is
+             the outer ring of the ones knob and the five-position function
+             selector fills the bottom band.  Volume is set in the cockpit, so
+             no VOL knob is drawn.  Design grid 35 x 48.6, same height as
+             the AN/ASN-46A on the right; they share nav.html. -->
+        <section class="panel" id="tacan-panel" aria-label="AN/ARN-118 TACAN control panel">
+          <div class="pin">
+          <div class="sec-title">TACAN CONTROL</div>
+        <div class="tcn-box tcn-cap" style="grid-area:2 / 4 / 3 / 16"><span>CHANNEL</span></div>
+        <div class="tcn-box" style="grid-area:4 / 4 / 5 / 16">
+          <div class="win tcn-window" role="group" aria-label="TACAN channel readout">
+            <span class="tcn-ch-num" id="tacan-channel">000</span>
+            <span class="tcn-ch-xy" id="tacan-xy-letter">X</span>
+          </div>
+        </div>
+        <div class="gp-assembly asm" style="grid-area:7 / 2 / 13 / 6;--h:8.2;--w:8.2">
+          <div class="knob" data-tknob="tens" data-gp-type="encoder" data-gp-variant="linear" data-gp-id="tacan_tens"
+               data-gp-axis="vertical" role="slider" aria-label="TACAN channel hundreds and tens"
+               aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" aria-valuetext="00" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_det13_base.svg?v=1" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_sel_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+          <div class="gp-strip lbl" style="--gp-x:0.00%;--gp-y:69.50%;--fs:1.4"><span><span>HUNDREDS<br>TENS</span></span></div>
+        </div>
+        <div class="gp-assembly asm" style="grid-area:7 / 12 / 13 / 18;--h:8.2;--w:8.2">
+          <div class="knob" data-tknob="ones" data-gp-type="encoder" data-gp-variant="linear" data-gp-id="tacan_ones"
+               data-gp-axis="vertical" role="slider" aria-label="TACAN channel ones"
+               aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" aria-valuetext="0" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_det10_base.svg?v=1" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_sel_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+          <div class="gp-strip lbl" style="--gp-x:0.00%;--gp-y:63.40%;--fs:1.5"><span><span>ONES</span></span></div>
+        </div>
+        <div class="tcn-box" style="grid-area:6 / 8 / 8 / 9"><span class="tcn-lamp" aria-hidden="true"></span></div>
+        <div class="tcn-box" style="grid-area:9 / 7 / 10 / 11">
+          <button class="tcn-test" type="button" aria-label="TACAN test" aria-pressed="false"></button>
+        </div>
+        <div class="tcn-box tcn-cap" style="grid-area:11 / 5 / 12 / 14"><span>TEST</span></div>
+        <div class="tcn-box tcn-xy" style="grid-area:14 / 13 / 15 / 17" role="group" aria-label="TACAN channel X or Y">
+          <button type="button" data-txy="0" aria-pressed="true">X</button>
+          <button type="button" data-txy="1" aria-pressed="false">Y</button>
+        </div>
+        <div class="gp-assembly asm" style="grid-area:16 / 3 / 18 / 10;--h:9.4;--w:9.4">
+          <div class="knob" data-tknob="mode" data-gp-type="encoder" data-gp-variant="linear" data-gp-id="tacan_mode"
+               data-gp-axis="vertical" role="slider" aria-label="TACAN function selector"
+               aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="OFF" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_det5_base.svg?v=1" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_sel_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+          <div class="gp-strip lbl" style="--gp-x:0.00%;--gp-y:-66.00%;--fs:1.42"><span><span>FUNCTION</span></span></div>
+        </div>
+        <div class="tcn-box tcn-modes" style="grid-area:17 / 15 / 19 / 19" role="group" aria-label="TACAN function detents">
+          <button class="tcn-mode" data-mode="0" type="button" aria-pressed="true">OFF</button>
+          <button class="tcn-mode" data-mode="1" type="button" aria-pressed="false">REC</button>
+          <button class="tcn-mode" data-mode="2" type="button" aria-pressed="false">T/R</button>
+          <button class="tcn-mode" data-mode="3" type="button" aria-pressed="false">A/A REC</button>
+          <button class="tcn-mode" data-mode="4" type="button" aria-pressed="false">A/A TR</button>
+        </div>
+          </div>
+        </section>
+
+        <!-- AN/ASN-46A Navigation Computer Control Panel - STANDARD skin,
+             minimal data-entry layout (64 x 48.6 em): the seven rotation
+             knobs, their seven drum windows with hemisphere flags and degree
+             marks, and the function selector.  Right console, aft section;
+             shares nav.html with the TACAN head on the left. -->
+        <section class="panel" id="nav-panel" aria-label="AN/ASN-46A Navigation Computer Control Panel">
+          <div class="pin">
+
+        <!-- encoder knobs: each knob spins its SVG layer by --knob-rot -->
+
+        <div class="gp-assembly asm" style="grid-area:2 / 7 / 5 / 11;--h:8;--w:8">
+          <div class="knob" data-knob="mag_var" data-press="1" role="slider"
+               data-gp-type="encoder" data-gp-variant="linear" data-gp-id="knob_mag_var" data-gp-axis="vertical"
+              
+               aria-label="Magnetic variation knob (push to turn)" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+        <div class="gp-strip lbl" style="--gp-x:-145.69%;--gp-y:66.88%;--fs:1.75"><span><span>VARIATION<br>FROM<br>DEG</span></span></div>
+        </div>
+
+        <div class="gp-assembly asm" style="grid-area:6 / 5 / 9 / 9;--h:8;--w:8">
+          <div class="knob" data-knob="wind_dir" role="slider"
+               data-gp-type="encoder" data-gp-variant="linear" data-gp-id="knob_wind_dir" data-gp-axis="vertical"
+              
+               aria-label="Wind direction knob" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+        </div>
+
+        <div class="gp-assembly asm" style="grid-area:10 / 5 / 13 / 9;--h:8;--w:8">
+          <div class="knob" data-knob="wind_mag" role="slider"
+               data-gp-type="encoder" data-gp-variant="linear" data-gp-id="knob_wind_mag" data-gp-axis="vertical"
+              
+               aria-label="Wind speed knob" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+        </div>
+
+        <div class="gp-assembly asm" style="grid-area:2 / 14 / 5 / 15;--h:8;--w:8">
+          <div class="knob" data-knob="pos_lat" data-press="1" role="slider"
+               data-gp-type="encoder" data-gp-variant="linear" data-gp-id="knob_pos_lat" data-gp-axis="vertical"
+              
+               aria-label="Position latitude knob (push to turn)" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+        <div class="gp-strip lbl" style="--gp-x:54.00%;--gp-y:47.50%;--fs:1.9" data-gp-text="stacked"><span><span>CP723B</span></span></div>
+        </div>
+
+        <div class="gp-assembly asm" style="grid-area:6 / 14 / 9 / 15;--h:8;--w:8">
+          <div class="knob" data-knob="pos_long" data-press="1" role="slider"
+               data-gp-type="encoder" data-gp-variant="linear" data-gp-id="knob_pos_long" data-gp-axis="vertical"
+              
+               aria-label="Position longitude knob (push to turn)" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+        </div>
+
+        <div class="gp-assembly asm" style="grid-area:10 / 14 / 13 / 15;--h:8;--w:8">
+          <div class="knob" data-knob="target_lat" role="slider"
+               data-gp-type="encoder" data-gp-variant="linear" data-gp-id="knob_target_lat" data-gp-axis="vertical"
+              
+               aria-label="Target latitude knob" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+        </div>
+
+        <div class="gp-assembly asm" style="grid-area:15 / 14 / 18 / 15;--h:8;--w:8">
+          <div class="knob" data-knob="target_long" role="slider"
+               data-gp-type="encoder" data-gp-variant="linear" data-gp-id="knob_target_long" data-gp-axis="vertical"
+              
+               aria-label="Target longitude knob" tabindex="0">
+            <span class="knob-plate" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_base.svg?v=4" alt="" draggable="false" />
+            </span>
+            <span class="knob-body" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_pointer.svg?v=4" alt="" draggable="false" />
+            </span>
+          </div>
+        </div>
+
+        <!-- drum windows: .win is the gp-assembly for its marks and title; each .drum is a relative dial -->
+
+        <div class="gp-assembly asm win win-east" style="grid-area:3 / 2 / 4 / 6;--flagx:3.25;--h:3.38;--w:13.59" data-wheel="mag_var" role="group" aria-label="Magnetic variation">
+          <span class="win-flag" data-flag="mag_var">EAST</span>
+          <div class="drums"></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:7.06%;--gp-y:-65.38%;--fs:1.5"><span><span><span class="win-mark deg">°</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:48.57%;--gp-y:-65.38%;--fs:1.5"><span><span><span class="win-mark deg">°</span></span></span></div>
+        </div>
+
+        <div class="gp-assembly asm win win-wind" style="grid-area:7 / 2 / 8 / 4;--h:3.38;--w:7.61" data-wheel="wind_dir" role="group" aria-label="Wind direction">
+          <div class="drums"></div>
+        <div class="gp-strip lbl" style="--gp-x:-68.40%;--gp-y:0.00%;--fs:1.9" data-gp-text="stacked"><span><span>WIND</span></span></div>
+        </div>
+
+        <div class="gp-assembly asm win win-wind" style="grid-area:11 / 2 / 12 / 4;--h:3.38;--w:7.61" data-wheel="wind_mag" role="group" aria-label="Wind speed">
+          <div class="drums"></div>
+        <div class="gp-strip lbl" style="--gp-x:0.00%;--gp-y:-127.22%;--fs:2.0"><span><span>KNOTS</span></span></div>
+        </div>
+
+        <div class="gp-assembly asm win win-lat" style="grid-area:3 / 12 / 4 / 13;--flagx:4.5;--h:3.38;--w:19.3" data-wheel="pos_lat" role="group" aria-label="Position latitude">
+          <span class="win-flag" data-flag="pos_lat">NORTH</span>
+          <div class="drums"></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:-24.51%;--gp-y:-68.05%;--fs:1.6"><span><span><span class="win-mark deg">°</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:-1.92%;--gp-y:-68.05%;--fs:1.6"><span><span><span class="win-mark min">′</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:24.51%;--gp-y:-68.05%;--fs:1.6"><span><span><span class="win-mark deg">°</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:47.15%;--gp-y:-68.05%;--fs:1.6"><span><span><span class="win-mark min">′</span></span></span></div>
+        <div class="gp-strip lbl" style="--gp-x:0.00%;--gp-y:158.28%;--fs:1.75"><span><span>LATITUDE<br>POSITION<br>LONGITUDE</span></span></div>
+        </div>
+
+        <div class="gp-assembly asm win win-lon" style="grid-area:7 / 10 / 8 / 13;--flagx:21.45;--dl:0.8;--dr:4.66;--h:3.38;--w:24.94" data-wheel="pos_long" role="group" aria-label="Position longitude">
+          <div class="drums"></div>
+          <span class="win-flag" data-flag="pos_long">E</span>
+        <div class="gp-strip win-mark-strip" style="--gp-x:0.82%;--gp-y:-71.60%;--fs:1.6"><span><span><span class="win-mark deg">°</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:33.60%;--gp-y:-71.60%;--fs:1.6"><span><span><span class="win-mark min">′</span></span></span></div>
+        </div>
+
+        <div class="gp-assembly asm win win-lat" style="grid-area:11 / 12 / 12 / 13;--flagx:4.5;--h:3.38;--w:19.3" data-wheel="target_lat" role="group" aria-label="Target latitude">
+          <span class="win-flag" data-flag="target_lat">NORTH</span>
+          <div class="drums"></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:-24.51%;--gp-y:-68.05%;--fs:1.6"><span><span><span class="win-mark deg">°</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:-1.92%;--gp-y:-68.05%;--fs:1.6"><span><span><span class="win-mark min">′</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:24.51%;--gp-y:-68.05%;--fs:1.6"><span><span><span class="win-mark deg">°</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:47.15%;--gp-y:-68.05%;--fs:1.6"><span><span><span class="win-mark min">′</span></span></span></div>
+        <div class="gp-strip lbl" style="--gp-x:0.00%;--gp-y:158.14%;--fs:1.75"><span><span>LATITUDE<br>TARGET<br>LONGITUDE</span></span></div>
+        </div>
+
+        <div class="gp-assembly asm win win-lon" style="grid-area:16 / 10 / 17 / 13;--flagx:21.45;--dl:0.8;--dr:4.66;--h:3.38;--w:24.94" data-wheel="target_long" role="group" aria-label="Target longitude">
+          <div class="drums"></div>
+          <span class="win-flag" data-flag="target_long">E</span>
+        <div class="gp-strip win-mark-strip" style="--gp-x:0.82%;--gp-y:-71.60%;--fs:1.6"><span><span><span class="win-mark deg">°</span></span></span></div>
+        <div class="gp-strip win-mark-strip" style="--gp-x:33.60%;--gp-y:-71.60%;--fs:1.6"><span><span><span class="win-mark min">′</span></span></span></div>
+        </div>
+
+        <!-- circular selector: dial + lever SVG layers; radial linked strip holds the detent labels -->
+
+        <div class="gp-assembly asm asm-selector" style="grid-area:14 / 3 / 19 / 8;--h:13.6;--w:13.6">
+          <div class="selector" id="function-selector" data-gp-type="selector" data-gp-id="function_selector"
+               data-gp-count="5" data-gp-variant="circular" data-gp-start="0" data-gp-sweep="360"
+               data-gp-stops="-90 -50 -14 26 82" role="slider" aria-label="Function selector"
+               aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="OFF" tabindex="0">
+            <img class="gp-svg-layer sel-dial" src="/aircraft/f4e/static/assets/standard/knob_sel_base.svg?v=1" alt="" draggable="false" aria-hidden="true" />
+            <div class="sel-lever" id="sel-lever" aria-hidden="true">
+              <img class="gp-svg-layer" src="/aircraft/f4e/static/assets/standard/knob_sel_pointer.svg?v=4" alt="" draggable="false" />
+            </div>
+          </div>
+          <div class="gp-strip sel-labels" data-gp-linked style="--gp-radius-mark:60cqmin">
+            <span><span><button class="sel-lbl" data-sel="0" type="button">OFF</button></span></span>
+            <span><span><button class="sel-lbl" data-sel="1" type="button">STBY</button></span></span>
+            <span><span><button class="sel-lbl" data-sel="2" type="button">TGT 1</button></span></span>
+            <span><span><button class="sel-lbl" data-sel="3" type="button">TGT 2</button></span></span>
+            <span><span><button class="sel-lbl" data-sel="4" type="button">RESET</button></span></span>
+          </div>
+        </div>
+          </div>
+        </section>
+    </div>
+  </template>
+
+  <!-- Direct entry: long-press (or focus + Enter on) a knob to type its value
+       instead of turning it.  Sits outside .page so it is not scaled by --u. -->
+  <div class="entry-backdrop" id="knob-entry" hidden>
+    <div class="entry-card" role="dialog" aria-modal="true" aria-labelledby="entry-title">
+      <div class="entry-head">
+        <div class="entry-heading">
+          <div class="entry-eyebrow">DIRECT ENTRY</div>
+          <div class="entry-title" id="entry-title">TARGET LATITUDE</div>
+        </div>
+        <button class="entry-x" id="entry-close" type="button" aria-label="Close">&#215;</button>
+      </div>
+      <div class="entry-now" id="entry-now">NOW 40°08′ NORTH</div>
+      <div class="entry-row">
+        <button class="entry-flag" id="entry-flag" type="button" aria-label="Hemisphere">N</button>
+        <input class="entry-input" id="entry-input" type="text" inputmode="decimal" autocomplete="off"
+               autocapitalize="off" spellcheck="false" maxlength="10" aria-label="New value" />
+      </div>
+      <div class="entry-preview" id="entry-preview" aria-live="polite"></div>
+      <div class="entry-keys" id="entry-keys" role="group" aria-label="Keypad">
+        <button type="button" data-key="1">1</button>
+        <button type="button" data-key="2">2</button>
+        <button type="button" data-key="3">3</button>
+        <button type="button" data-key="4">4</button>
+        <button type="button" data-key="5">5</button>
+        <button type="button" data-key="6">6</button>
+        <button type="button" data-key="7">7</button>
+        <button type="button" data-key="8">8</button>
+        <button type="button" data-key="9">9</button>
+        <button type="button" data-key="clear" class="entry-key-fn">C</button>
+        <button type="button" data-key="0">0</button>
+        <button type="button" data-key="back" class="entry-key-fn" aria-label="Backspace">DEL</button>
+      </div>
+      <div class="entry-actions">
+        <button class="entry-btn" id="entry-cancel" type="button">CANCEL</button>
+        <button class="entry-btn primary" id="entry-set" type="button">SET VALUE</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/shared/client.js?v=1"></script>
+  <script src="/aircraft/f4e/static/boot.js?v=1"></script>
+  <script type="module" src="/aircraft/f4e/static/app.js?v=22"></script>
+  <script type="module" src="/aircraft/f4e/static/tacan.js?v=4"></script>
+</body>
+</html>

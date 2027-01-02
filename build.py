@@ -558,6 +558,13 @@ def run_pyinstaller(name: str, work_root: Path, clean: bool, aircraft_ids: list[
         "--add-data",
         f"{PROJECT_ROOT / 'drivers' / 'vdd'}{sep}drivers/vdd",
     ]
+    # Bundle only the named components. Presets, logs and development
+    # executables from the build machine must stay out of releases.
+    payload = PROJECT_ROOT / "assets" / "reshade"
+    if (payload / "GlassPad.addon64").is_file():
+        for filename in ("GlassPad.addon64", "dxgi.dll"):
+            if (payload / filename).is_file():
+                cmd.extend(["--add-data", f"{payload / filename}{sep}assets/reshade"])
     for aid in aircraft_ids:
         pkg_dir = PROJECT_ROOT / "aircraft" / aid
         for sub in ("data", "frontend", "lua"):
@@ -614,6 +621,10 @@ def assemble_release(exe_path: Path, release_dir: Path, aircraft_ids: list[str])
     shutil.copy2(PROJECT_ROOT / "frontend" / "fonts" / "OFL.txt", release_dir / "OFL.txt")
     shutil.copy2(PROJECT_ROOT / "docs" / "INSTALL_EN.md", release_dir / "INSTALL_EN.md")
     shutil.copy2(PROJECT_ROOT / "docs" / "INSTALL_CN.md", release_dir / "INSTALL_CN.md")
+
+    if (PROJECT_ROOT / "assets" / "reshade" / "GlassPad.addon64").is_file():
+        shutil.copy2(PROJECT_ROOT / "docs" / "RESHADE.md", release_dir / "RESHADE.md")
+        shutil.copy2(PROJECT_ROOT / "native" / "reshade" / "LICENSE-ReShade.md", release_dir / "LICENSE-ReShade.md")
 
     # Copy the shared lua/ runner + lib/ and gather modules/*.lua from each bundled aircraft.
     shutil.copytree(PROJECT_ROOT / "lua", scripts_dir, dirs_exist_ok=True)

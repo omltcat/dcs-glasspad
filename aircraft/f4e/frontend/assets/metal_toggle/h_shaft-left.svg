@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 40 320 160" width="320" height="160">
+  <defs>
+    <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4"/></filter>
+    <linearGradient id="steel" >
+      <stop offset="0%" stop-color="#393839"/>
+      <stop offset="6%" stop-color="#a59e98"/>
+      <stop offset="11%" stop-color="#fff8ee"/>
+      <stop offset="15%" stop-color="#d5cdc4"/>
+      <stop offset="25%" stop-color="#959291"/>
+      <stop offset="44%" stop-color="#55575a"/>
+      <stop offset="68%" stop-color="#818180"/>
+      <stop offset="81%" stop-color="#bab6b0"/>
+      <stop offset="87%" stop-color="#f4ede2"/>
+      <stop offset="91%" stop-color="#98928d"/>
+      <stop offset="100%" stop-color="#383638"/>
+    </linearGradient>
+    <linearGradient id="chrome" x2="0" y2="1">
+      <stop offset="0%" stop-color="#59514c"/>
+      <stop offset="13%" stop-color="#bcb3a9"/>
+      <stop offset="32%" stop-color="#574f49"/>
+      <stop offset="48%" stop-color="#201e1d"/>
+      <stop offset="54%" stop-color="#100f0f"/>
+      <stop offset="57%" stop-color="#918881"/>
+      <stop offset="61%" stop-color="#d8cfc5"/>
+      <stop offset="85%" stop-color="#c3bab2"/>
+      <stop offset="100%" stop-color="#776f69"/>
+    </linearGradient>
+    <radialGradient id="edge">
+      <stop offset=".69" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".94" stop-color="#fff7ef" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#312d2b" stop-opacity=".85"/>
+    </radialGradient>
+    <!-- Fade the dome into the same metal along the shank. -->
+    <linearGradient id="join" x2="0" y1="0" y2="1">
+      <stop offset="45%" stop-color="white"/>
+      <stop offset="96%" stop-color="black"/>
+    </linearGradient>
+    <mask id="dome" maskUnits="userSpaceOnUse" x="-23" y="-23" width="46" height="46">
+      <rect x="-22" y="-22" width="44" height="44" fill="url(#join)"/>
+    </mask>
+      <radialGradient id="shfade" gradientUnits="userSpaceOnUse" cx="80" cy="120" r="78">
+      <stop offset="0" stop-color="black"/>
+      <stop offset=".846" stop-color="black"/>
+      <stop offset="1" stop-color="white"/>
+    </radialGradient>
+    <mask id="shbase" maskUnits="userSpaceOnUse" x="-40" y="-60" width="280" height="380">
+      <rect x="-40" y="-60" width="280" height="380" fill="url(#shfade)"/>
+    </mask>
+    <filter id="shblur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3.6"/>
+    </filter>
+  </defs>
+  <g transform="translate(0 240) scale(1 -1) rotate(-90 80 120)">
+<!-- The shadow and reflections travel with this position. -->
+  <g mask="url(#shbase)" opacity=".52">
+    <g filter="url(#shblur)" fill="#000">
+      <g transform="matrix(1 -0.08772 0 1 14.965 0)">
+        <path d="M61 120 Q80 143 99 120 L109 0 H51Z"/>
+        <circle cx="80" cy="0" r="29.025"/>
+      </g>
+    </g>
+  </g>
+  <path d="M61 120 Q80 143 99 120 L109 0 H51Z" fill="url(#steel)" stroke="#474340" stroke-width=".6"/>
+  <g mask="url(#dome)" transform="translate(80 0) scale(1.35)">
+    <circle r="21.5" fill="url(#chrome)"/>
+    <circle r="21.5" fill="url(#edge)"/>
+    <ellipse cx="-7" cy="-9" rx="6" ry="5" fill="white" filter="url(#soft)"/>
+    <ellipse cx="-7" cy="-9" rx="4.2" ry="3.7" fill="white"/>
+    <path fill="#fffdf6" d="M13 -11Q19 -6 18 1L14 2Q15 -4 11 -8Z"/>
+    <path fill="#fff" opacity=".55" d="M-18 -1Q-18 -8 -14 -10L-16 0Z"/>
+  </g>
+  </g>
+</svg>

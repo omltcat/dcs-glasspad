@@ -13,3 +13,7 @@ build/
 drivers/vdd/
 
 /config.ini
+/assets/reshade/
+/native/reshade/*.obj
+/native/reshade/*.lib
+/native/reshade/*.exp
