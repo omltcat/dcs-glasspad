@@ -1214,14 +1214,19 @@ def _wait_for_vdd_output_ready(
         time.sleep(0.25)
 
 
-def _run_elevated_vdd_op(
-    flag: str,
-    extra_args: str,
-    wait_fn: object,
-) -> None:
-    """Invoke our own exe/script via UAC, wait for process exit, then verify state."""
+def run_elevated_helper(flag: str, extra_args: str) -> None:
+    """Run a built-in launcher operation via UAC and check its exit code.
+
+    Args:
+        flag: Internal helper option.
+        extra_args: Windows-quoted arguments for the selected operation.
+
+    Raises:
+        OSError: Elevation was declined, failed or timed out.
+        RuntimeError: The child failed to complete its operation.
+    """
     if sys.platform != "win32":
-        raise OSError("Virtual Display Driver is only supported on Windows.")
+        raise OSError("Elevation requires Windows.")
 
     tail = f" {extra_args}" if extra_args else ""
     if getattr(sys, "frozen", False):
@@ -1255,22 +1260,31 @@ def _run_elevated_vdd_op(
 
     if not shell32.ShellExecuteExW(ctypes.byref(sei)):
         raise PermissionError(
-            "Administrator permission was declined or failed while updating the Virtual Display Driver."
+            "Administrator permission was declined or failed."
         )
 
-    if sei.hProcess:
-        try:
-            wait_rc = k32.WaitForSingleObject(sei.hProcess, 30_000)
-            if wait_rc != _WAIT_OBJECT_0:
-                raise TimeoutError(f"Timed out waiting for elevated Virtual Display process ({flag}).")
-            exit_code = wintypes.DWORD(1)
-            if k32.GetExitCodeProcess(sei.hProcess, ctypes.byref(exit_code)) and exit_code.value != 0:
-                raise RuntimeError(
-                    f"Elevated Virtual Display update ({flag}) failed with exit code {exit_code.value}."
-                )
-        finally:
-            k32.CloseHandle(sei.hProcess)
+    if not sei.hProcess:
+        raise RuntimeError("Elevation returned no process handle.")
+    try:
+        wait_rc = k32.WaitForSingleObject(sei.hProcess, 30_000)
+        if wait_rc != _WAIT_OBJECT_0:
+            raise TimeoutError(f"Timed out waiting for elevated helper ({flag}).")
+        exit_code = wintypes.DWORD(1)
+        if not k32.GetExitCodeProcess(sei.hProcess, ctypes.byref(exit_code)) or exit_code.value != 0:
+            raise RuntimeError(
+                f"Elevated helper ({flag}) failed with exit code {exit_code.value}."
+            )
+    finally:
+        k32.CloseHandle(sei.hProcess)
 
+
+def _run_elevated_vdd_op(
+    flag: str,
+    extra_args: str,
+    wait_fn: object,
+) -> None:
+    """Invoke our own exe/script via UAC, wait for process exit, then verify state."""
+    run_elevated_helper(flag, extra_args)
     deadline = time.monotonic() + 10.0
     while time.monotonic() < deadline:
         if wait_fn():
@@ -1639,17 +1653,14 @@ class _ProcessEntry32W(ctypes.Structure):
 
 
 def is_dcs_running() -> bool:
-    """Return True if a ``DCS.exe`` process is currently running on Windows.
+    """Return whether DCS.exe is running, including a minimized game."""
+    return find_dcs_pid() is not None
 
-    Uses ``CreateToolhelp32Snapshot`` directly via ``ctypes`` so disabling or
-    removing the Virtual Display can be skipped safely while the game is open
-    (zero extra dependencies).
 
-    Returns:
-        ``True`` when ``DCS.exe`` is found in the process table, else ``False``.
-    """
+def find_dcs_pid() -> int | None:
+    """Return a DCS.exe process ID from the Windows snapshot, or None."""
     if sys.platform != "win32":
-        return False
+        return None
 
     from ctypes import wintypes
 
@@ -1665,14 +1676,14 @@ def is_dcs_running() -> bool:
 
     snap = kernel32.CreateToolhelp32Snapshot(_TH32CS_SNAPPROCESS, 0)
     if not snap or snap == _INVALID_HANDLE_VALUE:
-        return False
+        return None
     try:
         entry = _ProcessEntry32W()
         entry.dwSize = ctypes.sizeof(_ProcessEntry32W)
         ok = kernel32.Process32FirstW(snap, ctypes.byref(entry))
         while ok:
             if entry.szExeFile.lower() == "dcs.exe":
-                return True
+                return int(entry.th32ProcessID)
             ok = kernel32.Process32NextW(snap, ctypes.byref(entry))
     finally:
         kernel32.CloseHandle(snap)

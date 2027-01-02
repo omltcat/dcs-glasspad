@@ -78,7 +78,15 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Internal helper: remove the Virtual Display Driver and exit.",
     )
+    parser.add_argument("--elevated-reshade", nargs=3, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+
+    if args.elevated_reshade is not None:
+        from backend.dcs_manager import apply_elevated_reshade
+
+        folder, action, token = args.elevated_reshade
+        apply_elevated_reshade(Path(folder), action, token)
+        return 0
 
     if args.list_aircraft:
         from backend.registry import list_aircraft

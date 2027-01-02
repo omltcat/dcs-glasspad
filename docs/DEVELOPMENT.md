@@ -139,6 +139,10 @@ conda activate dcs-web-export
 python aircraft/c130j/tools/record_defaults.py
 ```
 
+## Optional DX11 capture
+
+See the [ReShade developer guide](RESHADE.md) to inspect render targets, write an aircraft selector and connect the resulting images to a panel. The [native source map](../native/README.md) lists the producer, reader and installer entry points.
+
 ## License
 
 - **DCS GlassPad:** [GNU Affero General Public License v3.0 (AGPL-3.0)](../LICENSE).
