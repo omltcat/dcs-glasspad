@@ -27,6 +27,7 @@ import re
 import shutil
 import sys
 import time
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
@@ -1015,7 +1016,15 @@ def install_display_export(
     if spec is None:
         raise ValueError(f"Aircraft {aircraft_id!r} does not support Display Export.")
 
+    if getattr(spec, "edge_plan", None) and vdd_placement is None:
+        configure_edge(saved_games_dir, aircraft_id, True)
+        return saved_games_dir / MONITOR_SETUP_DIR_REL / ("glasspad_" + aircraft_id + ".lua")
+
     target, builtin_src = resolve_active_monitor_setup_file(saved_games_dir, dcs_install_dir)
+    # Dedicated profiles must remain reversible. Leave other modules on the original preset.
+    if any(target.stem.lower() == "glasspad_" + aid and edge_layout(saved_games_dir, aid)
+           for aid in discover_aircraft()):
+        raise ValueError("Restore the dedicated display profile before editing another aircraft.")
     target.parent.mkdir(parents=True, exist_ok=True)
 
     is_shadow = False
@@ -1104,11 +1113,14 @@ def uninstall_display_export(
     """
     touched: list[Path] = []
     sg_mon_dir = saved_games_dir / MONITOR_SETUP_DIR_REL
+    target_id = aircraft_id.strip().lower() if aircraft_id else None
+    for aid, module in discover_aircraft().items():
+        if target_id in (None, aid) and getattr(module.metadata.display_export, "edge_plan", None):
+            if configure_edge(saved_games_dir, aid, False):
+                touched.append(sg_mon_dir / ("glasspad_" + aid + ".lua"))
+
     if not sg_mon_dir.is_dir():
         return touched
-
-    target_id = aircraft_id.strip().lower() if aircraft_id else None
-
     for child in list(sg_mon_dir.iterdir()):
         if not (child.is_file() and child.suffix.lower() == ".lua"):
             continue
@@ -1403,12 +1415,25 @@ def apply_export_mode(
             )
 
     actions: list[str] = []
+    dedicated = getattr(module.metadata.display_export, "edge_plan", None)
+    if dedicated and is_dcs_running() and (mode == "display_export" or edge_layout(saved_games_dir, aid)):
+        raise ValueError("Close DCS before changing GlassPad viewports.")
+    if not dedicated and mode == "display_export" and any(
+        get_active_monitor_setup_name(saved_games_dir).lower() == "glasspad_" + other
+        and edge_layout(saved_games_dir, other) for other in discover_aircraft()
+    ):
+        raise ValueError("Restore the dedicated display profile before applying another display export.")
+    if dedicated and mode == "display_export":
+        use_vdd = False
+        if is_vdd_display_export_installed(saved_games_dir):
+            raise ValueError("Disable the existing Virtual Display export before enabling a dedicated profile.")
     actions.extend(install_export_scripts(saved_games_dir, settings))
 
     if mode == "none":
         for p in uninstall_display_export(saved_games_dir, aircraft_id=aid):
             actions.append(f"Removed Display Export ({aid}) -> {p}")
-        _cleanup_vdd_if_unused(saved_games_dir, actions)
+        if not dedicated:
+            _cleanup_vdd_if_unused(saved_games_dir, actions)
         if unpatch_aircraft_files(dcs_install_dir, aid):
             actions.append(f"Removed Game Patch ({aid})")
 
@@ -1453,7 +1478,8 @@ def apply_export_mode(
                 height=settings.display_export_height,
             )
             actions.append(f"Installed Display Export ({aid}) -> {mon_path}")
-            _cleanup_vdd_if_unused(saved_games_dir, actions)
+            if not dedicated:
+                _cleanup_vdd_if_unused(saved_games_dir, actions)
 
     elif mode == "game_patch":
         for p in uninstall_display_export(saved_games_dir, aircraft_id=aid):
@@ -1511,3 +1537,99 @@ def uninstall_all(
     if not actions:
         actions.append("Nothing installed to remove.")
     return actions
+
+
+_edge_lock = threading.RLock()
+
+
+def edge_layout(folder: Path, aid: str):
+    """Read the geometry saved for one module's borderless window."""
+    path = folder / EXPORT_SUBDIR / (aid + "_display.json")
+    return json.loads(path.read_text(encoding="utf8")) if path.is_file() else None
+
+
+def _edge_script(aid, cfg):
+    body = get_aircraft(aid).metadata.display_export.edge_script(cfg)
+    return _render_display_export_envelope(is_shadow=False, vdd_placement=None,
+                                           module_blocks={aid: body}, eol="\n")
+
+
+def edge_matches(folder, aid, expected):
+    """Verify the selected profile and dimensions before capturing or moving a window."""
+    profile = folder / MONITOR_SETUP_DIR_REL / ("glasspad_" + aid + ".lua")
+    saved = edge_layout(folder, aid)
+    return bool(saved and all(saved.get(k) == v for k, v in expected.items())
+                and profile.is_file() and profile.read_text(encoding="utf8") == _edge_script(aid, saved))
+
+
+def configure_edge(folder, aid, enable):
+    with _edge_lock:
+        return _configure_edge(folder, aid, enable)
+
+
+def _configure_edge(folder: Path, aid: str, enable: bool):
+    """Atomically install a dedicated off-desktop profile, or restore the four owned options."""
+    spec = get_aircraft(aid).metadata.display_export
+    profile_name = "glasspad_" + aid
+    from backend.vdd_manager import enumerate_monitors
+
+    backup = folder / EXPORT_SUBDIR / (aid + "_display.json")
+    profile = folder / "Config/MonitorSetup" / (profile_name + ".lua")
+    options = folder / "Config/options.lua"
+    saved = edge_layout(folder, aid)
+    if not enable and not saved:
+        return []
+    if saved and profile.exists() and profile.read_text(encoding="utf8") not in (
+        _edge_script(aid, saved), spec.legacy_script(saved)
+    ):
+        raise ValueError("The dedicated display profile contains external changes. Back it up first.")
+    if is_dcs_running():
+        raise ValueError("Close DCS before changing GlassPad viewports.")
+    source = options.read_bytes().decode("utf-8")
+    span = _find_graphics_block_span(source)
+    if not span:
+        raise ValueError("DCS graphics options missing")
+    start, end = span
+    block = source[start:end]
+    patterns = {key: re.compile(r'(\["' + key + r'"\]\s*=\s*)("[^"]*"|\d+|true|false)') for key in ("width", "height", "fullScreen", "multiMonitorSetup")}
+    current = {}
+    for key, pattern in patterns.items():
+        match = pattern.search(block)
+        if not match:
+            raise ValueError(f"Missing DCS graphics option: {key}")
+        current[key] = match[2]
+    if enable:
+        if not saved and (profile.exists() or current["multiMonitorSetup"].strip('"').lower() != "1camera"):
+            raise ValueError("Select 1 Screen first and check for an existing GlassPad profile.")
+        if saved and current["multiMonitorSetup"] != f'"{profile_name}"':
+            raise ValueError("Display profile changed. Restore the previous GlassPad setup first.")
+        saved = dict(original=saved["original"] if saved else current, **spec.edge_plan(enumerate_monitors()))
+        width, height = saved["canvas"]
+        new = dict(width=str(width), height=str(height), fullScreen="false",
+                   multiMonitorSetup=f'"{profile_name}"')
+        profile.parent.mkdir(parents=True, exist_ok=True)
+        backup.parent.mkdir(parents=True, exist_ok=True)
+        files = {backup: json.dumps(saved, indent=2), profile: _edge_script(aid, saved)}
+    else:
+        new = saved["original"] if current["multiMonitorSetup"] == f'"{profile_name}"' else current
+        files = {}
+    for key, pattern in patterns.items():
+        block = pattern.sub(lambda match: match[1]+new[key], block, count=1)
+    files[options] = source[:start]+block+source[end:]
+    originals = {p: p.read_bytes() if p.exists() else None for p in files}
+    try:
+        for path, text in files.items():
+            tmp = path.with_suffix(path.suffix+".glasspad-tmp")
+            tmp.write_bytes(text.encode("utf-8"))
+            tmp.replace(path)
+    except OSError:
+        for path, content in originals.items():
+            if content is None:
+                path.unlink(missing_ok=True)
+            else:
+                path.write_bytes(content)
+        raise
+    if not enable:
+        profile.unlink(missing_ok=True)
+        backup.unlink(missing_ok=True)
+    return ["GlassPad display export enabled." if enable else "GlassPad display settings restored."]

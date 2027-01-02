@@ -568,6 +568,8 @@ class GlassPadLauncherApp:
 
         self.btn_refresh = ttk.Button(btn_row, command=lambda: self.refresh_status(sync_radio=False))
         self.btn_refresh.grid(row=0, column=1, sticky="w")
+        self.btn_displays = ttk.Button(btn_row, command=self._check_displays)
+        self.btn_displays.grid(row=0, column=2, padx=6, sticky="w")
 
         self.btn_uninstall = ttk.Button(btn_row, command=self._on_uninstall_all)
         self.btn_uninstall.grid(row=0, column=3, sticky="e")
@@ -763,6 +765,15 @@ class GlassPadLauncherApp:
         self._persist_prefs()
         self._update_vdd_widgets()
 
+    def _check_displays(self):
+        spec = get_aircraft(self._selected_aircraft_id).metadata.display_export
+        title = self._t("check_displays")
+        try:
+            folder = Path(self.var_sg_dir.get().strip())
+            messagebox.showinfo(title, spec.describe(folder, self.lang), parent=self.root)
+        except (OSError, ValueError, KeyError) as exc:
+            messagebox.showerror(title, str(exc), parent=self.root)
+
     def _effective_live_feed(self) -> bool:
         """True only when Display Export, Virtual Display, and Live Feed are all active."""
         return (
@@ -773,6 +784,14 @@ class GlassPadLauncherApp:
 
     def _update_vdd_widgets(self) -> None:
         """Refresh Virtual Display panel visibility, status text, and toggle caption."""
+        spec = get_aircraft(self._selected_aircraft_id).metadata.display_export
+        if getattr(spec, "edge_plan", None):
+            self.btn_displays.configure(text=self._t("check_displays"))
+            self.btn_displays.grid()
+            self.frm_vdd.grid_remove()
+            self.server.set_live_feed(False)
+            return
+        self.btn_displays.grid_remove()
         show_vdd = (
             self.var_selected_mode.get() == "display_export"
             or (self._vdd_status is not None and self._vdd_status.driver_installed)
@@ -1192,7 +1211,8 @@ class GlassPadLauncherApp:
         """Stop the server, optionally turn off the Virtual Display, and close the window."""
         self._closed = True
         try:
-            if bool(self.var_vdd_auto_off.get()):
+            if (not getattr(get_aircraft(self._selected_aircraft_id).metadata.display_export, "edge_plan", None)
+                    and bool(self.var_vdd_auto_off.get())):
                 if is_dcs_running():
                     logger.info("Keeping Virtual Display active on exit because DCS is still running.")
                 else:

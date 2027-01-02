@@ -1,0 +1,287 @@
+/* The canvas and mounted controls use the same fixed 1200 x 834 coordinate system. */
+#panel canvas,
+#controls {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#controls > button {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+#controls > button:focus-visible {
+  outline: 2px solid #b9e09c;
+}
+#controls .unknown {
+  opacity: 0.55;
+}
+#controls .gp-layered {
+  container-type: size;
+}
+#controls .gp-layered img {
+  pointer-events: none;
+}
+#controls .metal-toggle {
+  z-index: 1;
+}
+
+/* Aircraft-specific tokens for the shared rocker layers. */
+.f16-icp-rocker {
+  --gp-radius: 4.35cqw;
+  --gp-cap-bg: #9ea4a8;
+  --gp-bevel-top: 3cqw solid #cfd4d8;
+  --gp-bevel-left: 2.8cqw solid #bcc2c6;
+  --gp-bevel-right: 2.8cqw solid #6c7276;
+  --gp-bevel-bottom: 3cqw solid #5c6266;
+  --gp-tilt: 12deg;
+  --gp-tilt-perspective: 360cqh;
+  --gp-rest-shadow: 0.06;
+  --gp-press-shadow: 0.16;
+  --gp-shadow-feather: 10%;
+  --gp-rock-filter: none;
+}
+
+/* Scale the artwork around its pivot without shrinking the gesture surface. */
+#controls .metal-toggle .gp-svg-layer {
+  transform: scale(0.82);
+}
+#controls .metal-toggle.aux .gp-svg-layer {
+  transform: scale(1.55);
+}
+
+/* Standard caps follow the Studio face, bevel and moving legend contract. */
+.standard-key {
+  --gp-radius: 9cqh;
+  --gp-cap-bg: #90999f;
+  --gp-cap-blend: soft-light;
+  --gp-bevel-top: 3cqh solid #b6bdbe;
+  --gp-bevel-left: 2.5cqh solid #9da5a9;
+  --gp-bevel-right: 2.5cqh solid #465058;
+  --gp-bevel-bottom: 3cqh solid #353c41;
+  --gp-shadow-up: 0 2cqh 4cqh #000b;
+  --gp-shadow-down: 0 1cqh 1.5cqh #0009;
+  --gp-press-filter: brightness(0.65);
+  --gp-press-scale: 0.95;
+  --gp-press-dy: 2%;
+}
+.standard-key.round {
+  --gp-radius: 50%;
+  --gp-cap-bg: #4b514f;
+  --gp-bevel-top: 2cqh solid #939a96;
+}
+.standard-key > .gp-layer-face,
+.standard-key > .gp-layer-content {
+  inset: var(--dy) var(--dx);
+}
+.standard-key > .gp-layer-face {
+  background-image: url("/static/textures/key_powder_coat.jpg");
+  outline: 1px solid #141915;
+}
+.standard-key .gp-layer-markings {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font: 600 min(31cqw, 33cqh) / 1 var(--font-key-cond);
+  color: #fafcf6;
+  text-shadow: 0 1px 1px #1d2426;
+}
+.standard-key .gp-layer-markings span {
+  font-size: min(23cqw, 25cqh);
+}
+.standard-key .gp-layer-markings strong {
+  font: 600 45cqh/1 var(--font-key-geo);
+}
+.standard-key.round strong {
+  font: 600 29cqh/1 var(--font-key-cond);
+}
+.standard-key .gp-layer-markings small {
+  position: absolute;
+  right: 13%;
+  bottom: 13%;
+  font-size: 19cqh;
+}
+.standard-key.grip {
+  --gp-cap-bg: #929a9f;
+}
+.standard-key.grip i {
+  width: 47%;
+  height: 9%;
+  background: #efefea;
+  box-shadow: 0 1px #505757;
+}
+.standard-key.lit-key {
+  --gp-cap-bg: #405a49;
+}
+.standard-key.lit-key .gp-layer-markings {
+  color: #c4ffac;
+}
+.cmds {
+  position: absolute;
+  pointer-events: none;
+  width: 5.33333%;
+  height: 7.5%;
+  display: grid;
+  grid-template-rows: 60% 40%;
+  color: #e0e2d8;
+  font: 600 1.32cqw/1.45 var(--font-key-cond);
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+.cmds [data-gp-type="fixed_display"] {
+  border-radius: 0.38cqw;
+  box-shadow:
+    0 0 0 0.12cqw #131715,
+    0 0.13cqw 0 0.12cqw #6d736f;
+  --gp-display-bg: #030a05;
+  --gp-display-color: #69ff54;
+  --gp-display-glow: 0 0 0.18em #48ee3266;
+  --gp-display-font: var(--font-dot-square);
+  --gp-display-size: 70cqh;
+}
+.cmds [data-digits="2"] .gp-layer-content {
+  left: -16.667%;
+}
+.cmds [data-digits="1"] .gp-layer-content {
+  left: -33.333%;
+}
+.cmds .gp-layer-content {
+  width: 100%;
+}
+#appearance {
+  position: absolute;
+  left: 29.3%;
+  top: 70.2%;
+  width: 4%;
+  height: 5.5%;
+  background: transparent;
+  color: #dddcd4;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+}
+#appearance svg {
+  width: 50%;
+  height: auto;
+  vertical-align: middle;
+}
+#appearance:active {
+  background: #626e74;
+  border-radius: 15%;
+}
+#panel dialog {
+  background: #20282c;
+  color: #f3f5f1;
+  border: 1px solid #67737a;
+  border-radius: 14px;
+  padding: 16px;
+  width: min(330px, 80vw);
+  font: 16px system-ui;
+}
+#panel dialog::backdrop {
+  background: #0009;
+}
+#panel dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#panel dialog button {
+  color: inherit;
+  border: 1px solid #596368;
+  border-radius: 7px;
+  font: 600 16px system-ui;
+  background: #343e43;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+}
+#panel dialog form button {
+  background: none;
+  border: none;
+  width: 44px;
+  font-size: 24px;
+  margin: 0;
+}
+#panel dialog [aria-pressed="true"] {
+  color: #c4ffac;
+  background: #304137;
+  border-color: #8fbd7b;
+}
+#panel dialog [aria-pressed="true"]::after {
+  content: "  ✓";
+}
+
+/* The shared shaft artwork occupies the center of the larger touch target. */
+#controls .standard-dobber > .gp-layer-bg,
+#controls .standard-dobber > .gp-layer-dynamic {
+  inset: 28%;
+  width: 44%;
+  height: 44%;
+}
+
+[data-skin="classic"] .standard-key {
+  --gp-cap-bg: #857e74;
+  --gp-bevel-top: 3cqh solid #bbb2a3;
+  --gp-bevel-left: 2.5cqh solid #a2998e;
+}
+[data-skin="classic"] .standard-key.round {
+  --gp-cap-bg: #48433f;
+}
+[data-skin="glasspad"] .standard-key {
+  --gp-cap-bg: #596471;
+}
+[data-skin="clean"] .standard-key > .gp-layer-face {
+  background-image: none;
+}
+#controls .standard-key.lit-key {
+  --gp-cap-bg: #405a49;
+}
+#controls .standard-key[data-gp-id="wing"] .gp-layer-markings,
+#controls .standard-key[data-gp-id="center"] .gp-layer-markings {
+  font-size: 27cqh;
+}
+#controls .icp-wheel {
+  overflow: hidden;
+  border: 2px solid #161b21;
+  border-radius: 5%;
+  background: #1b212b;
+}
+.icp-wheel .gp-drum-strip {
+  --gp-drum-period: 14cqmin;
+  background-image: url("/static/shared/assets/tread.svg");
+}
+
+.f16-output {
+  position: absolute;
+  pointer-events: none;
+}
+.f16-output[data-gp-type="screen"] {
+  --gp-screen-bg: #04090d;
+}
+.f16-output[data-gp-type="gauge_radial"] .gp-layer-dynamic {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--gp-angle));
+  background: currentColor;
+  clip-path: polygon(50% 7%, 52% 14%, 53% 46%, 47% 46%, 48% 14%);
+}
+.f16-output[data-gp-id="forward"] .gp-layer-dynamic {
+  clip-path: polygon(50% 10%, 51% 16%, 51.6% 46%, 48.4% 46%, 49% 16%);
+}
+
+.f16-output[data-gp-id="fuel-total"] {
+  container-type: size;
+  --gp-display-bg: #020406;
+  --gp-display-color: #fafcf6;
+  --gp-display-font: Consolas, Menlo, monospace;
+  --gp-display-size: 78cqh;
+  font-weight: 700;
+}

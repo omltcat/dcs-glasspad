@@ -42,6 +42,15 @@ Each aircraft lives in a self-contained folder under `aircraft/<id>/`:
 
 Currently registered reference module: **`aircraft/c130j/`** (`C-130J-30` CNI-MU & Autopilot/AFCS panel). For full package conventions and templates, see [ADDING_AIRCRAFT.md](ADDING_AIRCRAFT.md).
 
+Also registered: **`aircraft/f16c/`** (`F-16C Block 50 - Volfrax`, experimental; created by Volfrax and ChatGPT):
+- `aircraft/f16c/module.py` — F-16C metadata, controls, DED/fuel/RWR telemetry and a window-capture `DisplayExportSpec` extension.
+- `aircraft/f16c/commands.py` — named momentary/latched controls and axis mappings; raw device commands from the browser are never accepted.
+- `aircraft/f16c/display.py` — F-16C-specific off-desktop layout, MonitorSetup rendering, tile cropping and PNG feed. The MFD/EHSI images shown are **captured from the DCS display-export window**, not a final or native cockpit-texture source.
+- `aircraft/f16c/lua/f16c.lua` and `aircraft/f16c/data/ded.json` — read-only DCS Lua exporter and DED position table.
+- `aircraft/f16c/frontend/` — fixed-aspect Canvas panel (`panel.js`) with classic, upstream-glasspad and clean styles.
+
+Modules may also use the optional generic `DisplayExportSpec` edge callbacks (`edge_plan`, `edge_script`, `describe`, `legacy_script`) and the optional backend hooks `set_selected`, `require_match`, `release_client`, `stream_window` used by this experimental module. The C-130J module does not use these hooks. See [aircraft/f16c/README.md](../aircraft/f16c/README.md) for the contribution's current limitations.
+
 ## Adding a New Aircraft
 
 See the full contributor and AI-agent specification in **[docs/ADDING_AIRCRAFT.md](ADDING_AIRCRAFT.md)** and the repository-root rules in **[AGENTS.md](../AGENTS.md)**.

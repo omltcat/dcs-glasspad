@@ -5,6 +5,8 @@
 Use DCS World cockpit panels on your tablet, phone, or another browser over your LAN.  
 Currently supports **C-130J-30** (**CNI-MU** and **Autopilot / AFCS** panel).
 
+An experimental **F-16C Block 50 – Volfrax** module (created by Volfrax and ChatGPT) is also included. Its MFD and EHSI pictures are captured from DCS's display-export viewports using Windows Graphics Capture; this is a work in progress, **not the final result** or a native cockpit-texture implementation. See [aircraft/f16c/README.md](aircraft/f16c/README.md) for preview images, usage, hardware requirements and the RWR/display limitations.
+
 - **Download (Releases):** https://github.com/omltcat/dcs-glasspad/releases
 - **Bug Reports & Feedback (Issues):** https://github.com/omltcat/dcs-glasspad/issues
 - **Detailed Install Guide:** [docs/INSTALL_EN.md](docs/INSTALL_EN.md)
@@ -51,6 +53,8 @@ While the DCS C-130J module can export the texts on the CMI-MU screen, it does n
 
 通过局域网在平板、手机或其他浏览器上使用 DCS World 座舱面板。  
 当前支持 **C-130J-30**（**CNI-MU** 与 **自动驾驶 / AFCS** 面板）。
+
+另含实验性的 **F-16C Block 50 – Volfrax** 模块（由 Volfrax 与 ChatGPT 制作）。它的 MFD 与 EHSI 画面由 Windows Graphics Capture 从 DCS 的显示器导出视口采集，属于进行中的工作，**并非最终结果**，也不是原生的座舱纹理输出。效果图、使用方法、硬件要求及 RWR／显示器限制见 [aircraft/f16c/README.md](aircraft/f16c/README.md)。
 
 - **下载（Releases）：** https://github.com/omltcat/dcs-glasspad/releases
 - **问题反馈（Issues）：** https://github.com/omltcat/dcs-glasspad/issues

@@ -1,0 +1,6175 @@
+[
+ {
+  "INS_SelectedSteerpoint": [
+   20,
+   0,
+   false
+  ],
+  "INS_STPT_IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "AUTO_ACAL": [
+   1,
+   0,
+   false
+  ],
+  "ACAL_AUTO_Sensors": [
+   12,
+   0,
+   false
+  ],
+  "Asterisks_AUTO_lhs": [
+   11,
+   0,
+   true
+  ],
+  "Asterisks_AUTO_rhs": [
+   16,
+   0,
+   true
+  ],
+  "NAV_FILTER_label": [
+   2,
+   1,
+   false
+  ],
+  "NAV_FILTER_mode": [
+   14,
+   1,
+   false
+  ],
+  "GPS_ACCURACY_label": [
+   3,
+   2,
+   false
+  ],
+  "GPS_ACCURACY_value": [
+   14,
+   2,
+   false
+  ],
+  "DTS_STATUS_label": [
+   9,
+   3,
+   false
+  ],
+  "DTS_STATUS_value": [
+   14,
+   3,
+   false
+  ],
+  "DTS_ACCURACY_HPU_label": [
+   21,
+   3,
+   false
+  ],
+  "DTS_ACCURACY_HPU_value": [
+   23,
+   3,
+   false
+  ],
+  "DTS_ACCURACY_VPU_label": [
+   21,
+   4,
+   false
+  ],
+  "DTS_ACCURACY_VPU_value": [
+   23,
+   4,
+   false
+  ]
+ },
+ {
+  "INS_SelectedSteerpoint": [
+   20,
+   0,
+   false
+  ],
+  "INS_STPT_IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "ACAL_SENSORS": [
+   1,
+   0,
+   false
+  ],
+  "ACAL_SelectedSensors": [
+   8,
+   0,
+   false
+  ],
+  "Asterisks_ACAL_SENSORS_lhs": [
+   7,
+   0,
+   true
+  ],
+  "Asterisks_ACAL_SENSORS_rhs": [
+   12,
+   0,
+   true
+  ],
+  "ACAL_ALT_label": [
+   14,
+   0,
+   false
+  ],
+  "ACAL_MODE": [
+   8,
+   1,
+   false
+  ],
+  "Asterisks_ACAL_SelectedMode_lhs": [
+   7,
+   1,
+   true
+  ],
+  "Asterisks_ACAL_SelectedMode_rhs": [
+   12,
+   1,
+   true
+  ],
+  "ACAL_ALEV": [
+   8,
+   2,
+   false
+  ],
+  "ELEV": [
+   16,
+   2,
+   false
+  ],
+  "Asterisks_ELEV_lhs": [
+   15,
+   2,
+   true
+  ],
+  "Asterisks_ELEV_rhs": [
+   23,
+   2,
+   true
+  ],
+  "ACAL_ALT_DELTA": [
+   8,
+   3,
+   false
+  ],
+  "ACAL_ALT_DELTA_label": [
+   2,
+   3,
+   false
+  ],
+  "DELTA_ALT": [
+   16,
+   3,
+   false
+  ],
+  "ACAL_POS_DELTA": [
+   8,
+   4,
+   false
+  ],
+  "ACAL_POS_DELTA_label": [
+   2,
+   4,
+   false
+  ],
+  "DELTA_POS": [
+   16,
+   4,
+   false
+  ]
+ },
+ {
+  "ALOW label": [
+   10,
+   0,
+   false
+  ],
+  "Selected Steerpoint": [
+   20,
+   0,
+   false
+  ],
+  "WPT IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "CARA ALOW label": [
+   3,
+   2,
+   false
+  ],
+  "CARA ALOW Scratchpad": [
+   15,
+   2,
+   false
+  ],
+  "CARA ALOW Asterisks_lhs": [
+   14,
+   2,
+   true
+  ],
+  "CARA ALOW Asterisks_rhs": [
+   22,
+   2,
+   true
+  ],
+  "MSL FLOOR label": [
+   3,
+   3,
+   false
+  ],
+  "MSL FLOOR Scratchpad": [
+   15,
+   3,
+   false
+  ],
+  "MSL FLOOR Asterisks_lhs": [
+   14,
+   3,
+   true
+  ],
+  "MSL FLOOR Asterisks_rhs": [
+   22,
+   3,
+   true
+  ]
+ },
+ {
+  "BINGO label": [
+   9,
+   0,
+   false
+  ],
+  "BINGO STPT Num": [
+   20,
+   0,
+   false
+  ],
+  "BINGO IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "SET label": [
+   6,
+   2,
+   false
+  ],
+  "BINGO Asterisks_lhs": [
+   10,
+   2,
+   true
+  ],
+  "BINGO Asterisks_rhs": [
+   19,
+   2,
+   true
+  ],
+  "BINGO Scratchpad": [
+   11,
+   2,
+   false
+  ],
+  "TOTAL label": [
+   4,
+   3,
+   false
+  ],
+  "TOTAL value": [
+   11,
+   3,
+   false
+  ],
+  "TOTAL LBS label": [
+   16,
+   3,
+   false
+  ]
+ },
+ {
+  "BULLSEYE LABEL": [
+   6,
+   0,
+   false
+  ],
+  "BULLSEYE LABEL Asteriscs_lhs": [
+   5,
+   0,
+   true
+  ],
+  "BULLSEYE LABEL Asteriscs_rhs": [
+   14,
+   0,
+   true
+  ],
+  "BULL POINT LABEL": [
+   6,
+   1,
+   false
+  ],
+  "BULLSEYE NUMBER": [
+   12,
+   1,
+   false
+  ],
+  "BULLSEYE IncDecSymbol": [
+   16,
+   1,
+   false
+  ],
+  "BULLSEYE SEQUENCE Asteriscs_lhs": [
+   11,
+   1,
+   true
+  ],
+  "BULLSEYE SEQUENCE Asteriscs_rhs": [
+   15,
+   1,
+   true
+  ]
+ },
+ {
+  "CMDS_BINGO_label": [
+   5,
+   0,
+   false
+  ],
+  "Selected Steerpoint": [
+   20,
+   0,
+   false
+  ],
+  "WPT IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "CMDS_CH_lbl": [
+   2,
+   1,
+   false
+  ],
+  "CMDS_CH_Scratchpad": [
+   7,
+   1,
+   false
+  ],
+  "CMDS_CH_Asterisks_lhs": [
+   6,
+   1,
+   true
+  ],
+  "CMDS_CH_Asterisks_rhs": [
+   9,
+   1,
+   true
+  ],
+  "CMDS_FL_lbl": [
+   2,
+   2,
+   false
+  ],
+  "CMDS_FL_Scratchpad": [
+   7,
+   2,
+   false
+  ],
+  "CMDS_FL_Asterisks_lhs": [
+   6,
+   2,
+   true
+  ],
+  "CMDS_FL_Asterisks_rhs": [
+   9,
+   2,
+   true
+  ],
+  "CMDS_O1_lbl": [
+   2,
+   3,
+   false
+  ],
+  "CMDS_O1_Scratchpad": [
+   7,
+   3,
+   false
+  ],
+  "CMDS_O1_Asterisks_lhs": [
+   6,
+   3,
+   true
+  ],
+  "CMDS_O1_Asterisks_rhs": [
+   9,
+   3,
+   true
+  ],
+  "CMDS_O2_lbl": [
+   2,
+   4,
+   false
+  ],
+  "CMDS_O2_Scratchpad": [
+   7,
+   4,
+   false
+  ],
+  "CMDS_O2_Asterisks_lhs": [
+   6,
+   4,
+   true
+  ],
+  "CMDS_O2_Asterisks_rhs": [
+   9,
+   4,
+   true
+  ],
+  "CMDS_FDBK_lbl": [
+   11,
+   2,
+   false
+  ],
+  "CMDS_FDBK_value": [
+   19,
+   2,
+   false
+  ],
+  "CMDS_FDBK_Asterisks_lhs": [
+   18,
+   2,
+   true
+  ],
+  "CMDS_FDBK_Asterisks_rhs": [
+   22,
+   2,
+   true
+  ],
+  "CMDS_REQCTR_lbl": [
+   11,
+   3,
+   false
+  ],
+  "CMDS_REQCTR_value": [
+   19,
+   3,
+   false
+  ],
+  "CMDS_REQCTR_Asterisks_lhs": [
+   18,
+   3,
+   true
+  ],
+  "CMDS_REQCTR_Asterisks_rhs": [
+   22,
+   3,
+   true
+  ],
+  "CMDS_BINGO_lbl": [
+   11,
+   4,
+   false
+  ],
+  "CMDS_BINGO_value": [
+   19,
+   4,
+   false
+  ],
+  "CMDS_BINGO_Asterisks_lhs": [
+   18,
+   4,
+   true
+  ],
+  "CMDS_BINGO_Asterisks_rhs": [
+   22,
+   4,
+   true
+  ]
+ },
+ {
+  "CMDS_CHAFF_label": [
+   2,
+   0,
+   false
+  ]
+ },
+ {
+  "CMDS_Prog_label": [
+   15,
+   0,
+   false
+  ],
+  "CMDS_Selected_Program": [
+   21,
+   0,
+   false
+  ],
+  "CMDS_Prog_IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "CMDS_BQ_lbl": [
+   6,
+   1,
+   false
+  ],
+  "CMDS_BQ_Scratchpad": [
+   10,
+   1,
+   false
+  ],
+  "CMDS_BQ_Asterisks_lhs": [
+   9,
+   1,
+   true
+  ],
+  "CMDS_BQ_Asterisks_rhs": [
+   12,
+   1,
+   true
+  ],
+  "CMDS_BI_lbl": [
+   6,
+   2,
+   false
+  ],
+  "CMDS_BI_Scratchpad": [
+   10,
+   2,
+   false
+  ],
+  "CMDS_BI_Asterisks_lhs": [
+   9,
+   2,
+   true
+  ],
+  "CMDS_BI_Asterisks_rhs": [
+   16,
+   2,
+   true
+  ],
+  "CMDS_SQ_lbl": [
+   6,
+   3,
+   false
+  ],
+  "CMDS_SQ_Scratchpad": [
+   10,
+   3,
+   false
+  ],
+  "CMDS_SQ_Asterisks_lhs": [
+   9,
+   3,
+   true
+  ],
+  "CMDS_SQ_Asterisks_rhs": [
+   12,
+   3,
+   true
+  ],
+  "CMDS_SI_lbl": [
+   6,
+   4,
+   false
+  ],
+  "CMDS_SI_Scratchpad": [
+   10,
+   4,
+   false
+  ],
+  "CMDS_SI_Asterisks_lhs": [
+   9,
+   4,
+   true
+  ],
+  "CMDS_SI_Asterisks_rhs": [
+   16,
+   4,
+   true
+  ]
+ },
+ {
+  "CMDS_FLARE_label": [
+   2,
+   0,
+   false
+  ]
+ },
+ {
+  "CMDS_OTHER1_label": [
+   2,
+   0,
+   false
+  ]
+ },
+ {
+  "CMDS_OTHER2_label": [
+   2,
+   0,
+   false
+  ]
+ },
+ {
+  "UHF Mode Rotary": [
+   1,
+   0,
+   false
+  ],
+  "UHF Status": [
+   1,
+   1,
+   false
+  ],
+  "Selected UHF Frequency": [
+   6,
+   0,
+   false
+  ],
+  "UHF IncDecSymbol": [
+   5,
+   0,
+   false
+  ],
+  "VHF Label": [
+   1,
+   2,
+   false
+  ],
+  "VHF Status": [
+   1,
+   3,
+   false
+  ],
+  "Selected VHF Frequency": [
+   6,
+   2,
+   false
+  ],
+  "VHF IncDecSymbol": [
+   5,
+   2,
+   false
+  ],
+  "IFF Modes Label": [
+   1,
+   4,
+   false
+  ],
+  "IFF Modes Enabled": [
+   2,
+   4,
+   false
+  ],
+  "Active Mode 3 Code": [
+   9,
+   4,
+   false
+  ],
+  "IFF Switching": [
+   14,
+   4,
+   false
+  ],
+  "Steerpoint Use": [
+   14,
+   0,
+   false
+  ],
+  "Selected Steerpoint": [
+   20,
+   0,
+   false
+  ],
+  "WPT IncDecSymbol": [
+   19,
+   0,
+   false
+  ],
+  "Default Value Indication": [
+   11,
+   1,
+   false
+  ],
+  "Wind Magnetic Direction": [
+   16,
+   1,
+   false
+  ],
+  "Wind Speed": [
+   20,
+   1,
+   false
+  ],
+  "System Time": [
+   15,
+   2,
+   false
+  ],
+  "Hack Time": [
+   15,
+   3,
+   false
+  ],
+  "TACAN Label": [
+   19,
+   4,
+   false
+  ],
+  "TACAN Channel": [
+   20,
+   4,
+   false
+  ],
+  "TACAN Band": [
+   23,
+   4,
+   false
+  ],
+  "TACAN A-A Distance": [
+   19,
+   4,
+   false
+  ]
+ },
+ {
+  "Secure Voice": [
+   1,
+   0,
+   false
+  ],
+  "COM 1 Mode": [
+   5,
+   0,
+   false
+  ],
+  "Receiver Mode": [
+   13,
+   0,
+   false
+  ],
+  "Active Frequency or Channel": [
+   2,
+   1,
+   false
+  ],
+  "Scratchpad": [
+   14,
+   2,
+   false
+  ],
+  "Asterisks on Scratchpad_lhs": [
+   13,
+   2,
+   true
+  ],
+  "Asterisks on Scratchpad_rhs": [
+   20,
+   2,
+   true
+  ],
+  "Preset Label": [
+   2,
+   3,
+   false
+  ],
+  "Preset Number": [
+   7,
+   3,
+   false
+  ],
+  "Asterisks on PresetChannel_lhs": [
+   6,
+   3,
+   true
+  ],
+  "Asterisks on PresetChannel_rhs": [
+   9,
+   3,
+   true
+  ],
+  "Preset Frequency": [
+   5,
+   4,
+   false
+  ],
+  "Asterisks on PresetFrequency_lhs": [
+   4,
+   4,
+   true
+  ],
+  "Asterisks on PresetFrequency_rhs": [
+   11,
+   4,
+   true
+  ],
+  "TOD Label": [
+   17,
+   3,
+   false
+  ],
+  "Bandwidth": [
+   18,
+   4,
+   false
+  ],
+  "Asterisks on Band_lhs": [
+   17,
+   4,
+   true
+  ],
+  "Asterisks on Band_rhs": [
+   20,
+   4,
+   true
+  ]
+ },
+ {
+  "COM 1 Mode": [
+   8,
+   0,
+   false
+  ],
+  "COM 1 Power Status": [
+   13,
+   0,
+   false
+  ],
+  "Guard or Backup Status": [
+   9,
+   2,
+   false
+  ],
+  "Preset Channel Number": [
+   7,
+   4,
+   false
+  ],
+  "Guard or Backup Frequency": [
+   10,
+   4,
+   false
+  ]
+ },
+ {
+  "Secure Voice": [
+   1,
+   0,
+   false
+  ],
+  "COM 2 Mode": [
+   8,
+   0,
+   false
+  ],
+  "Receiver Power Status": [
+   13,
+   0,
+   false
+  ],
+  "Active Frequency or Channe": [
+   2,
+   1,
+   false
+  ],
+  "Scratchpad": [
+   14,
+   2,
+   false
+  ],
+  "Asterisks on Scratchpad_lhs": [
+   13,
+   2,
+   true
+  ],
+  "Asterisks on Scratchpad_rhs": [
+   20,
+   2,
+   true
+  ],
+  "Preset Label": [
+   2,
+   3,
+   false
+  ],
+  "Preset Number": [
+   7,
+   3,
+   false
+  ],
+  "Asterisks on PresetChannel_lhs": [
+   6,
+   3,
+   true
+  ],
+  "Asterisks on PresetChannel_rhs": [
+   9,
+   3,
+   true
+  ],
+  "Preset Frequency": [
+   5,
+   4,
+   false
+  ],
+  "Asterisks on PresetFrequency_lhs": [
+   4,
+   4,
+   true
+  ],
+  "Asterisks on PresetFrequency_rhs": [
+   11,
+   4,
+   true
+  ],
+  "Bandwidth": [
+   18,
+   4,
+   false
+  ],
+  "Asterisks on Band_lhs": [
+   17,
+   4,
+   true
+  ],
+  "Asterisks on Band_rhs": [
+   20,
+   4,
+   true
+  ]
+ },
+ {
+  "VHF Label": [
+   8,
+   0,
+   false
+  ],
+  "COM 2 Receiver Mode": [
+   13,
+   0,
+   false
+  ],
+  "COM 2 Receiver Band": [
+   8,
+   2,
+   false
+  ],
+  "Guard Label": [
+   12,
+   2,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "CRUS_MODE": [
+   7,
+   0,
+   false
+  ]
+ },
+ {
+  "CRUS_MODE": [
+   7,
+   0,
+   false
+  ],
+  "EDR_MODE": [
+   13,
+   0,
+   false
+  ],
+  "Asterisks_RNG_MODE_lhs": [
+   12,
+   0,
+   true
+  ],
+  "Asterisks_RNG_MODE_rhs": [
+   16,
+   0,
+   true
+  ],
+  "EDR_STPT_NUM": [
+   7,
+   1,
+   false
+  ],
+  "EDR_INS_SelectedSteerpoint": [
+   12,
+   1,
+   false
+  ],
+  "EDR_INS_STPT_IncDecSymbol": [
+   16,
+   1,
+   false
+  ],
+  "EDR_TO_BINGO_label": [
+   4,
+   2,
+   false
+  ],
+  "EDR_TO_BINGO_value": [
+   13,
+   2,
+   false
+  ],
+  "EDR_OPT_MACH_label": [
+   3,
+   3,
+   false
+  ],
+  "EDR_OPT_MACH_value": [
+   13,
+   3,
+   false
+  ],
+  "EDR_WIND_AT_ALTITUDE": [
+   7,
+   4,
+   false
+  ],
+  "EDR_WIND_AT_ALTITUDE_Value": [
+   13,
+   4,
+   false
+  ]
+ },
+ {
+  "CRUS_MODE": [
+   7,
+   0,
+   false
+  ],
+  "HOME_MODE": [
+   13,
+   0,
+   false
+  ],
+  "Asterisks_RNG_MODE_lhs": [
+   12,
+   0,
+   true
+  ],
+  "Asterisks_RNG_MODE_rhs": [
+   17,
+   0,
+   true
+  ],
+  "HOME_STPT_NUM": [
+   7,
+   1,
+   false
+  ],
+  "Asterisks_HOME_STPT_NUM_lhs": [
+   11,
+   1,
+   true
+  ],
+  "Asterisks_HOME_STPT_NUM_rhs": [
+   17,
+   1,
+   true
+  ],
+  "HOME_INS_SelectedSteerpoint": [
+   12,
+   1,
+   false
+  ],
+  "HOME_INS_STPT_IncDecSymbol": [
+   16,
+   1,
+   false
+  ],
+  "HOME_FUEL_REMANING": [
+   7,
+   2,
+   false
+  ],
+  "HOME_FUEL_REMANING_Value": [
+   12,
+   2,
+   false
+  ],
+  "HOME_OPT_ALT_label": [
+   4,
+   3,
+   false
+  ],
+  "HOME_OPT_ALT_value": [
+   13,
+   3,
+   false
+  ],
+  "HOME_WIND_AT_ALTITUDE": [
+   7,
+   4,
+   false
+  ],
+  "HOME_WIND_AT_ALTITUDE_Value": [
+   13,
+   4,
+   false
+  ]
+ },
+ {
+  "CRUS_MODE": [
+   7,
+   0,
+   false
+  ],
+  "RNG_MODE": [
+   13,
+   0,
+   false
+  ],
+  "Asterisks_RNG_MODE_lhs": [
+   12,
+   0,
+   true
+  ],
+  "Asterisks_RNG_MODE_rhs": [
+   16,
+   0,
+   true
+  ],
+  "RNG_STPT_NUM": [
+   7,
+   1,
+   false
+  ],
+  "RNG_INS_SelectedSteerpoint": [
+   12,
+   1,
+   false
+  ],
+  "RNG_INS_STPT_IncDecSymbol": [
+   16,
+   1,
+   false
+  ],
+  "RNG_FUEL_REMANING": [
+   7,
+   2,
+   false
+  ],
+  "RNG_FUEL_REMANING_Value": [
+   12,
+   2,
+   false
+  ],
+  "RNG_WIND_AT_ALTITUDE": [
+   7,
+   4,
+   false
+  ],
+  "RNG_WIND_AT_ALTITUDE_Value": [
+   13,
+   4,
+   false
+  ]
+ },
+ {
+  "CRUS_MODE": [
+   7,
+   0,
+   false
+  ],
+  "INS_SelectedSteerpoint": [
+   20,
+   0,
+   false
+  ],
+  "INS_STPT_IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "TOS_MODE": [
+   13,
+   0,
+   false
+  ],
+  "Asterisks_TOS_MODE_lhs": [
+   12,
+   0,
+   true
+  ],
+  "Asterisks_TOS_MODE_rhs": [
+   16,
+   0,
+   true
+  ],
+  "TOS_SYSTEM_TIME_label": [
+   7,
+   1,
+   false
+  ],
+  "TOS_SYSTEM_TIME_value": [
+   13,
+   1,
+   false
+  ],
+  "TOS_DES_TOS_label": [
+   4,
+   2,
+   false
+  ],
+  "TOS_DES_TOS_value": [
+   12,
+   2,
+   false
+  ],
+  "Asterisks_DES_TOS_lhs": [
+   11,
+   2,
+   true
+  ],
+  "Asterisks_DES_TOS_rhs": [
+   21,
+   2,
+   true
+  ],
+  "TOS_VALID_STPT_value": [
+   3,
+   3,
+   false
+  ],
+  "TOS_ETA_label": [
+   8,
+   3,
+   false
+  ],
+  "TOS_ETA_value": [
+   12,
+   3,
+   false
+  ],
+  "TOS_REQ_GS_label": [
+   4,
+   4,
+   false
+  ],
+  "TOS_REQ_GS_value": [
+   13,
+   4,
+   false
+  ]
+ },
+ {
+  "DEST_DIR": [
+   2,
+   0,
+   false
+  ],
+  "DEST_DIR_SelectedSteerpoint": [
+   12,
+   0,
+   false
+  ],
+  "DEST_DIR_STPT_IncDecSymbol": [
+   16,
+   0,
+   false
+  ],
+  "Asterisks_NUM_STEERPOINT_lhs": [
+   11,
+   0,
+   true
+  ],
+  "Asterisks_NUM_STEERPOINT_rhs": [
+   15,
+   0,
+   true
+  ],
+  "DEST_LAT": [
+   3,
+   1,
+   false
+  ],
+  "LAT": [
+   8,
+   1,
+   false
+  ],
+  "Asterisks_LAT_lhs": [
+   7,
+   1,
+   true
+  ],
+  "Asterisks_LAT_rhs": [
+   20,
+   1,
+   true
+  ],
+  "DEST_LON": [
+   3,
+   2,
+   false
+  ],
+  "LON": [
+   8,
+   2,
+   false
+  ],
+  "Asterisks_LON_lhs": [
+   7,
+   2,
+   true
+  ],
+  "Asterisks_LON_rhs": [
+   20,
+   2,
+   true
+  ],
+  "DEST_ELEV": [
+   2,
+   3,
+   false
+  ],
+  "ELEV": [
+   8,
+   3,
+   false
+  ],
+  "Asterisks_ELEV_lhs": [
+   7,
+   3,
+   true
+  ],
+  "Asterisks_ELEV_rhs": [
+   15,
+   3,
+   true
+  ],
+  "DEST_TOS": [
+   3,
+   4,
+   false
+  ],
+  "TOS": [
+   8,
+   4,
+   false
+  ],
+  "Asterisks_TOS_lhs": [
+   7,
+   4,
+   true
+  ],
+  "Asterisks_TOS_rhs": [
+   17,
+   4,
+   true
+  ],
+  "P2lbl": [
+   21,
+   4,
+   false
+  ]
+ },
+ {
+  "DEST_DIR": [
+   2,
+   0,
+   false
+  ],
+  "DEST_DIR_SelectedSteerpoint": [
+   12,
+   0,
+   false
+  ],
+  "DEST_DIR_STPT_IncDecSymbol": [
+   16,
+   0,
+   false
+  ],
+  "Asterisks_NUM_STEERPOINT_lhs": [
+   11,
+   0,
+   true
+  ],
+  "Asterisks_NUM_STEERPOINT_rhs": [
+   15,
+   0,
+   true
+  ],
+  "DEST_LAT": [
+   3,
+   1,
+   false
+  ],
+  "LAT": [
+   8,
+   1,
+   false
+  ],
+  "Asterisks_LAT_lhs": [
+   7,
+   1,
+   true
+  ],
+  "Asterisks_LAT_rhs": [
+   20,
+   1,
+   true
+  ],
+  "DEST_LON": [
+   3,
+   2,
+   false
+  ],
+  "LON": [
+   8,
+   2,
+   false
+  ],
+  "Asterisks_LON_lhs": [
+   7,
+   2,
+   true
+  ],
+  "Asterisks_LON_rhs": [
+   20,
+   2,
+   true
+  ],
+  "DEST_ELEV": [
+   2,
+   3,
+   false
+  ],
+  "ELEV": [
+   8,
+   3,
+   false
+  ],
+  "Asterisks_ELEV_lhs": [
+   7,
+   3,
+   true
+  ],
+  "Asterisks_ELEV_rhs": [
+   15,
+   3,
+   true
+  ],
+  "DEST_TOS": [
+   3,
+   4,
+   false
+  ],
+  "TOS": [
+   8,
+   4,
+   false
+  ],
+  "Asterisks_TOS_lhs": [
+   7,
+   4,
+   true
+  ],
+  "Asterisks_TOS_rhs": [
+   17,
+   4,
+   true
+  ]
+ },
+ {
+  "DEST_DIR": [
+   2,
+   0,
+   false
+  ],
+  "DEST_DIR_SelectedSteerpoint": [
+   12,
+   0,
+   false
+  ],
+  "DEST_DIR_STPT_IncDecSymbol": [
+   16,
+   0,
+   false
+  ],
+  "Asterisks_NUM_STEERPOINT_lhs": [
+   11,
+   0,
+   true
+  ],
+  "Asterisks_NUM_STEERPOINT_rhs": [
+   15,
+   0,
+   true
+  ],
+  "DEST_LAT": [
+   3,
+   1,
+   false
+  ],
+  "LAT": [
+   8,
+   1,
+   false
+  ],
+  "Asterisks_LAT_lhs": [
+   7,
+   1,
+   true
+  ],
+  "Asterisks_LAT_rhs": [
+   20,
+   1,
+   true
+  ],
+  "DEST_LON": [
+   3,
+   2,
+   false
+  ],
+  "LON": [
+   8,
+   2,
+   false
+  ],
+  "Asterisks_LON_lhs": [
+   7,
+   2,
+   true
+  ],
+  "Asterisks_LON_rhs": [
+   20,
+   2,
+   true
+  ],
+  "DEST_ELEV": [
+   2,
+   3,
+   false
+  ],
+  "ELEV": [
+   8,
+   3,
+   false
+  ],
+  "Asterisks_ELEV_lhs": [
+   7,
+   3,
+   true
+  ],
+  "Asterisks_ELEV_rhs": [
+   15,
+   3,
+   true
+  ],
+  "DEST_TOS": [
+   3,
+   4,
+   false
+  ],
+  "TOS": [
+   8,
+   4,
+   false
+  ],
+  "Asterisks_TOS_lhs": [
+   7,
+   4,
+   true
+  ],
+  "Asterisks_TOS_rhs": [
+   17,
+   4,
+   true
+  ]
+ },
+ {
+  "DEST_OA1": [
+   2,
+   0,
+   false
+  ],
+  "DEST_OA1_SelectedSteerpoint": [
+   11,
+   0,
+   false
+  ],
+  "DEST_OA1_STPT_IncDecSymbol": [
+   15,
+   0,
+   false
+  ],
+  "Asterisks_NUM_STEERPOINT_lhs": [
+   10,
+   0,
+   true
+  ],
+  "Asterisks_NUM_STEERPOINT_rhs": [
+   14,
+   0,
+   true
+  ],
+  "DEST_OA1_RNG": [
+   3,
+   2,
+   false
+  ],
+  "RNG": [
+   8,
+   2,
+   false
+  ],
+  "Asterisks_RNG_lhs": [
+   7,
+   2,
+   true
+  ],
+  "Asterisks_RNG_rhs": [
+   16,
+   2,
+   true
+  ],
+  "DEST_OA1_BRG": [
+   3,
+   3,
+   false
+  ],
+  "BRG": [
+   8,
+   3,
+   false
+  ],
+  "Asterisks_BRG_lhs": [
+   7,
+   3,
+   true
+  ],
+  "Asterisks_BRG_rhs": [
+   14,
+   3,
+   true
+  ],
+  "DEST_OA1_ELEV": [
+   2,
+   4,
+   false
+  ],
+  "ELEV": [
+   8,
+   4,
+   false
+  ],
+  "Asterisks_ELEV_lhs": [
+   7,
+   4,
+   true
+  ],
+  "Asterisks_ELEV_rhs": [
+   16,
+   4,
+   true
+  ],
+  "P3lbl": [
+   21,
+   4,
+   false
+  ]
+ },
+ {
+  "DEST_OA2": [
+   2,
+   0,
+   false
+  ],
+  "DEST_OA2_SelectedSteerpoint": [
+   11,
+   0,
+   false
+  ],
+  "DEST_OA2_STPT_IncDecSymbol": [
+   15,
+   0,
+   false
+  ],
+  "Asterisks_NUM_STEERPOINT_lhs": [
+   10,
+   0,
+   true
+  ],
+  "Asterisks_NUM_STEERPOINT_rhs": [
+   14,
+   0,
+   true
+  ],
+  "DEST_OA2_RNG": [
+   3,
+   2,
+   false
+  ],
+  "RNG": [
+   8,
+   2,
+   false
+  ],
+  "Asterisks_RNG_lhs": [
+   7,
+   2,
+   true
+  ],
+  "Asterisks_RNG_rhs": [
+   16,
+   2,
+   true
+  ],
+  "DEST_OA2_BRG": [
+   3,
+   3,
+   false
+  ],
+  "BRG": [
+   8,
+   3,
+   false
+  ],
+  "Asterisks_BRG_lhs": [
+   7,
+   3,
+   true
+  ],
+  "Asterisks_BRG_rhs": [
+   14,
+   3,
+   true
+  ],
+  "DEST_OA2_ELEV": [
+   2,
+   4,
+   false
+  ],
+  "ELEV": [
+   8,
+   4,
+   false
+  ],
+  "Asterisks_ELEV_lhs": [
+   7,
+   4,
+   true
+  ],
+  "Asterisks_ELEV_rhs": [
+   16,
+   4,
+   true
+  ],
+  "P4lbl": [
+   21,
+   4,
+   false
+  ]
+ },
+ {
+  "DEST_DIR": [
+   7,
+   0,
+   false
+  ],
+  "DEST_DIR_SelectedSteerpoint": [
+   12,
+   0,
+   false
+  ],
+  "DEST_DIR_STPT_IncDecSymbol": [
+   16,
+   0,
+   false
+  ],
+  "Asterisks_NUM_STEERPOINT_lhs": [
+   11,
+   0,
+   true
+  ],
+  "Asterisks_NUM_STEERPOINT_rhs": [
+   15,
+   0,
+   true
+  ],
+  "DEST_LAT": [
+   3,
+   1,
+   false
+  ],
+  "LAT": [
+   8,
+   1,
+   false
+  ],
+  "Asterisks_LAT_lhs": [
+   7,
+   1,
+   true
+  ],
+  "Asterisks_LAT_rhs": [
+   20,
+   1,
+   true
+  ],
+  "DEST_LON": [
+   3,
+   2,
+   false
+  ],
+  "LON": [
+   8,
+   2,
+   false
+  ],
+  "Asterisks_LON_lhs": [
+   7,
+   2,
+   true
+  ],
+  "Asterisks_LON_rhs": [
+   20,
+   2,
+   true
+  ],
+  "DEST_ELEV": [
+   3,
+   3,
+   false
+  ],
+  "ELEV": [
+   9,
+   3,
+   false
+  ],
+  "RADIUS": [
+   17,
+   3,
+   false
+  ],
+  "DEST_TOS": [
+   3,
+   4,
+   false
+  ],
+  "TOS": [
+   8,
+   4,
+   false
+  ],
+  "Asterisks_TOS_lhs": [
+   7,
+   4,
+   true
+  ],
+  "Asterisks_TOS_rhs": [
+   17,
+   4,
+   true
+  ]
+ },
+ {
+  "UTM_DEST": [
+   2,
+   0,
+   false
+  ],
+  "UTM_DEST_SelectedSteerpoint": [
+   12,
+   0,
+   false
+  ],
+  "UTM_DEST_STPT_IncDecSymbol": [
+   16,
+   0,
+   false
+  ],
+  "Asterisks_NUM_STEERPOINT_lhs": [
+   11,
+   0,
+   true
+  ],
+  "Asterisks_NUM_STEERPOINT_rhs": [
+   15,
+   0,
+   true
+  ],
+  "UTM_DEST_GRID": [
+   6,
+   1,
+   false
+  ],
+  "GRID_DIGIT": [
+   12,
+   1,
+   false
+  ],
+  "GRID_SYMBOL": [
+   14,
+   1,
+   false
+  ],
+  "Asterisks_GRID_DIGIT_lhs": [
+   11,
+   1,
+   true
+  ],
+  "Asterisks_GRID_DIGIT_rhs": [
+   15,
+   1,
+   true
+  ],
+  "Asterisks_GRID_SYMBOL_lhs": [
+   11,
+   1,
+   true
+  ],
+  "Asterisks_GRID_SYMBOL_rhs": [
+   15,
+   1,
+   true
+  ],
+  "UTM_DEST_CNVRT": [
+   18,
+   1,
+   false
+  ],
+  "Asterisks_CNVRT_lhs": [
+   17,
+   1,
+   true
+  ],
+  "Asterisks_CNVRT_rhs": [
+   23,
+   1,
+   true
+  ],
+  "UTM_DEST_SQUARE": [
+   4,
+   2,
+   false
+  ],
+  "SQUARE": [
+   12,
+   2,
+   false
+  ],
+  "SQUARE2": [
+   13,
+   2,
+   false
+  ],
+  "Asterisks_SQUARE_lhs": [
+   11,
+   2,
+   true
+  ],
+  "Asterisks_SQUARE_rhs": [
+   14,
+   2,
+   true
+  ],
+  "Asterisks_SQUARE2_lhs": [
+   11,
+   2,
+   true
+  ],
+  "Asterisks_SQUARE2_rhs": [
+   14,
+   2,
+   true
+  ],
+  "UTM_DEST_EAST/NORTH": [
+   0,
+   3,
+   false
+  ],
+  "EAST/NORTH": [
+   12,
+   3,
+   false
+  ],
+  "Asterisks_EAST/NORTH_lhs": [
+   11,
+   3,
+   true
+  ],
+  "Asterisks_EAST/NORTH_rhs": [
+   23,
+   3,
+   true
+  ],
+  "UTM_DEST_ELEV": [
+   6,
+   4,
+   false
+  ],
+  "ELEV": [
+   12,
+   4,
+   false
+  ],
+  "Asterisks_ELEV_lhs": [
+   11,
+   4,
+   true
+  ],
+  "Asterisks_ELEV_rhs": [
+   19,
+   4,
+   true
+  ],
+  "P1 lbl": [
+   21,
+   4,
+   false
+  ]
+ },
+ {
+  "AG DL lbl": [
+   7,
+   0,
+   false
+  ],
+  "XMT lbl": [
+   3,
+   1,
+   false
+  ],
+  "XMT value": [
+   7,
+   1,
+   false
+  ],
+  "OWN lbl": [
+   3,
+   2,
+   false
+  ],
+  "OWN value": [
+   7,
+   2,
+   false
+  ],
+  "FILL lbl": [
+   2,
+   3,
+   false
+  ],
+  "FILL status": [
+   7,
+   3,
+   false
+  ],
+  "COMM lbl": [
+   12,
+   1,
+   false
+  ],
+  "COMM status": [
+   17,
+   1,
+   false
+  ],
+  "DATA lbl": [
+   12,
+   2,
+   false
+  ],
+  "DATA status": [
+   17,
+   2,
+   false
+  ],
+  "PRTL lbl": [
+   12,
+   3,
+   false
+  ],
+  "PRTL status": [
+   17,
+   3,
+   false
+  ],
+  "P5 lbl": [
+   21,
+   4,
+   false
+  ]
+ },
+ {},
+ {
+  "INTRAFLIGHT lbl": [
+   7,
+   0,
+   false
+  ],
+  "COMM lbl": [
+   13,
+   1,
+   false
+  ],
+  "COMM status": [
+   18,
+   1,
+   false
+  ],
+  "DATA lbl": [
+   13,
+   2,
+   false
+  ],
+  "DATA status": [
+   18,
+   2,
+   false
+  ],
+  "OWN lbl": [
+   14,
+   3,
+   false
+  ],
+  "OWN value": [
+   18,
+   3,
+   false
+  ],
+  "LAST lbl": [
+   13,
+   4,
+   false
+  ],
+  "LAST value": [
+   18,
+   4,
+   false
+  ],
+  "P6 lbl": [
+   21,
+   4,
+   false
+  ],
+  "STN id lbl1": [
+   1,
+   1,
+   false
+  ],
+  "STN value1": [
+   4,
+   1,
+   false
+  ],
+  "STN id lbl2": [
+   1,
+   2,
+   false
+  ],
+  "STN value2": [
+   4,
+   2,
+   false
+  ],
+  "STN id lbl3": [
+   1,
+   3,
+   false
+  ],
+  "STN value3": [
+   4,
+   3,
+   false
+  ],
+  "STN id lbl4": [
+   1,
+   4,
+   false
+  ],
+  "STN value4": [
+   4,
+   4,
+   false
+  ],
+  "STN id lbl5": [
+   7,
+   1,
+   false
+  ],
+  "STN value5": [
+   10,
+   1,
+   false
+  ],
+  "STN id lbl6": [
+   7,
+   2,
+   false
+  ],
+  "STN value6": [
+   10,
+   2,
+   false
+  ],
+  "STN id lbl7": [
+   7,
+   3,
+   false
+  ],
+  "STN value7": [
+   10,
+   3,
+   false
+  ],
+  "STN id lbl8": [
+   7,
+   4,
+   false
+  ],
+  "STN value8": [
+   10,
+   4,
+   false
+  ]
+ },
+ {
+  "LINK16 lbl": [
+   9,
+   0,
+   false
+  ],
+  "Selected Steerpoint": [
+   20,
+   0,
+   false
+  ],
+  "WPT IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "FC lbl": [
+   3,
+   1,
+   false
+  ],
+  "FC value": [
+   6,
+   1,
+   false
+  ],
+  "Asterisks on FC_lhs": [
+   5,
+   1,
+   true
+  ],
+  "Asterisks on FC_rhs": [
+   9,
+   1,
+   true
+  ],
+  "MC lbl": [
+   3,
+   2,
+   false
+  ],
+  "MC value": [
+   6,
+   2,
+   false
+  ],
+  "Asterisks on MC_lhs": [
+   5,
+   2,
+   true
+  ],
+  "Asterisks on MC_rhs": [
+   9,
+   2,
+   true
+  ],
+  "SC lbl": [
+   3,
+   3,
+   false
+  ],
+  "SC value": [
+   6,
+   3,
+   false
+  ],
+  "Asterisks on SC_lhs": [
+   5,
+   3,
+   true
+  ],
+  "Asterisks on SC_rhs": [
+   9,
+   3,
+   true
+  ],
+  "CallSign Name char1": [
+   11,
+   1,
+   false
+  ],
+  "CallSign Name char2": [
+   12,
+   1,
+   false
+  ],
+  "Asterisks on CS Name_lhs": [
+   10,
+   1,
+   true
+  ],
+  "Asterisks on CS Name_rhs": [
+   13,
+   1,
+   true
+  ],
+  "VCS IncDecSymbol": [
+   14,
+   1,
+   false
+  ],
+  "CallSign Number": [
+   16,
+   1,
+   false
+  ],
+  "Asterisks on CS Number_lhs": [
+   15,
+   1,
+   true
+  ],
+  "Asterisks on CS Number_rhs": [
+   18,
+   1,
+   true
+  ],
+  "FL lbl": [
+   12,
+   2,
+   false
+  ],
+  "FL status": [
+   16,
+   2,
+   false
+  ],
+  "Asterisks on FL_lhs": [
+   15,
+   2,
+   true
+  ],
+  "Asterisks on FL_rhs": [
+   19,
+   2,
+   true
+  ],
+  "XMT lbl": [
+   11,
+   3,
+   false
+  ],
+  "XMT status": [
+   16,
+   3,
+   false
+  ],
+  "Asterisks on XMT_lhs": [
+   15,
+   3,
+   true
+  ],
+  "Asterisks on XMT_rhs": [
+   20,
+   3,
+   true
+  ],
+  "P2 lbl": [
+   21,
+   4,
+   false
+  ]
+ },
+ {
+  "LINK16 STN lbl": [
+   7,
+   0,
+   false
+  ],
+  "Selected Steerpoint": [
+   20,
+   0,
+   false
+  ],
+  "WPT IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "OWN lbl": [
+   20,
+   1,
+   false
+  ],
+  "NUM lbl": [
+   20,
+   2,
+   false
+  ],
+  "Own num value": [
+   22,
+   2,
+   false
+  ],
+  "Asterisks on Own_lhs": [
+   21,
+   2,
+   true
+  ],
+  "Asterisks on Own_rhs": [
+   23,
+   2,
+   true
+  ],
+  "P3 lbl": [
+   21,
+   4,
+   false
+  ],
+  "STN id lbl_1": [
+   0,
+   1,
+   false
+  ],
+  "STN TDOA value_1": [
+   2,
+   1,
+   false
+  ],
+  "STN value_1": [
+   4,
+   1,
+   false
+  ],
+  "Asterisks on STN TDOA_1_lhs": [
+   1,
+   1,
+   true
+  ],
+  "Asterisks on STN TDOA_1_rhs": [
+   3,
+   1,
+   true
+  ],
+  "Asterisks on STN_1_lhs": [
+   3,
+   1,
+   true
+  ],
+  "Asterisks on STN_1_rhs": [
+   9,
+   1,
+   true
+  ],
+  "STN id lbl_2": [
+   0,
+   2,
+   false
+  ],
+  "STN TDOA value_2": [
+   2,
+   2,
+   false
+  ],
+  "STN value_2": [
+   4,
+   2,
+   false
+  ],
+  "Asterisks on STN TDOA_2_lhs": [
+   1,
+   2,
+   true
+  ],
+  "Asterisks on STN TDOA_2_rhs": [
+   3,
+   2,
+   true
+  ],
+  "Asterisks on STN_2_lhs": [
+   3,
+   2,
+   true
+  ],
+  "Asterisks on STN_2_rhs": [
+   9,
+   2,
+   true
+  ],
+  "STN id lbl_3": [
+   0,
+   3,
+   false
+  ],
+  "STN TDOA value_3": [
+   2,
+   3,
+   false
+  ],
+  "STN value_3": [
+   4,
+   3,
+   false
+  ],
+  "Asterisks on STN TDOA_3_lhs": [
+   1,
+   3,
+   true
+  ],
+  "Asterisks on STN TDOA_3_rhs": [
+   3,
+   3,
+   true
+  ],
+  "Asterisks on STN_3_lhs": [
+   3,
+   3,
+   true
+  ],
+  "Asterisks on STN_3_rhs": [
+   9,
+   3,
+   true
+  ],
+  "STN id lbl_4": [
+   0,
+   4,
+   false
+  ],
+  "STN TDOA value_4": [
+   2,
+   4,
+   false
+  ],
+  "STN value_4": [
+   4,
+   4,
+   false
+  ],
+  "Asterisks on STN TDOA_4_lhs": [
+   1,
+   4,
+   true
+  ],
+  "Asterisks on STN TDOA_4_rhs": [
+   3,
+   4,
+   true
+  ],
+  "Asterisks on STN_4_lhs": [
+   3,
+   4,
+   true
+  ],
+  "Asterisks on STN_4_rhs": [
+   9,
+   4,
+   true
+  ],
+  "STN id lbl_5": [
+   10,
+   1,
+   false
+  ],
+  "STN TDOA value_5": [
+   12,
+   1,
+   false
+  ],
+  "STN value_5": [
+   14,
+   1,
+   false
+  ],
+  "Asterisks on STN TDOA_5_lhs": [
+   11,
+   1,
+   true
+  ],
+  "Asterisks on STN TDOA_5_rhs": [
+   13,
+   1,
+   true
+  ],
+  "Asterisks on STN_5_lhs": [
+   13,
+   1,
+   true
+  ],
+  "Asterisks on STN_5_rhs": [
+   19,
+   1,
+   true
+  ],
+  "STN id lbl_6": [
+   10,
+   2,
+   false
+  ],
+  "STN TDOA value_6": [
+   12,
+   2,
+   false
+  ],
+  "STN value_6": [
+   14,
+   2,
+   false
+  ],
+  "Asterisks on STN TDOA_6_lhs": [
+   11,
+   2,
+   true
+  ],
+  "Asterisks on STN TDOA_6_rhs": [
+   13,
+   2,
+   true
+  ],
+  "Asterisks on STN_6_lhs": [
+   13,
+   2,
+   true
+  ],
+  "Asterisks on STN_6_rhs": [
+   19,
+   2,
+   true
+  ],
+  "STN id lbl_7": [
+   10,
+   3,
+   false
+  ],
+  "STN TDOA value_7": [
+   12,
+   3,
+   false
+  ],
+  "STN value_7": [
+   14,
+   3,
+   false
+  ],
+  "Asterisks on STN TDOA_7_lhs": [
+   11,
+   3,
+   true
+  ],
+  "Asterisks on STN TDOA_7_rhs": [
+   13,
+   3,
+   true
+  ],
+  "Asterisks on STN_7_lhs": [
+   13,
+   3,
+   true
+  ],
+  "Asterisks on STN_7_rhs": [
+   19,
+   3,
+   true
+  ],
+  "STN id lbl_8": [
+   10,
+   4,
+   false
+  ],
+  "STN TDOA value_8": [
+   12,
+   4,
+   false
+  ],
+  "STN value_8": [
+   14,
+   4,
+   false
+  ],
+  "Asterisks on STN TDOA_8_lhs": [
+   11,
+   4,
+   true
+  ],
+  "Asterisks on STN TDOA_8_rhs": [
+   13,
+   4,
+   true
+  ],
+  "Asterisks on STN_8_lhs": [
+   13,
+   4,
+   true
+  ],
+  "Asterisks on STN_8_rhs": [
+   19,
+   4,
+   true
+  ]
+ },
+ {
+  "NET STATUS lbl": [
+   5,
+   0,
+   false
+  ],
+  "Selected Steerpoint": [
+   20,
+   0,
+   false
+  ],
+  "WPT IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "GPS TIME lbl": [
+   0,
+   1,
+   false
+  ],
+  "GPS TIME status": [
+   9,
+   1,
+   false
+  ],
+  "Asterisks on ETR_lhs": [
+   8,
+   1,
+   true
+  ],
+  "Asterisks on ETR_rhs": [
+   12,
+   1,
+   true
+  ],
+  "IPF Reset lbl": [
+   14,
+   1,
+   false
+  ],
+  "Asterisks on IPF_lhs": [
+   13,
+   1,
+   true
+  ],
+  "Asterisks on IPF_rhs": [
+   23,
+   1,
+   true
+  ],
+  "TIME lbl": [
+   4,
+   2,
+   false
+  ],
+  "TIME value": [
+   9,
+   2,
+   false
+  ],
+  "Asterisks on TIME_lhs": [
+   8,
+   2,
+   true
+  ],
+  "Asterisks on TIME_rhs": [
+   17,
+   2,
+   true
+  ],
+  "NTR lbl": [
+   5,
+   3,
+   false
+  ],
+  "NTR status": [
+   9,
+   3,
+   false
+  ],
+  "Asterisks on NTR_lhs": [
+   8,
+   3,
+   true
+  ],
+  "Asterisks on NTR_rhs": [
+   12,
+   3,
+   true
+  ],
+  "SYNC lbl": [
+   4,
+   4,
+   false
+  ],
+  "SYNC status": [
+   9,
+   4,
+   false
+  ],
+  "Asterisks on SYNC_lhs": [
+   8,
+   4,
+   true
+  ],
+  "Asterisks on SYNC_rhs": [
+   15,
+   4,
+   true
+  ],
+  "P1 lbl": [
+   21,
+   4,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "FIX_SENSORS": [
+   6,
+   0,
+   false
+  ],
+  "FIX_SelectedSensors": [
+   11,
+   0,
+   false
+  ],
+  "Asterisks_FIX_SENSORS_lhs": [
+   10,
+   0,
+   true
+  ],
+  "Asterisks_FIX_SENSORS_rhs": [
+   15,
+   0,
+   true
+  ],
+  "FIX_STPT": [
+   4,
+   1,
+   false
+  ],
+  "INS_SelectedSteerpoint": [
+   10,
+   1,
+   false
+  ],
+  "Asterisks_STPT_NUMBER_lhs": [
+   9,
+   1,
+   true
+  ],
+  "Asterisks_STPT_NUMBER_rhs": [
+   13,
+   1,
+   true
+  ],
+  "INS_STPT_IncDecSymbol": [
+   14,
+   1,
+   false
+  ],
+  "FIX_DELTA": [
+   3,
+   2,
+   false
+  ],
+  "DELTA": [
+   13,
+   2,
+   false
+  ],
+  "SYS ACCURACY label": [
+   4,
+   3,
+   false
+  ],
+  "SYS ACCURACY value": [
+   14,
+   3,
+   false
+  ],
+  "GPS ACCURACY label": [
+   4,
+   4,
+   false
+  ],
+  "GPS ACCURACY value": [
+   14,
+   4,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "HARM": [
+   1,
+   0,
+   false
+  ],
+  "TblNum": [
+   6,
+   0,
+   false
+  ],
+  "Angles": [
+   10,
+   0,
+   false
+  ],
+  "T1": [
+   14,
+   0,
+   false
+  ],
+  "T1_code": [
+   18,
+   0,
+   false
+  ],
+  "Asterisks_T1_lhs": [
+   17,
+   0,
+   true
+  ],
+  "Asterisks_T1_rhs": [
+   21,
+   0,
+   true
+  ],
+  "T2": [
+   14,
+   1,
+   false
+  ],
+  "T2_code": [
+   18,
+   1,
+   false
+  ],
+  "Asterisks_T2_lhs": [
+   17,
+   1,
+   true
+  ],
+  "Asterisks_T2_rhs": [
+   21,
+   1,
+   true
+  ],
+  "T3": [
+   14,
+   2,
+   false
+  ],
+  "T3_code": [
+   18,
+   2,
+   false
+  ],
+  "Asterisks_T3_lhs": [
+   17,
+   2,
+   true
+  ],
+  "Asterisks_T3_rhs": [
+   21,
+   2,
+   true
+  ],
+  "T4": [
+   14,
+   3,
+   false
+  ],
+  "T4_code": [
+   18,
+   3,
+   false
+  ],
+  "Asterisks_T4_lhs": [
+   17,
+   3,
+   true
+  ],
+  "Asterisks_T4_rhs": [
+   21,
+   3,
+   true
+  ],
+  "T5": [
+   14,
+   4,
+   false
+  ],
+  "T5_code": [
+   18,
+   4,
+   false
+  ],
+  "Asterisks_T5_lhs": [
+   17,
+   4,
+   true
+  ],
+  "Asterisks_T5_rhs": [
+   21,
+   4,
+   true
+  ]
+ },
+ {},
+ {},
+ {},
+ {
+  "HMCS_ALIGN_label": [
+   6,
+   0,
+   false
+  ],
+  "INS_SelectedSteerpoint": [
+   20,
+   0,
+   false
+  ],
+  "INS_STPT_IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "HMCS_COARSE": [
+   2,
+   1,
+   false
+  ],
+  "Asterisks_COARSE_lhs": [
+   1,
+   1,
+   true
+  ],
+  "Asterisks_COARSE_rhs": [
+   8,
+   1,
+   true
+  ],
+  "HMCS_AZ_EL": [
+   2,
+   2,
+   false
+  ],
+  "Asterisks_AZ_ELAZ_EL_lhs": [
+   1,
+   2,
+   true
+  ],
+  "Asterisks_AZ_ELAZ_EL_rhs": [
+   7,
+   2,
+   true
+  ],
+  "HMCS_ROLL": [
+   2,
+   3,
+   false
+  ],
+  "Asterisks_ROLL_lhs": [
+   1,
+   3,
+   true
+  ],
+  "Asterisks_ROLL_rhs": [
+   6,
+   3,
+   true
+  ]
+ },
+ {
+  "HMCS_DISPLAY_label": [
+   6,
+   0,
+   false
+  ],
+  "INS_SelectedSteerpoint": [
+   20,
+   0,
+   false
+  ],
+  "INS_STPT_IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "HMCS_HUD_BLANK": [
+   2,
+   1,
+   false
+  ],
+  "Asterisks_HUD_BLANK_lhs": [
+   1,
+   1,
+   true
+  ],
+  "Asterisks_HUD_BLANK_rhs": [
+   10,
+   1,
+   true
+  ],
+  "HMCS_CKPT_BLANK": [
+   2,
+   2,
+   false
+  ],
+  "Asterisks_CKPT_BLANK_lhs": [
+   1,
+   2,
+   true
+  ],
+  "Asterisks_CKPT_BLANK_rhs": [
+   11,
+   2,
+   true
+  ],
+  "HMCS_DECLUTTER": [
+   2,
+   3,
+   false
+  ],
+  "HMCS_DECLUTTER_STATUS": [
+   16,
+   3,
+   false
+  ],
+  "Asterisks_DECLUTTER_lhs": [
+   11,
+   3,
+   true
+  ],
+  "Asterisks_DECLUTTER_rhs": [
+   17,
+   3,
+   true
+  ],
+  "HMCS_RWR_DISPLAY": [
+   2,
+   4,
+   false
+  ],
+  "HMCS_RWR_DISPLAY_STATUS": [
+   12,
+   4,
+   false
+  ],
+  "Asterisks_RWR_DISPLAY_lhs": [
+   11,
+   4,
+   true
+  ],
+  "Asterisks_RWR_DISPLAY_rhs": [
+   15,
+   4,
+   true
+  ]
+ },
+ {},
+ {
+  "INS_SelectedSteerpoint": [
+   20,
+   0,
+   false
+  ],
+  "INS_STPT_IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "HTS": [
+   8,
+   0,
+   false
+  ],
+  "T1": [
+   1,
+   1,
+   false
+  ],
+  "T1_code": [
+   3,
+   1,
+   false
+  ],
+  "Asterisks_T1_lhs": [
+   2,
+   1,
+   true
+  ],
+  "Asterisks_T1_rhs": [
+   7,
+   1,
+   true
+  ],
+  "T2": [
+   1,
+   2,
+   false
+  ],
+  "T2_code": [
+   3,
+   2,
+   false
+  ],
+  "Asterisks_T2_lhs": [
+   2,
+   2,
+   true
+  ],
+  "Asterisks_T2_rhs": [
+   7,
+   2,
+   true
+  ],
+  "T3": [
+   1,
+   3,
+   false
+  ],
+  "T3_code": [
+   3,
+   3,
+   false
+  ],
+  "Asterisks_T3_lhs": [
+   2,
+   3,
+   true
+  ],
+  "Asterisks_T3_rhs": [
+   7,
+   3,
+   true
+  ],
+  "T4": [
+   1,
+   4,
+   false
+  ],
+  "T4_code": [
+   3,
+   4,
+   false
+  ],
+  "Asterisks_T4_lhs": [
+   2,
+   4,
+   true
+  ],
+  "Asterisks_T4_rhs": [
+   7,
+   4,
+   true
+  ],
+  "T5": [
+   10,
+   1,
+   false
+  ],
+  "T5_code": [
+   12,
+   1,
+   false
+  ],
+  "Asterisks_T5_lhs": [
+   11,
+   1,
+   true
+  ],
+  "Asterisks_T5_rhs": [
+   16,
+   1,
+   true
+  ],
+  "T6": [
+   10,
+   2,
+   false
+  ],
+  "T6_code": [
+   12,
+   2,
+   false
+  ],
+  "Asterisks_T6_lhs": [
+   11,
+   2,
+   true
+  ],
+  "Asterisks_T6_rhs": [
+   16,
+   2,
+   true
+  ],
+  "T7": [
+   10,
+   3,
+   false
+  ],
+  "T7_code": [
+   12,
+   3,
+   false
+  ],
+  "Asterisks_T7_lhs": [
+   11,
+   3,
+   true
+  ],
+  "Asterisks_T7_rhs": [
+   16,
+   3,
+   true
+  ],
+  "T8": [
+   10,
+   4,
+   false
+  ],
+  "T8_code": [
+   12,
+   4,
+   false
+  ],
+  "Asterisks_T8_lhs": [
+   11,
+   4,
+   true
+  ],
+  "Asterisks_T8_rhs": [
+   16,
+   4,
+   true
+  ]
+ },
+ {
+  "HTS": [
+   4,
+   0,
+   false
+  ],
+  "HTS_LAT_lbl": [
+   2,
+   1,
+   false
+  ],
+  "HTS_LAT": [
+   7,
+   1,
+   false
+  ],
+  "HTS_LNG_lbl": [
+   2,
+   2,
+   false
+  ],
+  "HTS_LNG": [
+   7,
+   2,
+   false
+  ],
+  "HTS_ELEV_lbl": [
+   2,
+   3,
+   false
+  ],
+  "HTS_ELEV": [
+   7,
+   3,
+   false
+  ],
+  "HTS_TOT_lbl": [
+   2,
+   4,
+   false
+  ],
+  "HTS_TOT": [
+   7,
+   4,
+   false
+  ]
+ },
+ {},
+ {
+  "IFF label": [
+   8,
+   0,
+   false
+  ],
+  "BACKUP label": [
+   9,
+   2,
+   false
+  ],
+  "IFF Status": [
+   12,
+   0,
+   false
+  ]
+ },
+ {
+  "IFF label": [
+   1,
+   0,
+   false
+  ],
+  "IFF Power Status": [
+   5,
+   0,
+   false
+  ],
+  "Event Occured": [
+   18,
+   0,
+   true
+  ],
+  "Mode Group State": [
+   22,
+   0,
+   false
+  ],
+  "IncDec Symbol": [
+   23,
+   0,
+   false
+  ],
+  "M1 Mode": [
+   1,
+   2,
+   false
+  ],
+  "M2 Mode": [
+   1,
+   3,
+   false
+  ],
+  "M3 Mode": [
+   1,
+   4,
+   false
+  ],
+  "M2 Code": [
+   4,
+   3,
+   false
+  ],
+  "M4 Mode": [
+   9,
+   2,
+   false
+  ],
+  "MC Mode": [
+   9,
+   3,
+   false
+  ],
+  "MC Key": [
+   14,
+   3,
+   false
+  ],
+  "MS Mode": [
+   18,
+   4,
+   false
+  ],
+  "MS Code": [
+   20,
+   4,
+   false
+  ],
+  "MS Key": [
+   21,
+   4,
+   false
+  ],
+  "Mode Asterisks_lhs": [
+   18,
+   2,
+   true
+  ],
+  "Mode Asterisks_rhs": [
+   23,
+   2,
+   true
+  ],
+  "Mode Scratchpad": [
+   19,
+   2,
+   false
+  ],
+  "POS EVENT - Side": [
+   19,
+   3,
+   false
+  ],
+  "POS EVENT - OF": [
+   20,
+   3,
+   false
+  ],
+  "POS EVENT - Number": [
+   22,
+   3,
+   false
+  ]
+ },
+ {
+  "IFF label": [
+   1,
+   0,
+   false
+  ],
+  "IFF Power Status": [
+   5,
+   0,
+   false
+  ],
+  "Mode label": [
+   12,
+   0,
+   false
+  ],
+  "Event Occured": [
+   18,
+   0,
+   true
+  ],
+  "M1 Mode": [
+   0,
+   2,
+   false
+  ],
+  "M2 Mode": [
+   0,
+   3,
+   false
+  ],
+  "M3 Mode": [
+   0,
+   4,
+   false
+  ],
+  "M1 Lockout Status": [
+   3,
+   2,
+   false
+  ],
+  "M2 Lockout Status": [
+   3,
+   3,
+   false
+  ],
+  "M3 Lockout Status": [
+   3,
+   4,
+   false
+  ],
+  "M1 Code": [
+   4,
+   2,
+   false
+  ],
+  "M2 Code": [
+   4,
+   3,
+   false
+  ],
+  "M3 Code": [
+   4,
+   4,
+   false
+  ],
+  "M4 Mode": [
+   8,
+   2,
+   false
+  ],
+  "M4 Code": [
+   12,
+   2,
+   false
+  ],
+  "M4 Key": [
+   14,
+   2,
+   false
+  ],
+  "M4 Monitoring": [
+   9,
+   4,
+   false
+  ],
+  "M4 Monitoring Key": [
+   14,
+   4,
+   false
+  ],
+  "MC Mode": [
+   9,
+   3,
+   false
+  ],
+  "MC Code": [
+   12,
+   3,
+   false
+  ],
+  "MC Key": [
+   14,
+   3,
+   false
+  ],
+  "MS Mode": [
+   18,
+   4,
+   false
+  ],
+  "MS Code": [
+   20,
+   4,
+   false
+  ],
+  "MS Key": [
+   21,
+   4,
+   false
+  ],
+  "Mode Asterisks_lhs": [
+   17,
+   1,
+   true
+  ],
+  "Mode Asterisks_rhs": [
+   23,
+   1,
+   true
+  ],
+  "Mode Scratchpad": [
+   18,
+   1,
+   false
+  ],
+  "POS EVENT - Side": [
+   19,
+   2,
+   false
+  ],
+  "POS EVENT - OF": [
+   20,
+   2,
+   false
+  ],
+  "POS EVENT - Number": [
+   22,
+   2,
+   false
+  ],
+  "TIM EVENT - Time": [
+   18,
+   3,
+   false
+  ]
+ },
+ {
+  "IFF label": [
+   1,
+   0,
+   false
+  ],
+  "IFF Power Status": [
+   5,
+   0,
+   false
+  ],
+  "Event Occured": [
+   18,
+   0,
+   true
+  ],
+  "Code Group State": [
+   22,
+   0,
+   false
+  ],
+  "IncDec Symbol": [
+   23,
+   0,
+   false
+  ],
+  "M1 Mode": [
+   1,
+   2,
+   false
+  ],
+  "M2 Mode": [
+   1,
+   3,
+   false
+  ],
+  "M3 Mode": [
+   1,
+   4,
+   false
+  ],
+  "M1 Code": [
+   4,
+   2,
+   false
+  ],
+  "M3 Code": [
+   4,
+   4,
+   false
+  ],
+  "M4 Mode": [
+   9,
+   2,
+   false
+  ],
+  "M4 Code": [
+   13,
+   2,
+   false
+  ],
+  "M4 Key": [
+   14,
+   2,
+   false
+  ],
+  "MC Mode": [
+   9,
+   3,
+   false
+  ],
+  "MS Mode": [
+   18,
+   4,
+   false
+  ],
+  "Mode Asterisks_lhs": [
+   18,
+   2,
+   true
+  ],
+  "Mode Asterisks_rhs": [
+   23,
+   2,
+   true
+  ],
+  "Mode Scratchpad": [
+   19,
+   2,
+   false
+  ],
+  "EVENT - Time": [
+   18,
+   3,
+   false
+  ]
+ },
+ {
+  "INS_lbl": [
+   2,
+   0,
+   false
+  ],
+  "INS_AlignTime": [
+   7,
+   0,
+   false
+  ],
+  "INS_AlignSlash": [
+   11,
+   0,
+   false
+  ],
+  "INS_AlignStatusCode": [
+   12,
+   0,
+   false
+  ],
+  "INS_Ready": [
+   15,
+   0,
+   false
+  ],
+  "INS_LAT_lbl": [
+   2,
+   1,
+   false
+  ],
+  "INS_LAT_Scratchpad": [
+   7,
+   1,
+   false
+  ],
+  "Asterisks_on_LAT_Scratchpad_lhs": [
+   6,
+   1,
+   true
+  ],
+  "Asterisks_on_LAT_Scratchpad_rhs": [
+   17,
+   1,
+   true
+  ],
+  "INS_LNG_lbl": [
+   2,
+   2,
+   false
+  ],
+  "INS_LNG_Scratchpad": [
+   7,
+   2,
+   false
+  ],
+  "Asterisks_on_LNG_Scratchpad_lhs": [
+   6,
+   2,
+   true
+  ],
+  "Asterisks_on_LNG_Scratchpad_rhs": [
+   17,
+   2,
+   true
+  ],
+  "INS_SALT_lbl": [
+   1,
+   3,
+   false
+  ],
+  "INS_SALT_Scratchpad": [
+   8,
+   3,
+   false
+  ],
+  "Asterisks_on_SALT_Scratchpad_lhs": [
+   7,
+   3,
+   true
+  ],
+  "Asterisks_on_SALT_Scratchpad_rhs": [
+   15,
+   3,
+   true
+  ],
+  "INS_THDG_lbl": [
+   1,
+   4,
+   false
+  ],
+  "INS_THDG_Scratchpad": [
+   7,
+   4,
+   false
+  ],
+  "Asterisks_on_THDG_Scratchpad_lhs": [
+   6,
+   4,
+   true
+  ],
+  "Asterisks_on_THDG_Scratchpad_rhs": [
+   13,
+   4,
+   true
+  ],
+  "INS_GS_lbl": [
+   16,
+   4,
+   false
+  ],
+  "INS_GS_value": [
+   20,
+   4,
+   false
+  ]
+ },
+ {
+  "INS_SelectedSteerpoint": [
+   20,
+   0,
+   false
+  ],
+  "INS_STPT_IncDecSymbol": [
+   23,
+   0,
+   false
+  ]
+ },
+ {
+  "INS_lbl": [
+   4,
+   0,
+   false
+  ],
+  "INS_INFLT_ALGN_lbl": [
+   8,
+   0,
+   false
+  ],
+  "INS_COMPASS_HDG_lbl": [
+   3,
+   2,
+   false
+  ],
+  "INS_CompassHdgScratchpad": [
+   16,
+   2,
+   false
+  ],
+  "Asterisks on Scratchpad_lhs": [
+   15,
+   2,
+   true
+  ],
+  "Asterisks on Scratchpad_rhs": [
+   20,
+   2,
+   true
+  ],
+  "INS_FIX_NECESSARY_lbl": [
+   3,
+   3,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "INTG INTG label": [
+   13,
+   0,
+   false
+  ],
+  "INTG INTG Mode": [
+   8,
+   0,
+   false
+  ],
+  "INTG TIM Event": [
+   20,
+   0,
+   true
+  ],
+  "INTG M1 Mode": [
+   0,
+   2,
+   false
+  ],
+  "INTG M2 Mode": [
+   0,
+   3,
+   false
+  ],
+  "INTG M3 Mode": [
+   0,
+   4,
+   false
+  ],
+  "INTG M1 Decoupled Status": [
+   3,
+   2,
+   false
+  ],
+  "INTG M2 Decoupled Status": [
+   3,
+   3,
+   false
+  ],
+  "INTG M3 Decoupled Status": [
+   3,
+   4,
+   false
+  ],
+  "INTG M1 Code": [
+   4,
+   2,
+   false
+  ],
+  "INTG M2 Code": [
+   4,
+   3,
+   false
+  ],
+  "INTG M3 Code": [
+   4,
+   4,
+   false
+  ],
+  "INTG Asterisks_lhs": [
+   9,
+   4,
+   true
+  ],
+  "INTG Asterisks_rhs": [
+   15,
+   4,
+   true
+  ],
+  "INTG Scratchpad": [
+   10,
+   4,
+   false
+  ],
+  "INTG M4 Mode": [
+   16,
+   2,
+   false
+  ],
+  "INTG M4 Decoupled Status": [
+   19,
+   2,
+   false
+  ],
+  "INTG M4 Code": [
+   20,
+   2,
+   false
+  ],
+  "INTG M4 Key": [
+   21,
+   2,
+   false
+  ],
+  "INTG IJAM Mode": [
+   15,
+   3,
+   false
+  ],
+  "INTG IJAM Key": [
+   20,
+   3,
+   false
+  ],
+  "INTG COUPLE Mode": [
+   16,
+   4,
+   false
+  ],
+  "INTG COUPLE Key": [
+   20,
+   4,
+   false
+  ]
+ },
+ {
+  "LASR LABEL": [
+   11,
+   0,
+   false
+  ],
+  "Selected Steerpoint": [
+   20,
+   0,
+   false
+  ],
+  "WPT IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "TGP CODE LABEL": [
+   1,
+   1,
+   false
+  ],
+  "TGP CODE VALUE": [
+   13,
+   1,
+   false
+  ],
+  "TGP CODE Asteriscs_lhs": [
+   12,
+   1,
+   true
+  ],
+  "TGP CODE Asteriscs_rhs": [
+   17,
+   1,
+   true
+  ],
+  "LST CODE LABEL": [
+   1,
+   2,
+   false
+  ],
+  "LST CODE VALUE": [
+   13,
+   2,
+   false
+  ],
+  "LST CODE Asteriscs_lhs": [
+   12,
+   2,
+   true
+  ],
+  "LST CODE Asteriscs_rhs": [
+   17,
+   2,
+   true
+  ],
+  "ATP LASER MODE AG": [
+   1,
+   3,
+   false
+  ],
+  "ATP LASER MODE VALUE AG": [
+   6,
+   3,
+   false
+  ],
+  "ATP LASER MODE Asteriscs AG_lhs": [
+   5,
+   3,
+   true
+  ],
+  "ATP LASER MODE Asteriscs AG_rhs": [
+   10,
+   3,
+   true
+  ],
+  "ATP LASER MODE AA": [
+   13,
+   3,
+   false
+  ],
+  "ATP LASER MODE VALUE AA": [
+   18,
+   3,
+   false
+  ],
+  "ATP LASER MODE Asteriscs AA_lhs": [
+   17,
+   3,
+   true
+  ],
+  "ATP LASER MODE Asteriscs AA_rhs": [
+   22,
+   3,
+   true
+  ],
+  "Laser ST Time LABEL": [
+   1,
+   4,
+   false
+  ],
+  "Laser ST Time VALUE": [
+   16,
+   4,
+   false
+  ],
+  "Laser ST Time Asteriscs_lhs": [
+   15,
+   4,
+   true
+  ],
+  "Laser ST Time Asteriscs_rhs": [
+   19,
+   4,
+   true
+  ]
+ },
+ {
+  "LIST Label": [
+   10,
+   0,
+   false
+  ],
+  "Selected Steerpoint": [
+   20,
+   0,
+   false
+  ],
+  "WPT IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "List Item 1 Number": [
+   0,
+   1,
+   true
+  ],
+  "List Item 1 Name": [
+   1,
+   1,
+   false
+  ],
+  "List Item 2 Number": [
+   6,
+   1,
+   true
+  ],
+  "List Item 2 Name": [
+   7,
+   1,
+   false
+  ],
+  "List Item 3 Number": [
+   12,
+   1,
+   true
+  ],
+  "List Item 3 Name": [
+   13,
+   1,
+   false
+  ],
+  "List Item 4 Number": [
+   0,
+   2,
+   true
+  ],
+  "List Item 4 Name": [
+   1,
+   2,
+   false
+  ],
+  "List Item 5 Number": [
+   6,
+   2,
+   true
+  ],
+  "List Item 5 Name": [
+   7,
+   2,
+   false
+  ],
+  "List Item 6 Number": [
+   12,
+   2,
+   true
+  ],
+  "List Item 6 Name": [
+   13,
+   2,
+   false
+  ],
+  "List Item 7 Number": [
+   0,
+   3,
+   true
+  ],
+  "List Item 7 Name": [
+   1,
+   3,
+   false
+  ],
+  "List Item 8 Number": [
+   6,
+   3,
+   true
+  ],
+  "List Item 8 Name": [
+   7,
+   3,
+   false
+  ],
+  "List Item 9 Number": [
+   12,
+   3,
+   true
+  ],
+  "List Item 9 Name": [
+   13,
+   3,
+   false
+  ],
+  "List Item R Number": [
+   18,
+   1,
+   true
+  ],
+  "List Item R Name": [
+   19,
+   1,
+   false
+  ],
+  "List Item E Number": [
+   18,
+   2,
+   true
+  ],
+  "List Item E Name": [
+   19,
+   2,
+   false
+  ],
+  "List Item 0 Number": [
+   18,
+   3,
+   true
+  ],
+  "List Item 0 Name": [
+   19,
+   3,
+   false
+  ]
+ },
+ {
+  "INS_SelectedSteerpoint": [
+   20,
+   0,
+   false
+  ],
+  "INS_STPT_IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "MAGV lbl": [
+   7,
+   0,
+   false
+  ],
+  "MAGV Mode": [
+   13,
+   0,
+   false
+  ],
+  "Asterisks_on_MAGV_Mode_lhs": [
+   12,
+   0,
+   true
+  ],
+  "Asterisks_on_MAGV_Mode_rhs": [
+   17,
+   0,
+   true
+  ],
+  "INS_MAGV_Scratchpad": [
+   9,
+   2,
+   false
+  ],
+  "Asterisks_on_MAGV_Scratchpad_lhs": [
+   8,
+   2,
+   true
+  ],
+  "Asterisks_on_MAGV_Scratchpad_rhs": [
+   15,
+   2,
+   true
+  ]
+ },
+ {
+  "MAN Label": [
+   10,
+   0,
+   false
+  ],
+  "MAN STPT Num": [
+   20,
+   0,
+   false
+  ],
+  "MAN IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "WSPAN Label": [
+   6,
+   1,
+   false
+  ],
+  "WSPAN DATA": [
+   13,
+   1,
+   false
+  ],
+  "WSPAN Asteriscs_lhs": [
+   12,
+   1,
+   true
+  ],
+  "WSPAN Asteriscs_rhs": [
+   18,
+   1,
+   true
+  ],
+  "MBAL Label": [
+   10,
+   2,
+   false
+  ],
+  "RNG Label": [
+   8,
+   3,
+   false
+  ],
+  "RNG Data": [
+   11,
+   3,
+   false
+  ],
+  "RNG FT": [
+   18,
+   3,
+   false
+  ],
+  "TOF Label": [
+   8,
+   4,
+   false
+  ],
+  "TOF Data": [
+   11,
+   4,
+   false
+  ],
+  "TOF SEC": [
+   17,
+   4,
+   false
+  ]
+ },
+ {
+  "MARK": [
+   1,
+   0,
+   false
+  ],
+  "MARK SOURCE": [
+   7,
+   0,
+   false
+  ],
+  "MARK SOURCE Asteriscs_lhs": [
+   6,
+   0,
+   true
+  ],
+  "MARK SOURCE Asteriscs_rhs": [
+   11,
+   0,
+   true
+  ],
+  "STPT NUMBER": [
+   14,
+   0,
+   false
+  ],
+  "MARK IncDecSymbol": [
+   17,
+   0,
+   false
+  ],
+  "MARK Number Asteriscs_lhs": [
+   13,
+   0,
+   true
+  ],
+  "MARK Number Asteriscs_rhs": [
+   18,
+   0,
+   true
+  ],
+  "STPT": [
+   19,
+   0,
+   false
+  ],
+  "MARK Latitude": [
+   2,
+   1,
+   false
+  ],
+  "MARK Latitude Value": [
+   6,
+   1,
+   false
+  ],
+  "MARK Latitude Asteriscs_lhs": [
+   5,
+   1,
+   true
+  ],
+  "MARK Latitude Asteriscs_rhs": [
+   18,
+   1,
+   true
+  ],
+  "MARK Longitude": [
+   2,
+   2,
+   false
+  ],
+  "MARK Longitude Value": [
+   6,
+   2,
+   false
+  ],
+  "MARK Longitude Asteriscs_lhs": [
+   5,
+   2,
+   true
+  ],
+  "MARK Longitude Asteriscs_rhs": [
+   18,
+   2,
+   true
+  ],
+  "MARK Elevation": [
+   1,
+   3,
+   false
+  ],
+  "MARK Elevation Value": [
+   6,
+   3,
+   false
+  ],
+  "MARK Elevation Asteriscs_lhs": [
+   5,
+   3,
+   true
+  ],
+  "MARK Elevation Asteriscs_rhs": [
+   14,
+   3,
+   true
+  ],
+  "MARK MGRS": [
+   1,
+   4,
+   false
+  ],
+  "MARK GRID DIGIT Value": [
+   6,
+   4,
+   false
+  ],
+  "MARK GRID SYMBOL Value": [
+   8,
+   4,
+   false
+  ],
+  "MARK SQUARE Value1": [
+   9,
+   4,
+   false
+  ],
+  "MARK SQUARE Value2": [
+   10,
+   4,
+   false
+  ],
+  "MARK EAST Value": [
+   12,
+   4,
+   false
+  ],
+  "MARK Slash": [
+   17,
+   4,
+   false
+  ],
+  "MARK NORTH Value": [
+   18,
+   4,
+   false
+  ],
+  "MARK MGRS Asteriscs_lhs": [
+   5,
+   4,
+   true
+  ],
+  "MARK MGRS Asteriscs_rhs": [
+   23,
+   4,
+   true
+  ]
+ },
+ {
+  "MISC Label": [
+   10,
+   0,
+   false
+  ],
+  "Selected Steerpoint": [
+   20,
+   0,
+   false
+  ],
+  "WPT IncDecSymbol": [
+   23,
+   0,
+   false
+  ],
+  "Misc Item 1 Number": [
+   0,
+   1,
+   true
+  ],
+  "Misc Item 1 Name": [
+   1,
+   1,
+   false
+  ],
+  "Misc Item 2 Number": [
+   6,
+   1,
+   true
+  ],
+  "Misc Item 2 Name": [
+   7,
+   1,
+   false
+  ],
+  "Misc Item 3 Number": [
+   12,
+   1,
+   true
+  ],
+  "Misc Item 3 Name": [
+   13,
+   1,
+   false
+  ],
+  "Misc Item 4 Number": [
+   0,
+   2,
+   true
+  ],
+  "Misc Item 4 Name": [
+   1,
+   2,
+   false
+  ],
+  "Misc Item 5 Number": [
+   6,
+   2,
+   true
+  ],
+  "Misc Item 5 Name": [
+   7,
+   2,
+   false
+  ],
+  "Misc Item 6 Number": [
+   12,
+   2,
+   true
+  ],
+  "Misc Item 6 Name": [
+   13,
+   2,
+   false
+  ],
+  "Misc Item 7 Number": [
+   0,
+   3,
+   true
+  ],
+  "Misc Item 7 Name": [
+   1,
+   3,
+   false
+  ],
+  "Misc Item 8 Number": [
+   6,
+   3,
+   true
+  ],
+  "Misc Item 8 Name": [
+   7,
+   3,
+   false
+  ],
+  "Misc Item 9 Number": [
+   12,
+   3,
+   true
+  ],
+  "Misc Item 9 Name": [
+   13,
+   3,
+   false
+  ],
+  "Misc Item R Number": [
+   18,
+   1,
+   true
+  ],
+  "Misc Item R Name": [
+   19,
+   1,
+   false
+  ],
+  "Misc Item E Number": [
+   18,
+   2,
+   true
+  ],
+  "Misc Item E Name": [
+   19,
+   2,
+   false
+  ],
+  "Misc Item 0 Number": [
+   18,
+   3,
+   true
+  ],
+  "Misc Item 0 Name": [
+   19,
+   3,
+   false
+  ]
+ },
+ {
+  "Master_mode_label": [
+   4,
+   0,
+   false
+  ],
+  "Master_mode": [
+   10,
+   0,
+   false
+  ],
+  "Master_mode_ast_lhs": [
+   9,
+   0,
+   true
+  ],
+  "Master_mode_ast_rhs": [
+   13,
+   0,
+   true
+  ],
+  "Selected Steerpoint": [
+   20,
+   0,
+   false
+  ],
+  "WPT IncDecSymbol": [
+   23,
+   0,
+   false
+  ]
+ },
+ {},
+ {
+  "NAV Status lbl": [
+   6,
+   0,
+   false
+  ],
+  "FILTER MODE label": [
+   3,
+   2,
+   false
+  ],
+  "FILTER MODE value": [
+   16,
+   2,
+   false
+  ],
+  "Asterisks_lhs": [
+   15,
+   2,
+   true
+  ],
+  "Asterisks_rhs": [
+   20,
+   2,
+   true
+  ],
+  "RESET GPS label": [
+   6,
+   3,
+   false
+  ],
+  "Asterisks on RESET_lhs": [
+   5,
+   3,
+   true
+  ],
+  "Asterisks on RESET_rhs": [
+   17,
+   3,
+   true
+  ],
+  "ZEROIZE GPS label": [
+   6,
+   4,
+   false
+  ],
+  "Asterisks on ZEROIZE_lhs": [
+   5,
+   4,
+   true
+  ],
+  "Asterisks on ZEROIZE_rhs": [
+   17,
+   4,
+   true
+  ]
+ },
+ {
+  "INS_SelectedSteerpoint": [
+   20,
+   0,
+   false
+  ],
+  "INS_STPT_IncDecSymbol": [
+   23,
+   0,
+   false
+  ]
+ },
+ {
+  "NAV Status lbl": [
+   7,
+   0,
+   false
+  ],
+  "SYS ACCURACY label": [
+   3,
+   1,
+   false
+  ],
+  "SYS ACCURACY value": [
+   14,
+   1,
+   false
+  ],
+  "GPS ACCURACY label": [
+   3,
+   2,
+   false
+  ],
+  "GPS ACCURACY value": [
+   14,
+   2,
+   false
+  ],
+  "MSN DUR label": [
+   3,
+   3,
+   false
+  ],
+  "DAYS label": [
+   16,
+   3,
+   false
+  ],
+  "Scratchpad": [
+   12,
+   3,
+   false
+  ],
+  "Asterisks on Scratchpad_lhs": [
+   11,
+   3,
+   true
+  ],
+  "Asterisks on Scratchpad_rhs": [
+   14,
+   3,
+   true
+  ],
+  "Keys Msg": [
+   3,
+   4,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "STEERPOINT LABEL": [
+   6,
+   0,
+   false
+  ],
+  "STEERPOINT NUMBER": [
+   12,
+   0,
+   false
+  ],
+  "STEERPOINT IncDecSymbol": [
+   16,
+   0,
+   false
+  ],
+  "STEERPOINT NUMBER Asteriscs_lhs": [
+   11,
+   0,
+   true
+  ],
+  "STEERPOINT NUMBER Asteriscs_rhs": [
+   15,
+   0,
+   true
+  ],
+  "STEERPOINT SEQUENCE": [
+   18,
+   0,
+   false
+  ],
+  "STEERPOINT SEQUENCE Asteriscs_lhs": [
+   17,
+   0,
+   true
+  ],
+  "STEERPOINT SEQUENCE Asteriscs_rhs": [
+   22,
+   0,
+   true
+  ],
+  "STEERPOINT Latitude": [
+   3,
+   1,
+   false
+  ],
+  "STEERPOINT Latitude Value": [
+   8,
+   1,
+   false
+  ],
+  "STEERPOINT Latitude Asteriscs_lhs": [
+   7,
+   1,
+   true
+  ],
+  "STEERPOINT Latitude Asteriscs_rhs": [
+   20,
+   1,
+   true
+  ],
+  "STEERPOINT Longitude": [
+   3,
+   2,
+   false
+  ],
+  "STEERPOINT Longitude Value": [
+   8,
+   2,
+   false
+  ],
+  "STEERPOINT Longitude Asteriscs_lhs": [
+   7,
+   2,
+   true
+  ],
+  "STEERPOINT Longitude Asteriscs_rhs": [
+   20,
+   2,
+   true
+  ],
+  "STEERPOINT Elevation": [
+   2,
+   3,
+   false
+  ],
+  "STEERPOINT Elevation Value": [
+   8,
+   3,
+   false
+  ],
+  "STEERPOINT Elevation Asteriscs_lhs": [
+   7,
+   3,
+   true
+  ],
+  "STEERPOINT Elevation Asteriscs_rhs": [
+   16,
+   3,
+   true
+  ],
+  "STEERPOINT Time over current STP": [
+   3,
+   4,
+   false
+  ],
+  "STEERPOINT TOS Value": [
+   8,
+   4,
+   false
+  ],
+  "STEERPOINT TOS Asteriscs_lhs": [
+   7,
+   4,
+   true
+  ],
+  "STEERPOINT TOS Asteriscs_rhs": [
+   17,
+   4,
+   true
+  ],
+  "STEERPOINT UTM LABEL": [
+   2,
+   0,
+   false
+  ],
+  "STEERPOINT GRID": [
+   6,
+   1,
+   false
+  ],
+  "STEERPOINT GRID DIGIT Value": [
+   12,
+   1,
+   false
+  ],
+  "STEERPOINT GRID SYMBOL Value": [
+   14,
+   1,
+   false
+  ],
+  "STEERPOINT GRID DIGIT Asteriscs_lhs": [
+   11,
+   1,
+   true
+  ],
+  "STEERPOINT GRID DIGIT Asteriscs_rhs": [
+   15,
+   1,
+   true
+  ],
+  "STEERPOINT GRID SYMBOL Asteriscs_lhs": [
+   11,
+   1,
+   true
+  ],
+  "STEERPOINT GRID SYMBOL Asteriscs_rhs": [
+   15,
+   1,
+   true
+  ],
+  "STEERPOINT GRID CNVRT": [
+   17,
+   1,
+   false
+  ],
+  "STEERPOINT CNVRT Asteriscs_lhs": [
+   16,
+   1,
+   true
+  ],
+  "STEERPOINT CNVRT Asteriscs_rhs": [
+   22,
+   1,
+   true
+  ],
+  "STEERPOINT SQUARE": [
+   4,
+   2,
+   false
+  ],
+  "STEERPOINT SQUARE Value1": [
+   12,
+   2,
+   false
+  ],
+  "STEERPOINT SQUARE Value2": [
+   13,
+   2,
+   false
+  ],
+  "STEERPOINT SQUARE Asteriscs_lhs": [
+   11,
+   2,
+   true
+  ],
+  "STEERPOINT SQUARE Asteriscs_rhs": [
+   14,
+   2,
+   true
+  ],
+  "STEERPOINT SQUARE2 Asteriscs_lhs": [
+   11,
+   2,
+   true
+  ],
+  "STEERPOINT SQUARE2 Asteriscs_rhs": [
+   14,
+   2,
+   true
+  ],
+  "STEERPOINT EAST NORTH": [
+   0,
+   3,
+   false
+  ],
+  "STEERPOINT EAST NORTH Value": [
+   12,
+   3,
+   false
+  ],
+  "STEERPOINT EAST NORTH Asteriscs_lhs": [
+   11,
+   3,
+   true
+  ],
+  "STEERPOINT EAST NORTH Asteriscs_rhs": [
+   23,
+   3,
+   true
+  ],
+  "STEERPOINT ElevationMGRS": [
+   6,
+   4,
+   false
+  ],
+  "STEERPOINT ElevationMGRS Value": [
+   11,
+   4,
+   false
+  ],
+  "STEERPOINT ElevationMGRS Asteriscs_lhs": [
+   11,
+   4,
+   true
+  ],
+  "STEERPOINT ElevationMGRS Asteriscs_rhs": [
+   20,
+   4,
+   true
+  ]
+ },
+ {
+  "TODO remove lbl": [
+   4,
+   1,
+   false
+  ],
+  "TODO remove label": [
+   4,
+   3,
+   false
+  ]
+ },
+ {
+  "STEERPOINT LABEL": [
+   6,
+   0,
+   false
+  ],
+  "STEERPOINT NUMBER": [
+   12,
+   0,
+   false
+  ],
+  "STEERPOINT IncDecSymbol": [
+   16,
+   0,
+   false
+  ],
+  "STEERPOINT NUMBER Asteriscs_lhs": [
+   11,
+   0,
+   true
+  ],
+  "STEERPOINT NUMBER Asteriscs_rhs": [
+   15,
+   0,
+   true
+  ],
+  "STEERPOINT Latitude": [
+   3,
+   1,
+   false
+  ],
+  "STEERPOINT Latitude Value": [
+   8,
+   1,
+   false
+  ],
+  "STEERPOINT Latitude Asteriscs_lhs": [
+   7,
+   1,
+   true
+  ],
+  "STEERPOINT Latitude Asteriscs_rhs": [
+   20,
+   1,
+   true
+  ],
+  "STEERPOINT Longitude": [
+   3,
+   2,
+   false
+  ],
+  "STEERPOINT Longitude Value": [
+   8,
+   2,
+   false
+  ],
+  "STEERPOINT Longitude Asteriscs_lhs": [
+   7,
+   2,
+   true
+  ],
+  "STEERPOINT Longitude Asteriscs_rhs": [
+   20,
+   2,
+   true
+  ],
+  "STEERPOINT Elevation": [
+   2,
+   3,
+   false
+  ],
+  "STEERPOINT Elevation Value": [
+   8,
+   3,
+   false
+  ],
+  "STEERPOINT Elevation Asteriscs_lhs": [
+   7,
+   3,
+   true
+  ],
+  "STEERPOINT Elevation Asteriscs_rhs": [
+   16,
+   3,
+   true
+  ],
+  "STEERPOINT Time over current STP": [
+   3,
+   4,
+   false
+  ],
+  "STEERPOINT TOS Value": [
+   8,
+   4,
+   false
+  ],
+  "STEERPOINT TOS Asteriscs_lhs": [
+   7,
+   4,
+   true
+  ],
+  "STEERPOINT TOS Asteriscs_rhs": [
+   17,
+   4,
+   true
+  ]
+ },
+ {
+  "STEERPOINT LABEL": [
+   6,
+   0,
+   false
+  ],
+  "STEERPOINT NUMBER": [
+   12,
+   0,
+   false
+  ],
+  "STEERPOINT IncDecSymbol": [
+   16,
+   0,
+   false
+  ],
+  "STEERPOINT NUMBER Asteriscs_lhs": [
+   11,
+   0,
+   true
+  ],
+  "STEERPOINT NUMBER Asteriscs_rhs": [
+   15,
+   0,
+   true
+  ],
+  "STEERPOINT Latitude": [
+   3,
+   1,
+   false
+  ],
+  "STEERPOINT Latitude Value": [
+   8,
+   1,
+   false
+  ],
+  "STEERPOINT Latitude Asteriscs_lhs": [
+   7,
+   1,
+   true
+  ],
+  "STEERPOINT Latitude Asteriscs_rhs": [
+   20,
+   1,
+   true
+  ],
+  "STEERPOINT Longitude": [
+   3,
+   2,
+   false
+  ],
+  "STEERPOINT Longitude Value": [
+   8,
+   2,
+   false
+  ],
+  "STEERPOINT Longitude Asteriscs_lhs": [
+   7,
+   2,
+   true
+  ],
+  "STEERPOINT Longitude Asteriscs_rhs": [
+   20,
+   2,
+   true
+  ],
+  "STEERPOINT Elevation": [
+   2,
+   3,
+   false
+  ],
+  "STEERPOINT Elevation Value": [
+   8,
+   3,
+   false
+  ],
+  "STEERPOINT Elevation Asteriscs_lhs": [
+   7,
+   3,
+   true
+  ],
+  "STEERPOINT Elevation Asteriscs_rhs": [
+   16,
+   3,
+   true
+  ],
+  "STEERPOINT Time over current STP": [
+   3,
+   4,
+   false
+  ],
+  "STEERPOINT TOS Value": [
+   8,
+   4,
+   false
+  ],
+  "STEERPOINT TOS Asteriscs_lhs": [
+   7,
+   4,
+   true
+  ],
+  "STEERPOINT TOS Asteriscs_rhs": [
+   17,
+   4,
+   true
+  ]
+ },
+ {
+  "STEERPOINT LABEL": [
+   7,
+   0,
+   false
+  ],
+  "STEERPOINT NUMBER": [
+   12,
+   0,
+   false
+  ],
+  "STEERPOINT IncDecSymbol": [
+   16,
+   0,
+   false
+  ],
+  "STEERPOINT NUMBER Asteriscs_lhs": [
+   11,
+   0,
+   true
+  ],
+  "STEERPOINT NUMBER Asteriscs_rhs": [
+   15,
+   0,
+   true
+  ],
+  "STEERPOINT Latitude": [
+   3,
+   1,
+   false
+  ],
+  "STEERPOINT Latitude Value": [
+   8,
+   1,
+   false
+  ],
+  "STEERPOINT Latitude Asteriscs_lhs": [
+   7,
+   1,
+   true
+  ],
+  "STEERPOINT Latitude Asteriscs_rhs": [
+   20,
+   1,
+   true
+  ],
+  "STEERPOINT Longitude": [
+   3,
+   2,
+   false
+  ],
+  "STEERPOINT Longitude Value": [
+   8,
+   2,
+   false
+  ],
+  "STEERPOINT Longitude Asteriscs_lhs": [
+   7,
+   2,
+   true
+  ],
+  "STEERPOINT Longitude Asteriscs_rhs": [
+   20,
+   2,
+   true
+  ],
+  "STEERPOINT Elevation": [
+   2,
+   3,
+   false
+  ],
+  "STEERPOINT Elevation Value": [
+   8,
+   3,
+   false
+  ],
+  "STEERPOINT Elevation Asteriscs_lhs": [
+   7,
+   3,
+   true
+  ],
+  "STEERPOINT Elevation Asteriscs_rhs": [
+   16,
+   3,
+   true
+  ],
+  "STEERPOINT Radius Value": [
+   17,
+   3,
+   false
+  ],
+  "STEERPOINT Time over current STP": [
+   3,
+   4,
+   false
+  ],
+  "STEERPOINT TOS Value": [
+   8,
+   4,
+   false
+  ],
+  "STEERPOINT TOS Asteriscs_lhs": [
+   7,
+   4,
+   true
+  ],
+  "STEERPOINT TOS Asteriscs_rhs": [
+   17,
+   4,
+   true
+  ]
+ },
+ {
+  "BACKUP lbl": [
+   2,
+   3,
+   false
+  ]
+ },
+ {
+  "TILS Scratchpad": [
+   8,
+   2,
+   false
+  ],
+  "TILS Asterisks_lhs": [
+   7,
+   2,
+   true
+  ],
+  "TILS Asterisks_rhs": [
+   14,
+   2,
+   true
+  ],
+  "TCN Label": [
+   1,
+   0,
+   false
+  ],
+  "TCN Mode": [
+   5,
+   0,
+   false
+  ],
+  "ILS Label": [
+   13,
+   0,
+   false
+  ],
+  "ILS Mode": [
+   18,
+   0,
+   false
+  ],
+  "ILS CMD STRG": [
+   15,
+   2,
+   false
+  ],
+  "ILS FRQ Label": [
+   12,
+   3,
+   false
+  ],
+  "ILS FRQ Scratchpad": [
+   17,
+   3,
+   false
+  ],
+  "ILS FRQ Asterisks_lhs": [
+   16,
+   3,
+   true
+  ],
+  "ILS FRQ Asterisks_rhs": [
+   23,
+   3,
+   true
+  ],
+  "ILS CRS Label": [
+   12,
+   4,
+   false
+  ],
+  "ILS CRS Scratchpad": [
+   17,
+   4,
+   false
+  ],
+  "ILS CRS Asterisks_lhs": [
+   16,
+   4,
+   true
+  ],
+  "ILS CRS Asterisks_rhs": [
+   21,
+   4,
+   true
+  ]
+ },
+ {
+  "TCN BCN Label": [
+   0,
+   2,
+   false
+  ],
+  "TCN BCN ID": [
+   4,
+   2,
+   false
+  ],
+  "TCN CHAN Label": [
+   0,
+   3,
+   false
+  ],
+  "TCN CHAN Scratchpad": [
+   5,
+   3,
+   false
+  ],
+  "TCN CHAN Asterisks_lhs": [
+   4,
+   3,
+   true
+  ],
+  "TCN CHAN Asterisks_rhs": [
+   8,
+   3,
+   true
+  ],
+  "TCN BAND Label": [
+   0,
+   4,
+   false
+  ],
+  "TCN BAND XY": [
+   5,
+   4,
+   false
+  ],
+  "TCN BAND Key": [
+   6,
+   4,
+   false
+  ]
+ },
+ {
+  "TIME_label": [
+   9,
+   0,
+   false
+  ],
+  "SYSTEM_label": [
+   4,
+   1,
+   false
+  ],
+  "GPS_SYSTEM_label": [
+   0,
+   1,
+   false
+  ],
+  "SYSTEM_value": [
+   13,
+   1,
+   false
+  ],
+  "Asterisks_on_SYSTEM_lhs": [
+   12,
+   1,
+   true
+  ],
+  "Asterisks_on_SYSTEM_rhs": [
+   21,
+   1,
+   true
+  ],
+  "HACK_label": [
+   6,
+   2,
+   false
+  ],
+  "HACK_value": [
+   13,
+   2,
+   false
+  ],
+  "Asterisks_on_HACK_lhs": [
+   12,
+   2,
+   true
+  ],
+  "Asterisks_on_HACK_rhs": [
+   21,
+   2,
+   true
+  ],
+  "HACK_IncDecSymbol": [
+   22,
+   2,
+   false
+  ],
+  "DELTA_TOS_label": [
+   1,
+   3,
+   false
+  ],
+  "DELTA_TOS_value": [
+   12,
+   3,
+   false
+  ],
+  "Asterisks_on_DELTA_TOS_lhs": [
+   11,
+   3,
+   true
+  ],
+  "Asterisks_on_DELTA_TOS_rhs": [
+   21,
+   3,
+   true
+  ],
+  "DATE_FORMAT_label": [
+   2,
+   4,
+   false
+  ],
+  "DATE_value": [
+   13,
+   4,
+   false
+  ],
+  "Asterisks_on_DATE_lhs": [
+   12,
+   4,
+   true
+  ],
+  "Asterisks_on_DATE_rhs": [
+   21,
+   4,
+   true
+  ]
+ },
+ {
+  "Visual initial point to TGT Label": [
+   6,
+   0,
+   false
+  ],
+  "VIP to TGT Label Asteriscs_lhs": [
+   5,
+   0,
+   true
+  ],
+  "VIP to TGT Label Asteriscs_rhs": [
+   16,
+   0,
+   true
+  ],
+  "Visual initial point number": [
+   5,
+   1,
+   false
+  ],
+  "VIP number value": [
+   10,
+   1,
+   false
+  ],
+  "VIP number Asteriscs_lhs": [
+   9,
+   1,
+   true
+  ],
+  "VIP number Asteriscs_rhs": [
+   13,
+   1,
+   true
+  ],
+  "VIP number up down arrows": [
+   14,
+   1,
+   false
+  ],
+  "VIP bearing": [
+   4,
+   2,
+   false
+  ],
+  "VIP bearing value": [
+   10,
+   2,
+   false
+  ],
+  "VIP bearing Asteriscs_lhs": [
+   9,
+   2,
+   true
+  ],
+  "VIP bearing Asteriscs_rhs": [
+   16,
+   2,
+   true
+  ],
+  "Range": [
+   5,
+   3,
+   false
+  ],
+  "Range value": [
+   12,
+   3,
+   false
+  ],
+  "Range Asteriscs_lhs": [
+   11,
+   3,
+   true
+  ],
+  "Range Asteriscs_rhs": [
+   16,
+   3,
+   true
+  ],
+  "Range NM": [
+   17,
+   3,
+   false
+  ],
+  "Elevation": [
+   4,
+   4,
+   false
+  ],
+  "Elevation value": [
+   10,
+   4,
+   false
+  ],
+  "Elevation Asteriscs_lhs": [
+   9,
+   4,
+   true
+  ],
+  "Elevation Asteriscs_rhs": [
+   18,
+   4,
+   true
+  ]
+ },
+ {
+  "Target to VRP Label": [
+   6,
+   0,
+   false
+  ],
+  "Target to VRP Label Asteriscs_lhs": [
+   5,
+   0,
+   true
+  ],
+  "Target to VRP Label Asteriscs_rhs": [
+   16,
+   0,
+   true
+  ],
+  "Target number": [
+   5,
+   1,
+   false
+  ],
+  "Target number value": [
+   10,
+   1,
+   false
+  ],
+  "Target number Asteriscs_lhs": [
+   9,
+   1,
+   true
+  ],
+  "Target number Asteriscs_rhs": [
+   13,
+   1,
+   true
+  ],
+  "Target number up down arrows": [
+   14,
+   1,
+   false
+  ],
+  "Target bearing": [
+   4,
+   2,
+   false
+  ],
+  "Target bearing value": [
+   10,
+   2,
+   false
+  ],
+  "Target bearing Asteriscs_lhs": [
+   9,
+   2,
+   true
+  ],
+  "Target bearing Asteriscs_rhs": [
+   16,
+   2,
+   true
+  ],
+  "Range": [
+   5,
+   3,
+   false
+  ],
+  "Range value": [
+   10,
+   3,
+   false
+  ],
+  "Range Asteriscs_lhs": [
+   9,
+   3,
+   true
+  ],
+  "Range Asteriscs_rhs": [
+   18,
+   3,
+   true
+  ],
+  "Elevation": [
+   4,
+   4,
+   false
+  ],
+  "Elevation value": [
+   10,
+   4,
+   false
+  ],
+  "Elevation Asteriscs_lhs": [
+   9,
+   4,
+   true
+  ],
+  "Elevation Asteriscs_rhs": [
+   18,
+   4,
+   true
+  ]
+ }
+]

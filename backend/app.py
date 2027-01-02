@@ -225,6 +225,9 @@ def create_app(
         """Switch the default aircraft served on ``/`` (thread-safe)."""
         resolved = resolve_aircraft_id(aircraft_id)
         app.state.active_aircraft = resolved
+        for aid in modules:
+            if notify := getattr(bridge.get_backend(aid), "set_selected", None):
+                notify(aid == resolved)
         return resolved
 
     @asynccontextmanager
@@ -264,7 +267,7 @@ def create_app(
     app.state.loop = None
     app.state.live_feed = bool(active_settings.display_export_live_feed)
     app.state.set_live_feed = _set_live_feed
-    app.state.active_aircraft = initial_aircraft_id
+    _set_active_aircraft(initial_aircraft_id)
     app.state.set_active_aircraft = _set_active_aircraft
 
     @app.get("/api/health")
@@ -340,6 +343,10 @@ def create_app(
                 msg = await ws.receive_json()
                 if not isinstance(msg, dict):
                     continue
+                if getattr(backend, "require_match", False) and (
+                    not bridge.connected or not mod.matches_dcs_aircraft(bridge.dcs_aircraft_name)
+                ):
+                    continue
                 new_channel, direct_state = await backend.handle_ws_message(channel, msg)
                 if new_channel != channel:
                     channel = new_channel
@@ -351,6 +358,10 @@ def create_app(
         except Exception:
             logger.exception("WebSocket handler error (aircraft=%s)", aircraft_id)
             registry.remove(ws)
+        finally:
+            # Allow a controller to release buttons owned by this WebSocket task.
+            if cleanup := getattr(backend, "release_client", None):
+                cleanup(bridge.connected and mod.matches_dcs_aircraft(bridge.dcs_aircraft_name))
 
     @app.websocket("/aircraft/{aircraft_id}/ws")
     async def aircraft_ws_endpoint(ws: WebSocket, aircraft_id: str) -> None:
@@ -370,6 +381,10 @@ def create_app(
             await ws.close(code=4404, reason="Unknown aircraft")
             return
         await ws.accept()
+        backend = bridge.get_backend(aircraft_id)
+        if handler := getattr(backend, "stream_window", None):
+            await handler(ws, lambda: bridge.connected and mod.matches_dcs_aircraft(bridge.dcs_aircraft_name))
+            return
         await streamer.add_client(ws, aircraft_id, mod.metadata.default_channel)
         try:
             while True:
@@ -603,10 +618,14 @@ def main(argv: list[str] | None = None) -> None:
         return
 
     try:
+        from backend.config import enable_high_dpi
+        enable_high_dpi()
         settings = load_runtime_settings(args.config)
         fastapi_app = create_app(settings, active_aircraft=args.aircraft)
         _print_startup_banner(settings, fastapi_app.state.active_aircraft)
-        uvicorn.run(fastapi_app, host=settings.http_host, port=settings.http_port, reload=False)
+        # A windowed executable has no streams for the default Uvicorn formatter.
+        log_options = {"log_config": None} if sys.stdout is None or sys.stderr is None else {}
+        uvicorn.run(fastapi_app, host=settings.http_host, port=settings.http_port, reload=False, **log_options)
     except KeyboardInterrupt:
         pass
     except Exception as exc:
